@@ -17,9 +17,7 @@ its existing requirements. Point to this treaty and `llm/CONSUME.md` in the
 resolved core checkout or installed package. Read the current referenced docs
 before UI work; do not treat a copied rule as a substitute for the live contract.
 
-For cross-repo implementation, load the complete local
-`constrain-then-consumer` skill in the current host. Its steps are installed in
-OpenCode's native skill directory and exported as a full Codex copy.
+For cross-repo implementation, follow hard rule 10 in [`AGENTS.md`](../AGENTS.md).
 Local install gate: `consume --check` — see [`CONSUME.md`](CONSUME.md).
 
 ## Core-first loop (when a consumer screen is wrong)
@@ -39,10 +37,6 @@ Use one agent to complete the explicitly specified core and consumer scope:
    (daily sibling `file:` by default), apply public-API changes, run the relevant
    gates and verify each reported real page in a browser.
 
-Workflow: load the installed, self-contained `constrain-then-consumer` skill
-with `@constrain-then-consumer` in OpenCode or `$constrain-then-consumer` in Codex.
-OpenCode uses `~/.config/opencode/skills/constrain-then-consumer/SKILL.md`;
-Codex uses its complete exported copy in `~/.agents/skills/constrain-then-consumer/SKILL.md`.
 No mandatory subagent, publication or all-consumer migration. Explicit core-only
 requests stop at core and sandbox, with consumer work marked pending. Do not
 replace authorized consumer implementation with a handoff or a local CSS patch.

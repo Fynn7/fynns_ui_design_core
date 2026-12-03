@@ -53,7 +53,10 @@ Grep 必须限定目录（`src/primitives` / `docs/design-system` / `llm`）并�
 7. **Live chat is append-only, single-flight, gap-free**（强制）：已画出的行不得折叠/替换/重排/消失；完成态只追加。新行用 `useChatSequencer` 一次一条、全不透明直接落位（默认 0 间隔，禁止整行渐隐/上移/缩放/错峰入场，ChatGPT 风格是就地追加、线程向下生长），前一行 settle（媒体/流式）后才出下一行；流式答案的新词按 `--fynns-duration-fast` 仅透明度淡入（旧词不回放），并在最新字形后显示尾部圆点；live 尾部始终有且仅有一条真实阶段状态行，从提交到结束不允许空帧或假死。详见 `llm/CHAT_SEQUENCE.md` Live reveal contract + `llm/CHAT_MOTION.md`；活例 `#layouts-demo-chat-product`。
 8. Popover / Tooltip 定位走 `floatingBox`，勿手写 ad-hoc 几何。
 9. a11y 默认在线；动效用 motion token，勿随意写 ms。
-10. 消费侧 UI 问题遵循 本机 `constrain-then-consumer` 完整技能（OpenCode：`@constrain-then-consumer`；Codex：`$constrain-then-consumer`）：同一 agent 完成 core 与指定消费仓的实施及真实页面验收。先查既有能力与实际依赖；可复用缺陷修 core，已有 API 的误用修消费调用，禁消费侧私有 CSS 补丁。尊重只改 core 的范围；不默认子代理、发布或全消费仓迁移。
+10. **消费侧 UI 问题**（视觉回归、布局、加载状态、core 已修但消费端未生效）：同一 agent 对用户指定的 core 与消费仓负责到底；只改明确目标，不扩为全消费仓迁移，不默认子代理或发布。
+    - 先查既有能力（`api.mjs`、`llm/CONSUMER_TREATY.md`）与消费包**实际解析**的 `@fynns/ui`（`file:` / alias / 安装状态；源码新 ≠ 运行时新）。core 有 WIP 时按 `docs/package-propagation.md`，必要时 `FYNNS_UI_SKIP_SIBLING_SYNC=1`。
+    - core 已有正确能力 → 修消费调用；可复用缺陷 → 先修 core，补 sandbox 活例与回归检查；禁消费侧私有 CSS / 尺寸补丁。
+    - 验收在用户报告的运行环境里做（dev 页通过 ≠ 已安装 Electron 版已修复），浏览器复现原问题并截图，覆盖加载→完成 / 空 / 错误态。用户只要求 core 时，消费端标「未实施 / 未验收」。
 11. Sandbox / 文档不得含消费产品文案（`npm run check:no-consumer`）。
 12. **永久跳过**：TimePicker dial / LoadingIndicator / ButtonGroup / RangeSlider（已有数字 TimePicker 足够）。
 13. 勿 git commit / push，除非用户明确要求。
