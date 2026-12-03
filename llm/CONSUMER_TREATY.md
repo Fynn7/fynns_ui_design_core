@@ -118,6 +118,8 @@ Details → **docs/DESIGN_SYSTEM.md Hard rules** (or the DESIGN_SYSTEM / topic c
 | trailingSupportingText right-hug drift | DESIGN_SYSTEM hard-rules | `#list` |
 | inspector Select open yanks trailing | DESIGN_SYSTEM / DESIGN_SYSTEM Hard rules | `#sandbox-list-inspector-trailing` |
 | Card head Select open yanks title band | DESIGN_SYSTEM / DESIGN_SYSTEM Hard rules | `#sandbox-card-head-select` |
+| header IconButton hover disk off-center (top-pinned beside a taller Select / Button; Tooltip / InfoHint wrapper skipped by an alignment hack) | Select clusters center every item, wrappers included (form-rhythm.css, >= 0.5.319); consumers never set `align-items`, `align-self`, margins or wrappers to nudge it; fix the core cluster rule | `#sandbox-card-head-select` |
+| Tree child indented past its folder / mixed iconned and bare rows | Tree indent = chevron slot, leaves carry no spacer, children start on the parent content column; text-only is the default, `<Tree icons>` is the opt-in iconned variant (>= 0.5.319) | `#tree` |
 | trailing meta end-ink (staggered date starts) | DESIGN_SYSTEM hard-rules | `#timeline` |
 | status meta far from --with-end action | DESIGN_SYSTEM Hard rules | `#list` |
 | loose IconButton pair in control-cluster | DESIGN_SYSTEM form-rhythm | `#list` |

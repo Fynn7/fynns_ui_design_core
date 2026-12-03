@@ -10,6 +10,10 @@ Card / Collapsible header 的 Button / IconButton / InfoHint / 菜单按钮统�
 完成/结果已存在的状态详情用 `InfoHint icon={<CheckIcon aria-hidden />}`，传入
 明确的 `ariaLabel` 与 `content`。眼睛仅表示查看/显隐，禁止自建微型 SVG/span
 提示变体；保留 core 圆形 hover、键盘 focus 和 Tooltip。正文密度不受 header 规则影响。
+同一动作行里的 IconButton（含 Tooltip / InfoHint 包装）必须与相邻 Select、Button
+同轴居中：hover 圆中心与兄弟控件中心的竖直偏差 ≤ 1px。偏上 / 偏下一律视为 core
+缺陷，先改 core 的 cluster 规则；消费仓禁止用 `align-items`、`align-self`、margin、
+额外包装或换尺寸去补。浏览器验证时实测 `getBoundingClientRect()` 中心，勿只看静态截图。
 
 本文件是**消费仓**侧对 `@fynns/ui` 的补充合同。权威细节：
 `docs/DESIGN_SYSTEM.md`、`llm/CONSUME.md`、`llm/PERF.md`。失败模式 slug 索引：
@@ -242,6 +246,8 @@ sandbox `#anchor`。
 - **outcome Chip as status / List path Switch+Chip+danger soup** — 结果标用 `.fynns-list-item-status`；目录 trailing 仅 ghost md 簇。`#list` / `#sandbox-list-repo-path-actions`
 - **List scroll-well meta/rail / spill / underlap / focus ring crack** — 勿私造 end pad/overflow/z-index。`#sandbox-list-repo-path-actions` / `#sandbox-list-status-action`
 - **FieldStack Grid centers / hugs max-content** — Grid `align-items: start`；列铺满父级；勿消费仓改回 center。`#sandbox-field-stack-grid-select` / `#form-recipe`
+- **header IconButton hover disk off-center** — 动作行内 IconButton（含 Tooltip 包装）与 Select / Button 同轴居中，中心偏差 ≤ 1px；偏了就修 core cluster 规则，禁止消费仓 margin / align-self / 包装补丁。`#sandbox-card-head-select`
+- **Tree child over-indented / mixed icon rows** — `Tree` 默认无图标（chevron + 文字），要图标时整棵树传 `icons`，勿逐行混用；子条目从父文件夹内容列开始（带图标对齐图标，无图标对齐文字），禁止消费仓自加缩进 / 占位。`#tree`
 - **Card chrome labeled Copy/Save / FieldBlock Save wraps / primary leftmost** — 自明动作用 `IconButton`+Tooltip；Save 与 Input 同行 ghost sm；primary 盘 LTR 末位。`#sandbox-card-chrome-icon-actions` / `#provider-settings` / `#sandbox-card-head-primary-end`
 - **`#rhythm` morph + twin strips** — 禁止 PageScroll 上两条同构 ControlRow 节名+md 簇。`#sandbox-rhythm-catalog`
 - **Chat empty starters as Chip** — 空线程 starter 用满宽可点 `Surface` soft/padded/interactive；勿 Chip / 勿复活 `ChatStarterPrompts`。`#chat`

@@ -3293,10 +3293,6 @@
   transform: rotate(90deg);
 }
 
-.fynns-tree-item-chevron--spacer {
-  visibility: hidden;
-}
-
 .fynns-tree-item--selected .fynns-tree-item-chevron {
   color: inherit;
 }

@@ -771,8 +771,10 @@ const en = {
   "globals.splitPaneEndBody":
     "Flex remainder after the start size. Soft floors use `--fynns-split-min-*`.",
   "globals.treeHelp":
-    "Hierarchical file / settings explorer (`role=tree`). Branch row click selects **and** toggles expand (not chevron-only). ↑↓ move, →← expand/collapse, Enter/Space select. **Not** NavigationDrawer destinations and **not** expandable catalog List / ListItem detail (session trees). Live `#tree`.",
+    "Hierarchical file / settings explorer (`role=tree`). Two variants: text-only (**default**, chevron + label) and `<Tree icons>` (every row shows `TreeItem.icon`); never mix. Children start on the parent's content column (its icon, or its label when text-only); leaves carry no chevron spacer. Branch row click selects **and** toggles expand (not chevron-only). ↑↓ move, →← expand/collapse, Enter/Space select. **Not** NavigationDrawer destinations and **not** expandable catalog List / ListItem detail (session trees). Live `#tree`.",
   "globals.treeAria": "Sample project files",
+  "globals.treeTextTitle": "Text-only tree (default)",
+  "globals.treeIconsTitle": "Iconned tree (`icons`)",
   "globals.treeSelected": "Selected",
   "globals.treeFolderSrc": "src",
   "globals.treeFolderComponents": "components",
@@ -2276,10 +2278,11 @@ const en = {
   "globals.cardHeadSelectRevisionA": "Latest - sample-a1b2",
   "globals.cardHeadSelectRevisionB": "Prior - sample-c3d4",
   "globals.cardHeadSelectCta": "Run again",
+  "globals.cardHeadSelectArchive": "Archive revision",
   "globals.cardHeadSelectBody":
     "Expand the head Select — title and Run again stay on the 40dp trigger band (≥ 0.5.73), not centered on the option panel.",
   "globals.cardHeadSelectHelp":
-    "Card head Select + labeled Button (≥ **0.5.73** trigger-band pin): same Keep-set Select as `#select` (portaled menu ≥ **0.5.208**) — never center title / CTA on a tall dropdown host. Live host: `#sandbox-card-head-select`.",
+    "Card head Select + labeled Button (≥ **0.5.73** trigger-band pin): same Keep-set Select as `#select` (portaled menu ≥ **0.5.208**) — never center title / CTA on a tall dropdown host. Since **0.5.319** every cluster item, including a Tooltip-wrapped sm IconButton, centers on the Select trigger axis; the hover disk must not sit high. Live host: `#sandbox-card-head-select`.",
   "globals.cardModeBodyTitle": "sample-policy-notes",
   "globals.cardModeBodyOpen": "Open file",
   "globals.cardModeBodyDelete": "Delete",
@@ -3326,8 +3329,10 @@ const zh: Record<MessageKey, string> = {
   "globals.splitPaneEndBody":
     "起始尺寸之外的弹性剩余。软下限为 `--fynns-split-min-*`。",
   "globals.treeHelp":
-    "层级文件 / 设置树（`role=tree`）。点整条分支行即选中并展开/收起（不只点 chevron）。↑↓ 移动，→← 展开/收起，Enter/Space 选中。**不是** NavigationDrawer 目的地，也**不是**可展开目录 List / ListItem detail（会话树）。样例 `#tree`。",
+    "层级文件 / 设置树（`role=tree`）。两种类型：无图标（**默认**，chevron + 文字）与 `<Tree icons>`（每行显示 `TreeItem.icon`），勿混用。子条目从父文件夹的内容列开始（带图标时对齐图标，无图标时对齐文字），叶子不留 chevron 占位。点整条分支行即选中并展开/收起（不只点 chevron）。↑↓ 移动，→← 展开/收起，Enter/Space 选中。**不是** NavigationDrawer 目的地，也**不是**可展开目录 List / ListItem detail（会话树）。样例 `#tree`。",
   "globals.treeAria": "样例项目文件",
+  "globals.treeTextTitle": "无图标树（默认）",
+  "globals.treeIconsTitle": "带图标树（`icons`）",
   "globals.treeSelected": "已选",
   "globals.treeFolderSrc": "src",
   "globals.treeFolderComponents": "components",
@@ -4812,10 +4817,11 @@ const zh: Record<MessageKey, string> = {
   "globals.cardHeadSelectRevisionA": "最新 - sample-a1b2",
   "globals.cardHeadSelectRevisionB": "上一版 - sample-c3d4",
   "globals.cardHeadSelectCta": "重新运行",
+  "globals.cardHeadSelectArchive": "归档该版本",
   "globals.cardHeadSelectBody":
     "展开标题栏 Select — 分区名与「重新运行」钉在 40dp 触发器带（≥ 0.5.73），勿相对整段选项面板居中。",
   "globals.cardHeadSelectHelp":
-    "Card 标题栏 Select + 文案 Button（≥ **0.5.73** trigger-band）：与 `#select` 同一 Keep-set Select（门户菜单 ≥ **0.5.208**）— 禁止标题 / CTA 相对整段下拉居中。对照 `#sandbox-card-head-select`。",
+    "Card 标题栏 Select + 文案 Button（≥ **0.5.73** trigger-band）：与 `#select` 同一 Keep-set Select（门户菜单 ≥ **0.5.208**）— 禁止标题 / CTA 相对整段下拉居中。自 **0.5.319** 起簇内每项（含 Tooltip 包装的 sm IconButton）都与 Select 触发器同轴居中，hover 圆不得偏上。对照 `#sandbox-card-head-select`。",
   "globals.cardModeBodyTitle": "sample-policy-notes",
   "globals.cardModeBodyOpen": "打开文件",
   "globals.cardModeBodyDelete": "删除",

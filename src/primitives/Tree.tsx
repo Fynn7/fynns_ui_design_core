@@ -14,12 +14,15 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { isDevEnv } from "./devEnv";
 import { ChevronRightIcon, ICON_SIZE } from "./icons";
 import { OverflowTip } from "./OverflowTip";
 
 const TREE_TOGGLE_EVENT = "fynns-tree-toggle";
 
 type TreeContextValue = {
+  /** Whether rows render their leading `icon` (see `TreeProps.icons`). */
+  icons: boolean;
   selectedId: string | null;
   setSelectedId: (id: string) => void;
   rootRef: RefObject<HTMLDivElement | null>;
@@ -67,12 +70,21 @@ function visibleTreeItems(root: HTMLElement): HTMLElement[] {
   });
 }
 
+let warnedIgnoredIcon = false;
+
 export type TreeProps = HTMLAttributes<HTMLDivElement> & {
   /**
    * Accessible name for the tree (`aria-label`). Prefer over a visible
    * caption unless the host already provides a labelled section.
    */
   label: string;
+  /**
+   * Row variant. `false` (**default**): text-only rows — chevron + label, no
+   * leading glyph; `TreeItem.icon` is ignored. `true`: every row shows its
+   * `TreeItem.icon` (folder / file / kind glyph). Pick one per tree — never
+   * mix iconned and bare rows.
+   */
+  icons?: boolean;
   /** Controlled selection id. */
   selectedId?: string | null;
   /** Uncontrolled initial selection. */
@@ -90,9 +102,15 @@ export type TreeProps = HTMLAttributes<HTMLDivElement> & {
  * Keyboard: ↑/↓ move among visible items; → expand / enter child; ← collapse /
  * leave to parent; Home/End; Enter/Space select. Branch **row** click selects
  * and toggles expand (not chevron-only). Leaves select only.
+ *
+ * Indent geometry: siblings share one start column; children start on their
+ * parent's content column (the folder's icon, or its label when `icons` is
+ * off). Leaves carry no chevron spacer — one indent step equals the chevron
+ * slot.
  */
 export function Tree({
   label,
+  icons = false,
   selectedId: selectedIdProp,
   defaultSelectedId = null,
   onSelectedChange,
@@ -117,8 +135,8 @@ export function Tree({
   );
 
   const ctx = useMemo<TreeContextValue>(
-    () => ({ selectedId, setSelectedId, rootRef }),
-    [selectedId, setSelectedId],
+    () => ({ icons, selectedId, setSelectedId, rootRef }),
+    [icons, selectedId, setSelectedId],
   );
 
   const handleKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -198,7 +216,13 @@ export function Tree({
         ref={rootRef}
         role="tree"
         aria-label={label}
-        className={["fynns-tree", className ?? ""].filter(Boolean).join(" ")}
+        className={[
+          "fynns-tree",
+          icons ? "fynns-tree--icons" : "",
+          className ?? "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onKeyDown={handleKeyDown}
       >
         {children}
@@ -215,7 +239,10 @@ export type TreeItemProps = Omit<
   id: string;
   /** Visible row label. */
   label: string;
-  /** Optional leading glyph (folder / file / …). */
+  /**
+   * Leading glyph (folder / file / …). Rendered only when the parent
+   * `<Tree icons>` is set; ignored (dev warning) in the default text-only tree.
+   */
   icon?: ReactNode;
   /** Nested `TreeItem`s — presence enables the disclose chevron. */
   children?: ReactNode;
@@ -259,6 +286,16 @@ export function TreeItem({
       : uncontrolledOpen
     : false;
   const selected = tree.selectedId === id;
+  const showIcon = tree.icons && icon != null;
+
+  useEffect(() => {
+    if (tree.icons || icon == null || warnedIgnoredIcon || !isDevEnv()) return;
+    warnedIgnoredIcon = true;
+    console.warn(
+      "[Tree] TreeItem `icon` is ignored: the default Tree is text-only. " +
+        "Pass `<Tree icons>` for an iconned tree, or drop `icon` from every row.",
+    );
+  }, [tree.icons, icon]);
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -342,13 +379,8 @@ export function TreeItem({
           >
             <ChevronRightIcon size={ICON_SIZE} />
           </span>
-        ) : (
-          <span
-            className="fynns-tree-item-chevron fynns-tree-item-chevron--spacer"
-            aria-hidden
-          />
-        )}
-        {icon != null ? (
+        ) : null}
+        {showIcon ? (
           <span className="fynns-tree-item-icon" aria-hidden>
             {icon}
           </span>

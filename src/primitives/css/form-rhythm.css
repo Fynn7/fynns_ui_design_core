@@ -351,13 +351,16 @@
   justify-content: flex-start;
 }
 
-/* Select + sibling controls: pin to 40dp shell band (menu is portaled ≥ 0.5.208). */
+/*
+ * Select + sibling controls center on one cross axis (≥ **0.5.319**). The menu
+ * is portaled (≥ 0.5.208) so the trigger never grows. The old `flex-start` +
+ * labeled-Button margin left Tooltip-wrapped IconButtons / InfoHints / menu
+ * roots top-pinned (hover disk sat high) and assumed a 40dp shell while the
+ * bordered Select is taller. Failure: CONSUMER_TREATY "header IconButton hover
+ * disk off-center"; live `#sandbox-card-head-select`.
+ */
 .fynns-control-cluster:has(> .fynns-select) {
-  align-items: flex-start;
-}
-
-.fynns-control-cluster:has(> .fynns-select) > .fynns-btn--sm:not(.fynns-btn--icon) {
-  margin-block-start: calc((var(--fynns-size-icon-target) - 2rem) / 2);
+  align-items: center;
 }
 
 /*

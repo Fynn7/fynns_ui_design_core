@@ -579,7 +579,9 @@
   --fynns-split-min-start: 8rem;
   --fynns-split-min-end: 8rem;
   --fynns-tree-row-min-height: 2rem;
-  --fynns-tree-indent: 0.75rem;
+  /* One indent step = the chevron slot, so a child row starts on its parent's
+   * content column (icon in `<Tree icons>`, label in the default tree). */
+  --fynns-tree-indent: calc(var(--fynns-size-icon) + var(--fynns-tree-gap));
   --fynns-tree-pad-inline: var(--fynns-navrail-indicator-pad-inline);
   --fynns-tree-pad-block: var(--fynns-space-2xs);
   --fynns-tree-gap: var(--fynns-layout-control-cluster-gap);
