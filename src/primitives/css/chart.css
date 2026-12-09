@@ -246,6 +246,12 @@
   pointer-events: none;
 }
 
+/* The swatch sits inside the inline button label; inline boxes ignore width. */
+.fynns-line-chart-legend-item .fynns-chart-legend__swatch {
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .fynns-line-chart-legend-item--dimmed {
   opacity: 0.45;
 }
