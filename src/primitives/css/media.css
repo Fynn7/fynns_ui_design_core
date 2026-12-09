@@ -1,0 +1,65 @@
+/* Domain: image viewing surfaces. */
+
+.fynns-image-viewer-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-space-sm);
+  min-width: 0;
+}
+
+.fynns-image-viewer-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-sm);
+  background: var(--fynns-color-surface-2);
+}
+
+.fynns-image-viewer-image {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+}
+
+.fynns-image-viewer-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--fynns-space-xl);
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-sm);
+}
+
+.fynns-image-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fynns-space-md);
+}
+
+.fynns-image-viewer-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fynns-space-2xs);
+  min-width: 0;
+  text-align: center;
+}
+
+.fynns-image-viewer-counter {
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.fynns-image-viewer-caption {
+  color: var(--fynns-color-text);
+  font-size: var(--fynns-font-size-sm);
+  line-height: var(--fynns-line-height-snug);
+  overflow-wrap: anywhere;
+}

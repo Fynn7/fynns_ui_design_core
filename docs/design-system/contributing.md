@@ -23,9 +23,7 @@
    [`docs/package-propagation.md`](../package-propagation.md); publish, commit
    and push only with user authorization. Verify the actual resolved core
    path/version rather than assuming the app loaded a source change.
-5. **Consumer UI issues:** load the installed, self-contained
-   `constrain-then-consumer` skill (`@constrain-then-consumer` in OpenCode,
-   `$constrain-then-consumer` in Codex).
+5. **Consumer UI issues:** follow hard rule 10 in [`AGENTS.md`](../../AGENTS.md).
    One agent completes core and the explicitly specified consumers, including
    sandbox and real-page browser verification. Fix reusable defects in core;
    correct misuse of existing public APIs in the consumer. No mandatory

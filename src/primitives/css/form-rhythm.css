@@ -351,13 +351,16 @@
   justify-content: flex-start;
 }
 
-/* Select + sibling controls: pin to 40dp shell band (menu is portaled ≥ 0.5.208). */
+/*
+ * Select + sibling controls center on one cross axis (≥ **0.5.319**). The menu
+ * is portaled (≥ 0.5.208) so the trigger never grows. The old `flex-start` +
+ * labeled-Button margin left Tooltip-wrapped IconButtons / InfoHints / menu
+ * roots top-pinned (hover disk sat high) and assumed a 40dp shell while the
+ * bordered Select is taller. Failure: CONSUMER_TREATY "header IconButton hover
+ * disk off-center"; live `#sandbox-card-head-select`.
+ */
 .fynns-control-cluster:has(> .fynns-select) {
-  align-items: flex-start;
-}
-
-.fynns-control-cluster:has(> .fynns-select) > .fynns-btn--sm:not(.fynns-btn--icon) {
-  margin-block-start: calc((var(--fynns-size-icon-target) - 2rem) / 2);
+  align-items: center;
 }
 
 /*
@@ -427,6 +430,8 @@
 .fynns-control-cluster--end-align > .fynns-select.fynns-control-cluster__grow,
 .fynns-control-cluster--end-align > .fynns-menu-root.fynns-control-cluster__grow,
 .fynns-control-cluster--end-align > .fynns-textarea.fynns-control-cluster__grow,
+.fynns-control-cluster--end-align
+  > .fynns-textarea-frame:has(.fynns-textarea.fynns-control-cluster__grow),
 .fynns-control-cluster--end-align > .fynns-field.fynns-control-cluster__grow,
 .fynns-control-cluster--end-align > .fynns-input.fynns-control-cluster__grow {
   flex: 1 1 0%;
@@ -491,13 +496,24 @@
 
 /* Textarea + row action (repeatable bullet rows): one nowrap row; delete centers
    on the autoGrow well — not pinned to the top band like Select + refresh. */
-.fynns-control-cluster--end-align:has(> .fynns-textarea.fynns-control-cluster__grow) {
+.fynns-control-cluster--end-align:has(> .fynns-textarea.fynns-control-cluster__grow),
+.fynns-control-cluster--end-align:has(
+    > .fynns-textarea-frame:has(.fynns-textarea.fynns-control-cluster__grow)
+  ) {
   align-items: center;
 }
 
 .fynns-control-cluster--end-align:has(> .fynns-textarea.fynns-control-cluster__grow)
   > .fynns-tooltip-trigger:has(.fynns-btn--icon),
 .fynns-control-cluster--end-align:has(> .fynns-textarea.fynns-control-cluster__grow)
+  > .fynns-btn--icon,
+.fynns-control-cluster--end-align:has(
+    > .fynns-textarea-frame:has(.fynns-textarea.fynns-control-cluster__grow)
+  )
+  > .fynns-tooltip-trigger:has(.fynns-btn--icon),
+.fynns-control-cluster--end-align:has(
+    > .fynns-textarea-frame:has(.fynns-textarea.fynns-control-cluster__grow)
+  )
   > .fynns-btn--icon {
   align-self: center;
   margin-block-start: 0;

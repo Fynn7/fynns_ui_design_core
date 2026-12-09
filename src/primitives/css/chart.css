@@ -139,3 +139,125 @@
     transition: none !important;
   }
 }
+
+/* ---------- LineChart (SVG keep-set primitive) ---------- */
+
+.fynns-line-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-chart-legend-gap);
+  min-width: 0;
+}
+
+.fynns-line-chart-plot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.fynns-line-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: none;
+}
+
+.fynns-line-chart-svg:focus-visible {
+  outline: var(--fynns-focus-ring-width) solid var(--fynns-color-accent);
+  outline-offset: var(--fynns-focus-ring-offset-control);
+  border-radius: var(--fynns-radius-sm);
+}
+
+.fynns-line-chart-grid {
+  stroke: var(--fynns-chart-grid-stroke);
+  stroke-width: var(--fynns-chart-line-width);
+}
+
+.fynns-line-chart-axis {
+  stroke: var(--fynns-chart-axis-stroke);
+  stroke-width: var(--fynns-chart-line-width);
+}
+
+.fynns-line-chart-tick,
+.fynns-line-chart-axis-label {
+  fill: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-caption);
+  font-family: var(--fynns-font-ui);
+}
+
+.fynns-line-chart-ref {
+  stroke-width: var(--fynns-chart-line-width);
+  stroke-dasharray: 6 4;
+}
+
+.fynns-line-chart-ref--danger {
+  stroke: var(--fynns-color-danger);
+}
+
+.fynns-line-chart-ref--warning {
+  stroke: var(--fynns-color-warning);
+}
+
+.fynns-line-chart-ref--neutral {
+  stroke: var(--fynns-color-text-muted);
+}
+
+.fynns-line-chart-ref-label {
+  font-size: var(--fynns-font-size-caption);
+  font-family: var(--fynns-font-ui);
+}
+
+.fynns-line-chart-ref-label--danger {
+  fill: var(--fynns-color-danger);
+}
+
+.fynns-line-chart-ref-label--warning {
+  fill: var(--fynns-color-warning);
+}
+
+.fynns-line-chart-ref-label--neutral {
+  fill: var(--fynns-color-text-muted);
+}
+
+.fynns-line-chart-line {
+  stroke-width: var(--fynns-chart-line-width);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.fynns-line-chart-point {
+  stroke: var(--fynns-color-surface-1);
+  stroke-width: var(--fynns-border-hairline);
+}
+
+.fynns-line-chart-series--dimmed {
+  opacity: 0.32;
+}
+
+.fynns-line-chart-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.fynns-line-chart-cursor {
+  stroke: var(--fynns-color-border-strong);
+  stroke-width: var(--fynns-border-hairline);
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+/* The swatch sits inside the inline button label; inline boxes ignore width. */
+.fynns-line-chart-legend-item .fynns-chart-legend__swatch {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.fynns-line-chart-legend-item--dimmed {
+  opacity: 0.45;
+}
+
+.fynns-line-chart-empty {
+  padding-block: var(--fynns-space-lg);
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-sm);
+}

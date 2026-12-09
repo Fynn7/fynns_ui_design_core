@@ -1,4 +1,5 @@
 import { ContentRhythmDemo } from "./ContentRhythmDemo";
+import { StatusDataDemo } from "../components/StatusDataDemo";
 import { ResponsiveHeaderDemo } from "../components/ResponsiveHeaderDemo";
 import { DiffViewDemo, DiffDialogDemo } from "../components/DiffDemo";
 import { TagInputDemo } from "../components/TagInputDemo";
@@ -2709,10 +2710,6 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
         </GlobalsDemo>
         <GlobalsDemo id="autocomplete">
           <div className="sandbox-globals-row sandbox-globals-row--stack">
-            <InlineAlert
-              severity="warning"
-              message={t("globals.autocompleteDeprecatedAlert")}
-            />
             <Autocomplete
               ariaLabel={t("globals.autocompleteAria")}
               placeholder={t("globals.autocompletePlaceholder")}
@@ -6322,6 +6319,14 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
               title={t("globals.cardHeadSelectTitle")}
               actions={
                 <div className="fynns-control-cluster">
+                  <Tooltip content={t("globals.cardHeadSelectArchive")}>
+                    <IconButton
+                      size="sm"
+                      aria-label={t("globals.cardHeadSelectArchive")}
+                    >
+                      <ArchiveIcon aria-hidden />
+                    </IconButton>
+                  </Tooltip>
                   <Select
                     ariaLabel={t("globals.cardHeadSelectRevisionAria")}
                     value={cardHeadRevision}
@@ -7017,6 +7022,9 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
         </Dialog>
         <SandboxHelp text={t("globals.dialogViewportHelp")} />
         </GlobalsDemo>
+        <GlobalsDemo id="status-data">
+          <StatusDataDemo />
+        </GlobalsDemo>
       </>
         )}
       </GlobalsCategory>
@@ -7529,54 +7537,60 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
         </GlobalsDemo>
         <GlobalsDemo id="tree">
         <div className="sandbox-globals-row sandbox-globals-row--stack">
-          <Card title={t("globals.treeAria")}>
-            <div className="sandbox-tree-stage fynns-scroll">
-              <Tree
-                label={t("globals.treeAria")}
-                selectedId={treeSelectedId}
-                onSelectedChange={setTreeSelectedId}
-              >
-                <TreeItem
-                  id="src"
-                  label={t("globals.treeFolderSrc")}
-                  icon={<FolderOpenIcon />}
-                  defaultExpanded
+          {[false, true].map((withIcons) => (
+            <Card
+              key={withIcons ? "icons" : "text"}
+              title={t(withIcons ? "globals.treeIconsTitle" : "globals.treeTextTitle")}
+            >
+              <div className="sandbox-tree-stage fynns-scroll">
+                <Tree
+                  label={t("globals.treeAria")}
+                  icons={withIcons}
+                  selectedId={treeSelectedId}
+                  onSelectedChange={setTreeSelectedId}
                 >
                   <TreeItem
-                    id="src/components"
-                    label={t("globals.treeFolderComponents")}
-                    icon={<FolderOpenIcon />}
+                    id="src"
+                    label={t("globals.treeFolderSrc")}
+                    icon={withIcons ? <FolderOpenIcon /> : undefined}
                     defaultExpanded
                   >
                     <TreeItem
-                      id="src/components/Tree.tsx"
-                      label={t("globals.treeFileTree")}
-                      icon={<FileIcon />}
-                    />
+                      id="src/components"
+                      label={t("globals.treeFolderComponents")}
+                      icon={withIcons ? <FolderOpenIcon /> : undefined}
+                      defaultExpanded
+                    >
+                      <TreeItem
+                        id="src/components/Tree.tsx"
+                        label={t("globals.treeFileTree")}
+                        icon={withIcons ? <FileIcon /> : undefined}
+                      />
+                    </TreeItem>
                     <TreeItem
                       id="src/App.tsx"
                       label={t("globals.treeFileApp")}
-                      icon={<FileIcon />}
+                      icon={withIcons ? <FileIcon /> : undefined}
                     />
                   </TreeItem>
-                </TreeItem>
-                <TreeItem
-                  id="README.md"
-                  label={t("globals.treeFileReadme")}
-                  icon={<FileIcon />}
-                />
-                <TreeItem
-                  id="package.json"
-                  label={t("globals.treeFilePackage")}
-                  icon={<FileIcon />}
-                />
-              </Tree>
-            </div>
-            <p className="sandbox-tree-selected" aria-live="polite">
-              {t("globals.treeSelected")}:{" "}
-              <code>{treeSelectedId ?? "—"}</code>
-            </p>
-          </Card>
+                  <TreeItem
+                    id="README.md"
+                    label={t("globals.treeFileReadme")}
+                    icon={withIcons ? <FileIcon /> : undefined}
+                  />
+                  <TreeItem
+                    id="package.json"
+                    label={t("globals.treeFilePackage")}
+                    icon={withIcons ? <FileIcon /> : undefined}
+                  />
+                </Tree>
+              </div>
+            </Card>
+          ))}
+          <p className="sandbox-tree-selected" aria-live="polite">
+            {t("globals.treeSelected")}:{" "}
+            <code>{treeSelectedId ?? "-"}</code>
+          </p>
           <SandboxHelp text={t("globals.treeHelp")} />
         </div>
         </GlobalsDemo>
@@ -7942,6 +7956,12 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
             label={t("globals.dropzoneLabel")}
             hint={t("globals.dropzoneHint")}
             browseLabel={t("globals.dropzoneBrowse")}
+            actions={
+              <Button variant="ghost" size="sm" type="button">
+                <ClipboardIcon />
+                Paste image
+              </Button>
+            }
             onFiles={(files) => {
               const names = files.map((f) => f.name);
               setDropNames(names);
