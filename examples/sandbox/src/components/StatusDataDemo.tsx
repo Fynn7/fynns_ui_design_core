@@ -63,7 +63,7 @@ export function StatusDataDemo() {
       </Card>
 
       <Card title="StatTile">
-        <div className="sandbox-globals-grid">
+        <div className="sandbox-globals-cards">
           <StatTile label="Main metric" value="60%" detail="18 / 30, 5 runs per task" />
           <StatTile label="Ruler passes" value="42 / 48" detail="Upright readings" tone="success" />
           <StatTile label="Unscored" value="3" detail="No score row" tone="warning" />
