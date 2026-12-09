@@ -1,0 +1,83 @@
+/* Domain: read-only status badge and metric tile. */
+
+.fynns-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fynns-space-2xs);
+  min-height: 1.5rem;
+  padding-inline: var(--fynns-space-sm);
+  border: var(--fynns-border-hairline) solid transparent;
+  border-radius: var(--fynns-radius-pill);
+  font-size: var(--fynns-font-size-xs);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-line-height-tight);
+  white-space: nowrap;
+}
+
+.fynns-status-badge--success {
+  color: var(--fynns-color-success);
+  background: color-mix(in srgb, var(--fynns-color-success) 16%, transparent);
+  border-color: color-mix(in srgb, var(--fynns-color-success) 38%, transparent);
+}
+
+.fynns-status-badge--danger {
+  color: var(--fynns-color-danger);
+  background: color-mix(in srgb, var(--fynns-color-danger) 16%, transparent);
+  border-color: color-mix(in srgb, var(--fynns-color-danger) 38%, transparent);
+}
+
+.fynns-status-badge--warning {
+  color: var(--fynns-color-warning);
+  background: color-mix(in srgb, var(--fynns-color-warning) 16%, transparent);
+  border-color: color-mix(in srgb, var(--fynns-color-warning) 38%, transparent);
+}
+
+.fynns-status-badge--neutral {
+  color: var(--fynns-color-text-muted);
+  background: var(--fynns-color-surface-2);
+  border-color: var(--fynns-color-border);
+}
+
+.fynns-stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-space-2xs);
+  min-width: 0;
+  padding: var(--fynns-space-md);
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-lg);
+  background: var(--fynns-color-surface-1);
+}
+
+.fynns-stat-tile-label {
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-caption);
+  line-height: var(--fynns-line-height-snug);
+}
+
+.fynns-stat-tile-value {
+  color: var(--fynns-color-text);
+  font-size: var(--fynns-font-size-2xl);
+  font-weight: var(--fynns-font-weight-semibold);
+  line-height: var(--fynns-line-height-tight);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.fynns-stat-tile-detail {
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-xs);
+  line-height: var(--fynns-line-height-snug);
+}
+
+.fynns-stat-tile--success .fynns-stat-tile-value {
+  color: var(--fynns-color-success);
+}
+
+.fynns-stat-tile--danger .fynns-stat-tile-value {
+  color: var(--fynns-color-danger);
+}
+
+.fynns-stat-tile--warning .fynns-stat-tile-value {
+  color: var(--fynns-color-warning);
+}

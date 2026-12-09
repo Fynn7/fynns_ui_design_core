@@ -493,6 +493,27 @@ export type {
   TableProps,
   TableRowProps,
 } from "./primitives/Table";
+export { StatusBadge } from "./primitives/StatusBadge";
+export type {
+  StatusBadgeProps,
+  StatusBadgeTone,
+} from "./primitives/StatusBadge";
+export { StatTile } from "./primitives/StatTile";
+export type { StatTileProps, StatTileTone } from "./primitives/StatTile";
+export { ImageViewer } from "./primitives/ImageViewer";
+export type {
+  ImageViewerImage,
+  ImageViewerProps,
+} from "./primitives/ImageViewer";
+export { LineChart } from "./primitives/LineChart";
+export type {
+  LineChartPoint,
+  LineChartProps,
+  LineChartReferenceLine,
+  LineChartSeries,
+  LineChartTooltipEntry,
+  LineChartTooltipState,
+} from "./primitives/LineChart";
 export { RevealMore } from "./primitives/RevealMore";
 export { ExpandToggle } from "./primitives/ExpandToggle";
 export type { ExpandToggleProps } from "./primitives/ExpandToggle";

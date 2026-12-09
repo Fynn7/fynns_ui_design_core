@@ -481,6 +481,11 @@ export const PROGRESS_TOKENS = {
 export const CHART_TOKENS = {
   "series-1": "var(--fynns-color-accent)",
   "series-2": "color-mix(in srgb, var(--fynns-color-accent) 42%, var(--fynns-color-surface-1))",
+  "series-3": "var(--fynns-color-warning)",
+  "series-4": "var(--fynns-color-info)",
+  "series-5": "color-mix(in srgb, var(--fynns-color-accent) 45%, var(--fynns-color-warning))",
+  "series-6": "var(--fynns-color-success)",
+  "series-7": "color-mix(in srgb, var(--fynns-color-info) 55%, var(--fynns-color-accent))",
   "series-line": "var(--fynns-color-info)",
   "grid-stroke":
     "color-mix(in srgb, var(--fynns-color-outline-subtle) 55%, transparent)",

@@ -1,4 +1,5 @@
 import { ContentRhythmDemo } from "./ContentRhythmDemo";
+import { StatusDataDemo } from "../components/StatusDataDemo";
 import { ResponsiveHeaderDemo } from "../components/ResponsiveHeaderDemo";
 import { DiffViewDemo, DiffDialogDemo } from "../components/DiffDemo";
 import { TagInputDemo } from "../components/TagInputDemo";
@@ -7020,6 +7021,9 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
           />
         </Dialog>
         <SandboxHelp text={t("globals.dialogViewportHelp")} />
+        </GlobalsDemo>
+        <GlobalsDemo id="status-data">
+          <StatusDataDemo />
         </GlobalsDemo>
       </>
         )}

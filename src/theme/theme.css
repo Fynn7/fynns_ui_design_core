@@ -236,6 +236,11 @@
   --fynns-progress-circular-size-lg: 4rem;
   --fynns-chart-series-1: var(--fynns-color-accent);
   --fynns-chart-series-2: color-mix(in srgb, var(--fynns-color-accent) 42%, var(--fynns-color-surface-1));
+  --fynns-chart-series-3: var(--fynns-color-warning);
+  --fynns-chart-series-4: var(--fynns-color-info);
+  --fynns-chart-series-5: color-mix(in srgb, var(--fynns-color-accent) 45%, var(--fynns-color-warning));
+  --fynns-chart-series-6: var(--fynns-color-success);
+  --fynns-chart-series-7: color-mix(in srgb, var(--fynns-color-info) 55%, var(--fynns-color-accent));
   --fynns-chart-series-line: var(--fynns-color-info);
   --fynns-chart-grid-stroke: color-mix(in srgb, var(--fynns-color-outline-subtle) 55%, transparent);
   --fynns-chart-axis-stroke: var(--fynns-color-border);
@@ -579,9 +584,7 @@
   --fynns-split-min-start: 8rem;
   --fynns-split-min-end: 8rem;
   --fynns-tree-row-min-height: 2rem;
-  /* One indent step = the chevron slot, so a child row starts on its parent's
-   * content column (icon in `<Tree icons>`, label in the default tree). */
-  --fynns-tree-indent: calc(var(--fynns-size-icon) + var(--fynns-tree-gap));
+  --fynns-tree-indent: 0.75rem;
   --fynns-tree-pad-inline: var(--fynns-navrail-indicator-pad-inline);
   --fynns-tree-pad-block: var(--fynns-space-2xs);
   --fynns-tree-gap: var(--fynns-layout-control-cluster-gap);
