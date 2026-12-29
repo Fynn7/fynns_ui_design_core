@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 import { useId } from "react";
 import { CheckIcon } from "./icons";
+import { OverflowTip, overflowTipText } from "./OverflowTip";
 import { Tooltip, type TooltipSide } from "./Tooltip";
 
 export type ToggleGroupOption<V extends string> = {
@@ -71,9 +72,10 @@ export type ToggleGroupProps<V extends string> =
  * hidden` clips that translate so it cannot bleed into the neighbor segment).
  * When the **label itself** is a mark glyph (SyncSideFilter C/O), pass
  * `showCheck={false}` — do not reserve an empty leading slot beside the mark.
- * Narrow `fullWidth` hosts (≥ **0.5.140**): segments shrink (`min-width: 0`)
- * and labels ellipsize — still prefer **short** visible labels; do not rely
- * on ellipsis for four long product names.
+ * Narrow hosts, content-sized or `fullWidth`: the group stops at the host
+ * width, segments shrink with their equal columns and labels ellipsize with a
+ * Tooltip (`tip` replaces it when set) — still prefer **short** visible labels;
+ * for many or long options use `ChipSet` + filter `Chip`, or `Select`.
  *
  * Default: single-select (`radiogroup` / `radio`, arrows select).
  * `multiple`: multi-select (`group` / `aria-pressed`, Space toggles, arrows
@@ -213,6 +215,7 @@ export function ToggleGroup<V extends string>({
         const showLeadingCheck = showCheck && on;
         const showOptionIcon = Boolean(option.icon) && !(showCheck && on);
         const leadingOpen = showLeadingCheck || showOptionIcon;
+        const labelTip = option.tip ? null : overflowTipText(option.label);
 
         const chip = (
           <button
@@ -267,7 +270,15 @@ export function ToggleGroup<V extends string>({
                   ) : null}
                 </span>
               ) : null}
-              <span className="fynns-toggle-chip-label">{option.label}</span>
+              <span className="fynns-toggle-chip-label">
+                {labelTip != null ? (
+                  <OverflowTip content={labelTip} side={tipSide}>
+                    {option.label}
+                  </OverflowTip>
+                ) : (
+                  option.label
+                )}
+              </span>
             </span>
           </button>
         );

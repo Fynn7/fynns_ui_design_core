@@ -873,6 +873,7 @@
   grid-auto-columns: minmax(0, 1fr);
   align-items: stretch;
   box-sizing: border-box;
+  max-width: 100%;
   height: var(--fynns-segmented-height);
   border: var(--fynns-segmented-outline) solid var(--fynns-color-outline-subtle);
   border-radius: var(--fynns-radius-pill);
@@ -885,24 +886,21 @@
   width: 100%;
 }
 
-/*
- * Equal columns must shrink: `min-width: max-content` on segments (hug for
- * content-sized groups) fights `1fr` and clips long SyncSideFilter labels
- * into the neighbor / stadium end (≥ **0.5.140**). Live:
- * `#layouts-demo-navigation-drawer` / `#toggle-group` narrow fullWidth.
- */
-.fynns-toggle-group--full .fynns-toggle-group__segment,
-.fynns-toggle-group--full .fynns-toggle-chip {
-  min-width: 0;
-}
-
 .fynns-toggle-group--compact {
   height: var(--fynns-segmented-height-compact);
 }
 
+/*
+ * Every segment is exactly as wide as its column, in content-sized and
+ * `fullWidth` groups alike. A `min-width: max-content` floor here makes a chip
+ * wider than its `1fr` column once the host is tight, so its label, selected
+ * fill and hover wash paint over the neighbor. The `1fr` tracks already size
+ * a content-sized group to its widest label. Live: `#toggle-group`.
+ */
 .fynns-toggle-group__segment {
   display: grid;
-  min-width: max-content;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   height: 100%;
 }
 
@@ -920,7 +918,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  min-width: max-content;
+  min-width: 0;
   margin: 0;
   padding: 0 var(--fynns-segmented-pad-inline);
   gap: 0;
@@ -1028,6 +1026,7 @@
 .fynns-toggle-chip-content {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   max-width: 100%;
   transition: transform var(--fynns-duration-fast) var(--fynns-ease-emphasized);
 }
@@ -1096,11 +1095,6 @@
   white-space: nowrap;
   /* Descender seatbelt with overflow:hidden (≥ **0.5.294**). */
   line-height: var(--fynns-line-height-snug);
-}
-
-.fynns-toggle-group--full .fynns-toggle-chip-content {
-  min-width: 0;
-  max-width: 100%;
 }
 
 .fynns-toggle-chip:focus-visible {

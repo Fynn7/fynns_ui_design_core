@@ -1346,6 +1346,7 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
   const [segmentNarrow, setSegmentNarrow] = useState<"all" | "alpha" | "beta" | "gamma">(
     "all",
   );
+  const [segmentHug, setSegmentHug] = useState("alpha");
   const [styleMarks, setStyleMarks] = useState<Array<"bold" | "italic">>(["bold"]);
   const [sliderValue, setSliderValue] = useState(40);
   const [autoValue, setAutoValue] = useState("");
@@ -3105,6 +3106,22 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
             />
           </div>
           <SandboxHelp text={t("globals.segmentedNarrowHelp")} />
+          <div style={{ width: "min(100%, 26rem)" }}>
+            <ToggleGroup
+              size="compact"
+              ariaLabel={t("globals.segmentedHugAria")}
+              value={segmentHug}
+              onChange={setSegmentHug}
+              options={[
+                { value: "all", label: t("globals.segmentedHugAll") },
+                { value: "alpha", label: t("globals.segmentedHugAlpha") },
+                { value: "beta", label: t("globals.segmentedHugBeta") },
+                { value: "gamma", label: t("globals.segmentedHugGamma") },
+                { value: "delta", label: t("globals.segmentedHugDelta") },
+              ]}
+            />
+          </div>
+          <SandboxHelp text={t("globals.segmentedHugHelp")} />
         </div>
         </GlobalsDemo>
         <GlobalsDemo id="slider">

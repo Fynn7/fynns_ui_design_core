@@ -2465,6 +2465,14 @@ const en = {
   "globals.segmentedNarrowGamma": "Sample region Gamma long",
   "globals.segmentedNarrowHelp":
     "Narrow `fullWidth` `compact` (≥ **0.5.140**): equal columns shrink (`min-width: 0`); long labels **ellipsis**; compact pad **12dp** (was 8dp). Mode SyncSideFilter should still use **short** visible labels + omit `tip` — do not rely on ellipsis for four product names. Live also: `#layouts-demo-navigation-drawer`.",
+  "globals.segmentedHugAria": "Content-sized sample filter in a tight host",
+  "globals.segmentedHugAll": "All",
+  "globals.segmentedHugAlpha": "Sample region Alpha long",
+  "globals.segmentedHugBeta": "Beta",
+  "globals.segmentedHugGamma": "Sample region Gamma longer",
+  "globals.segmentedHugDelta": "Delta",
+  "globals.segmentedHugHelp":
+    "Content-sized group in a host that is too narrow: the group stops at the host width, every segment stays inside its own column (label, selected fill and hover wash never cover a neighbor), and a cut label shows **ellipsis** + Tooltip. For many or long options use `ChipSet` + filter `Chip` (wraps, full names) or `Select`.",
   "globals.segmentedGrid": "Grid",
   "globals.segmentedList": "List",
   "globals.selectDisabledAria": "Disabled select",
@@ -5004,6 +5012,14 @@ const zh: Record<MessageKey, string> = {
   "globals.segmentedNarrowGamma": "示例区域 Gamma 较长",
   "globals.segmentedNarrowHelp":
     "窄 `fullWidth` `compact`（≥ **0.5.140**）：等分列可收缩（`min-width: 0`）；长标签 **省略号**；compact pad **12dp**（原 8dp）。模式 SyncSideFilter 仍应用**短**可见标签 + 省略 `tip` — 勿依赖省略号硬塞四个产品名。对照 `#layouts-demo-navigation-drawer`。",
+  "globals.segmentedHugAria": "窄容器里按内容定宽的示例筛选",
+  "globals.segmentedHugAll": "全部",
+  "globals.segmentedHugAlpha": "示例区域 Alpha 名称较长",
+  "globals.segmentedHugBeta": "Beta",
+  "globals.segmentedHugGamma": "示例区域 Gamma 名称更长一些",
+  "globals.segmentedHugDelta": "Delta",
+  "globals.segmentedHugHelp":
+    "按内容定宽的分段组放进过窄的容器：整组不超过容器宽度，每段都留在自己的列内（文字、选中底色、hover 阴影都不会盖住相邻段），被截断的标签显示**省略号** + Tooltip。选项多或名字长时用 `ChipSet` + filter `Chip`（换行、显示全名）或 `Select`。",
   "globals.segmentedGrid": "网格",
   "globals.segmentedList": "列表",
   "globals.selectDisabledAria": "禁用选择器",
