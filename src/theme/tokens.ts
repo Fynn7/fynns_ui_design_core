@@ -1475,10 +1475,16 @@ export const NAVDRAWER_TOKENS = {
   "search-gap": "var(--fynns-layout-control-stack-gap)",
   "badge-dot": "0.375rem",
   /**
-   * Nested destination pad inside `NavigationDrawerGroup` (Cursor-style one
-   * level indent — ~icon column past top-level `item-pad-inline-start`).
+   * One nesting step inside `NavigationDrawerGroup` (16dp). Every level adds
+   * one step past `item-pad-inline-start`, for nested group titles and items
+   * alike.
    */
-  "group-item-pad-inline-start": "2rem",
+  "group-indent": "1rem",
+  /**
+   * Label width a nested row must keep. A level that would leave less gets no
+   * further step and stays on its parent's indent.
+   */
+  "group-label-min": "3rem",
   /**
    * Scroll-edge mask fade length on `.fynns-nav-drawer-body` when
    * `data-fade-top` / `data-fade-bottom` (soft edge into account footer).

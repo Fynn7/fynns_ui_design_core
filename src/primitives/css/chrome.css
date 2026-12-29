@@ -2460,7 +2460,12 @@
   ));
 }
 
-/* Collapsible Cursor-style group: trigger matches item geometry; leaf items nest. */
+/*
+ * Collapsible Cursor-style group: trigger matches item geometry; nested group
+ * titles and items step in by `--fynns-navdrawer-group-indent` per level.
+ * NavigationDrawerGroup sets `--fynns-navdrawer-depth` inline (0 = top level).
+ * Live: `#layouts-demo-nav-drawer-nested-groups`.
+ */
 .fynns-nav-drawer-group {
   box-sizing: border-box;
   display: flex;
@@ -2485,7 +2490,7 @@
   min-height: var(--fynns-navdrawer-item-height);
   height: var(--fynns-navdrawer-item-height);
   margin: 0;
-  padding-inline-start: var(--fynns-navdrawer-item-pad-inline-start);
+  /* padding-inline-start: nesting indent rule below. */
   padding-inline-end: var(--fynns-navdrawer-item-pad-inline-end);
   border: 0;
   border-radius: var(--fynns-radius-3xl);
@@ -2589,9 +2594,63 @@
   min-width: 0;
 }
 
+/* Slots the nested rows of this drawer share; reserved for every row so that
+ * siblings with and without them stop indenting at the same level. The end
+ * slot holds either the group chevron or a badge / ring / action, never both. */
+.fynns-nav-drawer-body:has(.fynns-nav-drawer-group-body .fynns-nav-drawer-icon) {
+  --fynns-navdrawer-nested-icon-slot: calc(
+    var(--fynns-navdrawer-icon-size) + var(--fynns-navdrawer-item-gap)
+  );
+}
+
+.fynns-nav-drawer-body:has(
+    .fynns-nav-drawer-group-body
+      :is(.fynns-nav-drawer-badge, .fynns-nav-drawer-running, .fynns-nav-drawer-item-trailing)
+  ) {
+  --fynns-navdrawer-nested-end-slot: calc(
+    var(--fynns-navdrawer-item-height) + var(--fynns-navdrawer-item-gap)
+  );
+}
+
+/*
+ * Indent = one step per level, capped at the last whole step that still leaves
+ * `group-label-min` for the label. Deeper rows stay on that step (their
+ * parent's indent). `100%` is the row width: rows stay full-bleed, only their
+ * start padding moves.
+ */
+.fynns-nav-drawer-group-trigger,
 .fynns-nav-drawer-group-body .fynns-nav-drawer-item {
-  padding-inline-start: var(--fynns-navdrawer-group-item-pad-inline-start);
-  --fynns-navdrawer-item-start-inset: var(--fynns-navdrawer-group-item-pad-inline-start);
+  --fynns-navdrawer-indent-reserve: calc(
+    var(--fynns-navdrawer-item-pad-inline-start) +
+      var(--fynns-navdrawer-item-pad-inline-end) +
+      var(--fynns-navdrawer-group-label-min) +
+      var(--fynns-navdrawer-nested-icon-slot, 0px) +
+      var(
+        --fynns-navdrawer-nested-end-slot,
+        var(--fynns-navdrawer-icon-size) + var(--fynns-navdrawer-item-gap)
+      )
+  );
+  padding-inline-start: calc(
+    var(--fynns-navdrawer-item-pad-inline-start) +
+      max(
+        0px,
+        min(
+          var(--fynns-navdrawer-depth, 0) * var(--fynns-navdrawer-group-indent),
+          round(
+            down,
+            100% - var(--fynns-navdrawer-indent-reserve),
+            var(--fynns-navdrawer-group-indent)
+          )
+        )
+      )
+  );
+}
+
+/* The running ring mirrors one step at any depth, so deep rows keep label room. */
+.fynns-nav-drawer-group-body .fynns-nav-drawer-item {
+  --fynns-navdrawer-item-start-inset: calc(
+    var(--fynns-navdrawer-item-pad-inline-start) + var(--fynns-navdrawer-group-indent)
+  );
 }
 
 .fynns-nav-drawer-item {

@@ -43,6 +43,11 @@ export const LAYOUTS_DEMOS: readonly LayoutsDemoEntry[] = [
     keywords: ["rename", "double click", "F2", "重命名", "双击", "导航抽屉"],
   },
   {
+    id: "nav-drawer-nested-groups",
+    label: "Nested drawer groups",
+    keywords: ["NavigationDrawerGroup", "indent", "nested", "缩进", "多级", "折叠", "导航抽屉"],
+  },
+  {
     id: "shell",
     label: "DestinationAppShell",
     keywords: [

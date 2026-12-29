@@ -15,6 +15,14 @@ into consumer agent guidance. See [workspace contract](design-system/workspace-c
 
 ## Model
 
+**Nested drawer indent ≥ 0.5.320:** nested `NavigationDrawerGroup` titles and
+items step in 16dp per level (`--fynns-navdrawer-group-indent`). A level that
+would leave its label under `--fynns-navdrawer-group-label-min` (48dp) keeps
+its parent's indent. `--fynns-navdrawer-group-item-pad-inline-start` is gone;
+delete consumer CSS that read or patched it. Linked source consumers receive
+this through their existing file dependency. The cap uses CSS `round()`
+(Chromium 125+, Safari 15.4+, Firefox 118+); check the runtime of packaged apps.
+
 **Rename dialog select-all ≥ 0.5.317:** the core `NavigationDrawerRenameDialog`
 focuses its `Name` field and selects the whole current label as soon as it
 opens (double-click, `F2` or controlled `renameOpen`), so typing replaces the
