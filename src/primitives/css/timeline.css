@@ -454,3 +454,296 @@
 .fynns-timeline-bullets > li {
   margin: 0;
 }
+
+/* ---------- TimelineItem status ---------- */
+/*
+ * Shapes, not color: done = filled circle + check, current = ring + dot (and a
+ * halo), upcoming = hollow circle with a dashed line into it. Borders, not
+ * shadows, draw the shapes so they survive forced colors.
+ */
+.fynns-timeline-node-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--fynns-timeline-status-size);
+  height: var(--fynns-timeline-status-size);
+  border: var(--fynns-timeline-status-border) solid var(--fynns-color-accent);
+  border-radius: var(--fynns-radius-round);
+  background: var(--fynns-timeline-node-mask);
+  color: var(--fynns-color-accent);
+}
+
+.fynns-timeline-node-status > svg {
+  display: block;
+  width: var(--fynns-timeline-status-icon-size);
+  height: var(--fynns-timeline-status-icon-size);
+}
+
+.fynns-timeline-item[data-status="done"] > .fynns-timeline-node > .fynns-timeline-node-status {
+  background: var(--fynns-color-accent);
+  color: var(--fynns-color-on-accent);
+}
+
+.fynns-timeline-item[data-status="current"] > .fynns-timeline-node > .fynns-timeline-node-status {
+  box-shadow: 0 0 0 var(--fynns-timeline-status-halo) var(--fynns-color-accent-soft);
+}
+
+.fynns-timeline-item[data-status="current"]
+  > .fynns-timeline-node
+  > .fynns-timeline-node-status:not(.fynns-timeline-node-status--glyph)::after {
+  content: "";
+  width: var(--fynns-timeline-status-dot-size);
+  height: var(--fynns-timeline-status-dot-size);
+  border-radius: var(--fynns-radius-round);
+  background: var(--fynns-color-accent);
+}
+
+.fynns-timeline-item[data-status="upcoming"] > .fynns-timeline-node > .fynns-timeline-node-status {
+  border-color: var(--fynns-color-text-muted);
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-timeline-item[data-status="current"] .fynns-timeline-item-headline {
+  font-weight: var(--fynns-font-weight-semibold);
+}
+
+.fynns-timeline-item-status {
+  box-sizing: border-box;
+  align-self: center;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: var(--fynns-timeline-status-label-pad-inline);
+  border: var(--fynns-border-hairline) solid transparent;
+  border-radius: var(--fynns-timeline-status-label-radius);
+  background: var(--fynns-color-surface-hover);
+  color: var(--fynns-color-text);
+  font-size: var(--fynns-font-size-xs);
+  font-weight: var(--fynns-font-weight-medium);
+  /* With the border, one date line tall. */
+  line-height: calc(var(--fynns-timeline-meta-line) - 2 * var(--fynns-border-hairline));
+  overflow-wrap: anywhere;
+}
+
+/* A one-line row (no `wrap`) keeps the tag on one line too. */
+.fynns-timeline-item > .fynns-timeline-item-status {
+  flex: 0 0 auto;
+  max-width: 35%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-timeline-item[data-status="current"] .fynns-timeline-item-status {
+  background: var(--fynns-color-secondary-container);
+  color: var(--fynns-color-on-secondary-container);
+}
+
+/*
+ * Dashed into `upcoming`. Without `wrap` one segment runs node to node, so the
+ * row above (`data-next-status`) restyles it as a border.
+ */
+.fynns-timeline:not([data-wrap="true"])
+  > .fynns-timeline-item-host[data-next-status="upcoming"]:not(:last-child)::before {
+  width: 0;
+  border-inline-start: var(--fynns-timeline-rail-width) dashed var(--fynns-timeline-rail-color);
+  background: none;
+}
+
+/* ---------- Timeline wrap ---------- */
+/*
+ * Rows grow with their text. The node centers on the first line, whatever it
+ * is, and the rail is two pieces per gap: `::before` runs from a node center to
+ * the row bottom, the next row's `::after` from its top to its node center.
+ */
+.fynns-timeline[data-wrap="true"] {
+  gap: 0;
+}
+
+.fynns-timeline[data-wrap="true"] > .fynns-timeline-item-host {
+  --fynns-timeline-first-line: var(--fynns-timeline-headline-line);
+}
+
+.fynns-timeline[data-wrap="true"] > .fynns-timeline-item-host--meta-first {
+  --fynns-timeline-first-line: var(--fynns-timeline-meta-line);
+}
+
+.fynns-timeline[data-wrap="true"] > .fynns-timeline-item-host:not(:last-child) {
+  padding-block-end: var(--fynns-timeline-wrap-item-gap);
+}
+
+.fynns-timeline[data-wrap="true"] > .fynns-timeline-item-host:not(:last-child)::before,
+.fynns-timeline[data-wrap="true"]
+  > .fynns-timeline-item-host
+  + .fynns-timeline-item-host::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: calc((var(--fynns-timeline-node-col) - var(--fynns-timeline-rail-width)) / 2);
+  width: 0;
+  border-left: var(--fynns-timeline-rail-width) solid var(--fynns-timeline-rail-color);
+  background: none;
+  pointer-events: none;
+}
+
+.fynns-timeline[data-wrap="true"] > .fynns-timeline-item-host:not(:last-child)::before {
+  top: calc(var(--fynns-timeline-pad-block) + var(--fynns-timeline-first-line) / 2);
+  bottom: 0;
+}
+
+.fynns-timeline[data-wrap="true"]
+  > .fynns-timeline-item-host
+  + .fynns-timeline-item-host::after {
+  top: 0;
+  height: calc(var(--fynns-timeline-pad-block) + var(--fynns-timeline-first-line) / 2);
+}
+
+.fynns-timeline[data-wrap="true"]
+  > .fynns-timeline-item-host[data-next-status="upcoming"]:not(:last-child)::before,
+.fynns-timeline[data-wrap="true"]
+  > .fynns-timeline-item-host
+  + .fynns-timeline-item-host[data-status="upcoming"]::after {
+  border-left-style: dashed;
+}
+
+/* Row rules hang off `--wrap`, so a plain Timeline nested in `detail` is left alone. */
+.fynns-timeline-item.fynns-timeline-item--wrap {
+  align-items: flex-start;
+  gap: var(--fynns-timeline-wrap-gap);
+  padding-inline-end: var(--fynns-timeline-wrap-pad-inline-end);
+  line-height: var(--fynns-line-height-body);
+}
+
+.fynns-timeline-item--wrap.fynns-timeline-item--interactive {
+  min-height: var(--fynns-timeline-wrap-row-min-height);
+}
+
+.fynns-timeline-item--wrap > .fynns-timeline-node {
+  height: var(--fynns-timeline-first-line);
+  min-height: var(--fynns-timeline-first-line);
+}
+
+.fynns-timeline-item--wrap > .fynns-timeline-item-content {
+  align-items: flex-start;
+  padding-inline-start: 0;
+}
+
+.fynns-timeline-item--wrap .fynns-timeline-item-headline,
+.fynns-timeline-item--wrap .fynns-timeline-item-supporting {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: var(--fynns-line-height-body);
+}
+
+.fynns-timeline-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  column-gap: var(--fynns-space-sm);
+  row-gap: var(--fynns-space-2xs);
+}
+
+.fynns-timeline-item-date {
+  min-width: 0;
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-sm);
+  line-height: var(--fynns-line-height-body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * No room to tuck the chevron before the text: it sits at the end of the first
+ * line instead, so headlines of flat and expandable rows still line up.
+ */
+.fynns-timeline-item--wrap > .fynns-timeline-item-content > .fynns-timeline-item-chevron {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc((var(--fynns-timeline-first-line) - var(--fynns-size-icon)) / 2);
+  margin: 0;
+}
+
+.fynns-timeline-item-host--with-detail.fynns-timeline-item-host--meta-first
+  > .fynns-timeline-item-row
+  > .fynns-timeline-item--wrap
+  .fynns-timeline-item-meta,
+.fynns-timeline-item-host--with-detail:not(.fynns-timeline-item-host--meta-first)
+  > .fynns-timeline-item-row
+  > .fynns-timeline-item--wrap
+  .fynns-timeline-item-headline {
+  padding-inline-end: calc(var(--fynns-size-icon) + var(--fynns-space-xs));
+}
+
+/* Decorative trailing stays at the end of the first line. */
+.fynns-timeline-item--wrap > .fynns-timeline-item-trailing {
+  align-self: flex-start;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 40%;
+  min-height: var(--fynns-timeline-first-line);
+}
+
+/* Actions: top end, always reserved, so revealing them never reflows the text. */
+.fynns-timeline-item-host--with-end > .fynns-timeline-item.fynns-timeline-item--wrap,
+.fynns-timeline-item-host--with-end
+  > .fynns-timeline-item-row
+  > .fynns-timeline-item.fynns-timeline-item--wrap {
+  min-height: var(--fynns-size-icon-target);
+  padding-inline-end: var(--fynns-timeline-end-reserve);
+  transition: none;
+}
+
+.fynns-timeline[data-wrap="true"]
+  > .fynns-timeline-item-host--with-end
+  > .fynns-timeline-item-trailing--end,
+.fynns-timeline[data-wrap="true"]
+  > .fynns-timeline-item-host--with-end
+  > .fynns-timeline-item-row
+  > .fynns-timeline-item-trailing--end {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.fynns-timeline-item-host--interactive > .fynns-timeline-item.fynns-timeline-item--wrap::after,
+.fynns-timeline-item-host--interactive
+  > .fynns-timeline-item-row
+  > .fynns-timeline-item.fynns-timeline-item--wrap::after {
+  /* Text sits `space-sm` inside the wash on both sides. */
+  inset-inline-start: calc(
+    var(--fynns-timeline-node-col) + var(--fynns-timeline-wrap-gap) - var(--fynns-space-sm)
+  );
+}
+
+.fynns-timeline[data-wrap="true"] > .fynns-timeline-item-host > .fynns-timeline-item-detail {
+  padding-inline-start: calc(var(--fynns-timeline-node-col) + var(--fynns-timeline-wrap-gap));
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .fynns-timeline-node-status,
+  .fynns-timeline-item[data-status] > .fynns-timeline-node > .fynns-timeline-node-status {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .fynns-timeline-item[data-status="done"] > .fynns-timeline-node > .fynns-timeline-node-status {
+    background: CanvasText;
+    color: Canvas;
+  }
+
+  .fynns-timeline-item[data-status="current"]
+    > .fynns-timeline-node
+    > .fynns-timeline-node-status:not(.fynns-timeline-node-status--glyph)::after {
+    background: CanvasText;
+  }
+}

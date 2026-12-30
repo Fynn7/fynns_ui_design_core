@@ -262,6 +262,7 @@ export type { TreeItemProps, TreeProps } from "./primitives/Tree";
 export { Timeline, TimelineItem } from "./primitives/Timeline";
 export type {
   TimelineItemProps,
+  TimelineItemStatus,
   TimelineProps,
   TimelineTrailingMetaAlign,
 } from "./primitives/Timeline";

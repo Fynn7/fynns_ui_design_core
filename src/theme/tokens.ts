@@ -2077,6 +2077,29 @@ export const TIMELINE_TOKENS = {
    */
   "detail-pad-inline-start":
     "calc(var(--fynns-timeline-node-col) + var(--fynns-timeline-gap) + var(--fynns-timeline-pad-inline-start))",
+
+  /* ---------- `Timeline wrap` ---------- */
+  /** Node column → text. Narrower than `gap` + `pad-inline-start`. */
+  "wrap-gap": "var(--fynns-space-md)",
+  /** Between rows, as row padding so the rail stays unbroken. */
+  "wrap-item-gap": "var(--fynns-space-sm)",
+  "wrap-pad-inline-end": "var(--fynns-space-sm)",
+  /** Clickable rows stay a 44px target. */
+  "wrap-row-min-height": "2.75rem",
+  /** First-line boxes the node centers on: headline, or the date line. */
+  "headline-line":
+    "calc(var(--fynns-font-size-md) * var(--fynns-line-height-body))",
+  "meta-line": "calc(var(--fynns-font-size-sm) * var(--fynns-line-height-body))",
+
+  /* ---------- `TimelineItem status` ---------- */
+  "status-size": "1.25rem",
+  "status-border": "2px",
+  "status-dot-size": "0.5rem",
+  /** Soft ring that makes `current` read larger than `done`. */
+  "status-halo": "3px",
+  "status-icon-size": "0.75rem",
+  "status-label-pad-inline": "var(--fynns-space-sm)",
+  "status-label-radius": "var(--fynns-radius-sm)",
 };
 
 /**
