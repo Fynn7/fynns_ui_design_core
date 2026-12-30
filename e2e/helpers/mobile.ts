@@ -19,6 +19,7 @@ export const OVERLAYS = {
   fullscreen: "全屏对话框",
   dialog: "带按钮的对话框",
   confirm: "确认对话框",
+  drawer: "抽屉导航",
   snackbar: "显示提示条",
 } as const;
 

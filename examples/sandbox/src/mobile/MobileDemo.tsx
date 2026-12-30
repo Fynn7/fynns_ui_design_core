@@ -21,6 +21,7 @@ import {
   Card,
   ConfirmDialog,
   Dialog,
+  DropdownMenuItem,
   FileIcon,
   FullscreenDialog,
   IconButton,
@@ -32,12 +33,16 @@ import {
   MoreHorizontalIcon,
   NavigationBar,
   NavigationBarItem,
+  NavigationDrawer,
+  NavigationDrawerItem,
   PageScroll,
+  Pagination,
   PlusIcon,
   RefreshIcon,
   SearchIcon,
   snackbar,
   SnackbarHost,
+  SplitButton,
   StatusBadge,
   Tabs,
   Timeline,
@@ -261,6 +266,8 @@ function OverlaysTab({ t }: { t: MobileStrings }) {
   const [dialog, setDialog] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [region, setRegion] = useState("0");
+  const [drawer, setDrawer] = useState(false);
+  const [page, setPage] = useState(5);
   const closeSheet = () => setSheet(null);
 
   const sheets: { kind: SheetKind; label: string }[] = [
@@ -320,6 +327,9 @@ function OverlaysTab({ t }: { t: MobileStrings }) {
         </Button>
         <Button size="sm" variant="danger" onClick={() => setConfirm(true)}>
           {t.openConfirm}
+        </Button>
+        <Button size="sm" variant="tonal" onClick={() => setDrawer(true)}>
+          {t.openDrawer}
         </Button>
         <Button
           size="sm"
@@ -382,6 +392,38 @@ function OverlaysTab({ t }: { t: MobileStrings }) {
         onConfirm={() => setConfirm(false)}
       />
 
+      <NavigationDrawer
+        open={drawer}
+        onClose={() => setDrawer(false)}
+        headline={t.drawerTitle}
+      >
+        {t.drawerItems.map((label, i) => (
+          <NavigationDrawerItem
+            key={label}
+            label={label}
+            active={i === 0}
+            badge={i === 1 ? 3 : undefined}
+            onClick={() => setDrawer(false)}
+          />
+        ))}
+      </NavigationDrawer>
+
+      <h2 className="sandbox-mobile-heading">{t.actionsHeading}</h2>
+      <div className="sandbox-mobile-row">
+        <SplitButton
+          label={t.splitLabel}
+          menuAriaLabel={t.splitMenuAria}
+          onMainClick={() => snackbar(t.splitLabel)}
+        >
+          {t.splitItems.map((item) => (
+            <DropdownMenuItem key={item} onClick={() => snackbar(item)}>
+              {item}
+            </DropdownMenuItem>
+          ))}
+        </SplitButton>
+      </div>
+      <Pagination page={page} pageCount={20} onPageChange={setPage} />
+
       <h2 className="sandbox-mobile-heading">{t.barsHeading}</h2>
       <div className="sandbox-mobile-frame">
         <Tabs
@@ -415,6 +457,17 @@ function OverlaysTab({ t }: { t: MobileStrings }) {
             </>
           }
         />
+        <NavigationBar aria-label={t.sampleNavAria}>
+          {t.sampleNav.map((label, i) => (
+            <NavigationBarItem
+              key={label}
+              icon={i === 0 ? <ListChecksIcon /> : <ArchiveIcon />}
+              label={label}
+              badge={i === 0 ? 3 : undefined}
+              active={i === 0}
+            />
+          ))}
+        </NavigationBar>
         <BottomAppBar
           aria-label={t.bottomBarAria}
           actions={

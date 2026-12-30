@@ -58,7 +58,7 @@ for (const width of WIDTHS) {
         expect(
           await sidewaysOverflow(
             page,
-            ".fynns-page-scroll, .fynns-card, .fynns-toggle-group, .fynns-top-app-bar, .fynns-bottom-app-bar, .fynns-nav-bar",
+            ".fynns-page-scroll, .fynns-card, .fynns-toggle-group, .fynns-top-app-bar, .fynns-bottom-app-bar, .fynns-nav-bar, .fynns-pagination, .fynns-splitbtn",
           ),
           tab,
         ).toEqual([]);
@@ -69,7 +69,7 @@ for (const width of WIDTHS) {
         expect(
           await sidewaysOverflow(
             page,
-            ".fynns-dialog-panel, .fynns-dialog-body, .fynns-sheet-body, .fynns-dialog-foot, .fynns-sheet-actions, .fynns-snackbar",
+            ".fynns-dialog-panel, .fynns-dialog-body, .fynns-sheet-body, .fynns-dialog-foot, .fynns-sheet-actions, .fynns-nav-drawer, .fynns-snackbar",
           ),
           name,
         ).toEqual([]);
