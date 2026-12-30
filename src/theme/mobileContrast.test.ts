@@ -94,3 +94,29 @@ describe("mobile light theme contrast", () => {
     expect(contrast(color("on-accent-container"), container)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+/** The dark theme has no mobile overrides of its own. */
+const darkColors = COLOR_TOKENS as Record<string, string>;
+const mobileCss = readFileSync(path.join(__dirname, "../primitives/css/mobile.css"), "utf8");
+
+describe("mobile count badges", () => {
+  it("use the on-accent ink", () => {
+    expect(mobileCss).toMatch(
+      /\.fynns-nav-rail-badge \{\s*color: var\(--fynns-color-on-accent\);\s*\}/,
+    );
+  });
+
+  it.each([
+    ["light", colors],
+    ["dark", darkColors],
+  ])("read on the %s danger fill", (_theme, table) => {
+    expect(contrast(parse(table["on-accent"]), parse(table.danger))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("mobile light theme placeholders", () => {
+  it.each(SURFACES)("text-muted reads in an Input on %s", (surface) => {
+    const filled = over(color("input-fill"), color(surface));
+    expect(contrast(color("text-muted"), filled)).toBeGreaterThanOrEqual(4.5);
+  });
+});

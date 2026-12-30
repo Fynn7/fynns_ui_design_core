@@ -203,6 +203,12 @@
   min-height: 2.75rem;
 }
 
+/* ---------- Count badges ---------- */
+/* Shared by NavigationBar and NavigationRail; body ink is too faint on red. */
+:root[data-fynns-platform="mobile"] .fynns-nav-rail-badge {
+  color: var(--fynns-color-on-accent);
+}
+
 /* ---------- Overlay scroll hosts keep their own scrolling ---------- */
 :root[data-fynns-platform="mobile"]
   :is(

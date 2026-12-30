@@ -881,7 +881,7 @@
   --fynns-navbar-label-size: 0.875rem;
 }
 :root[data-fynns-platform="mobile"][data-fynns-theme="light"] {
-  --fynns-color-text-muted: #53736d;
+  --fynns-color-text-muted: #4f6e68;
   --fynns-color-accent: #007a6f;
   --fynns-color-accent-dim: #006b61;
   --fynns-color-accent-hover: #006b61;

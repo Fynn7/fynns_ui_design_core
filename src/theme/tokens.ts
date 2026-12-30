@@ -2411,7 +2411,7 @@ export const MOBILE_LIGHT_THEME_OVERRIDES: ReadonlyArray<
   [
     "color",
     {
-      "text-muted": "#53736d",
+      "text-muted": "#4f6e68",
       accent: "#007a6f",
       "accent-dim": "#006b61",
       "accent-hover": "#006b61",
