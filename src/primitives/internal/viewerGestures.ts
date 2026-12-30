@@ -23,6 +23,8 @@ import {
   pinch,
   refit,
   resolveSwipe,
+  SNAP_SCALE,
+  snapView,
   velocity,
   zoomAt,
   type PinchStart,
@@ -39,6 +41,16 @@ const TAP_SLOP = 10;
 const TAP_MAX_MS = 500;
 /** Arrow keys move a zoomed picture by this share of the stage. */
 const KEY_PAN_STEP = 0.15;
+/** A wheel quiet this long has finished zooming. */
+const WHEEL_REST_MS = 200;
+
+/**
+ * The browser's own pinch zoom is in. The viewer's gestures forbid the pinch
+ * back out, so while it lasts they stand aside.
+ */
+export function isPageZoomed(): boolean {
+  return (window.visualViewport?.scale ?? 1) > 1.01;
+}
 
 export type ViewerGestureHost = {
   /** The viewer is open and nothing lies above it. */
@@ -82,6 +94,7 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
   let lastTap: Tap | null = null;
   let secondTap = false;
   let tapTimer = 0;
+  let wheelTimer = 0;
   let paintFrame = 0;
   let settleFrame = 0;
   let size = { width: stage.clientWidth, height: stage.clientHeight };
@@ -160,6 +173,7 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
 
   /** A finger lands on a moving picture: stop it where it is. */
   function catchMotion() {
+    clearTimeout(wheelTimer);
     cancelAnimationFrame(settleFrame);
     const pages = onScreen(track());
     const media = onScreen(activeMedia());
@@ -175,7 +189,7 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
     offset = 0;
     const m = measure();
     view =
-      m && isZoomed(view.scale)
+      m && view.scale >= SNAP_SCALE
         ? clampPan({ ...view, scale: Math.min(view.scale, m.max) }, m.fit, m.stage)
         : FIT_VIEW;
     paint();
@@ -243,7 +257,7 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
 
   function onDown(event: PointerEvent) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (!host.isActive()) return;
+    if (!host.isActive() || isPageZoomed()) return;
     // A primary pointer starts only when no other is down: ours got lost.
     if (event.isPrimary && pointers.size > 0) abandon();
     if (pointers.size >= 2) return;
@@ -281,11 +295,12 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
       cancelTap();
       secondTap = false;
       // Starting from here, not from the press, so nothing jumps by the slop.
-      if (isZoomed(view.scale)) {
+      if (view.scale >= SNAP_SCALE) {
         mode = "pan";
         panFrom = { view, point };
       } else if (Math.abs(dx) > Math.abs(dy)) {
         mode = "swipe";
+        view = FIT_VIEW;
         swipeFrom = { x: point.x, offset };
       } else {
         mode = "spent";
@@ -345,7 +360,7 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
     if (pointers.size > 0) {
       if (mode !== "pinch") return;
       const rest = [...pointers.values()][0];
-      if (isZoomed(view.scale)) {
+      if (view.scale >= SNAP_SCALE) {
         // The other finger carries on, from exactly where the picture is.
         mode = "pan";
         panFrom = { view, point: rest };
@@ -411,9 +426,19 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
     return true;
   }
 
+  /** Too little to be seen as a zoom: back to the whole picture. */
+  function wheelRested() {
+    if (pointers.size > 0 || view.scale >= SNAP_SCALE) return;
+    view = FIT_VIEW;
+    paint();
+  }
+
   function onWheel(event: WheelEvent) {
+    if (isPageZoomed()) return;
     // Also a trackpad pinch, which would zoom the whole page.
     event.preventDefault();
+    // Sideways scrolling is not zooming.
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (!host.isActive() || pointers.size > 0) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
     // A trackpad pinch arrives as ctrl + small deltas.
@@ -423,6 +448,9 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
     if (!zoomTo(view.scale * factor, toStage(event))) return;
     jump();
     follow(false);
+    // Not at once: a slow zoom passes through the small scales.
+    clearTimeout(wheelTimer);
+    wheelTimer = window.setTimeout(wheelRested, WHEEL_REST_MS);
   }
 
   /* ---------- size ---------- */
@@ -435,7 +463,7 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
     // What the fingers were measured against is gone.
     if (pointers.size > 0) mode = "spent";
     const m = measure();
-    view = m ? refit(view, fitSize(m.natural, before), m.fit, m.stage, m.max) : FIT_VIEW;
+    view = m ? snapView(refit(view, fitSize(m.natural, before), m.fit, m.stage, m.max)) : FIT_VIEW;
     offset = 0;
     jump();
     follow(pointers.size > 0);
@@ -449,6 +477,7 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
 
   return {
     show(delta) {
+      clearTimeout(wheelTimer);
       cancelAnimationFrame(settleFrame);
       const from = onScreen(track())?.m41 ?? offset;
       view = FIT_VIEW;
@@ -459,7 +488,9 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
       // Where the page that was current sits now, next to the new one.
       const beside = find("[data-offset='-1'], [data-offset='1']");
       const span = beside ? Math.abs(beside.offsetLeft) : stage.clientWidth;
-      offset = Math.abs(delta) === 1 ? from + delta * span : 0;
+      // At most one page away: turning faster than the slide would leave the
+      // three pages behind and show nothing.
+      offset = Math.abs(delta) === 1 ? clamp(from + delta * span, -span, span) : 0;
       jump();
       if (mode === "swipe" || mode === "pending") {
         // The finger is still down: carry on dragging the new page.
@@ -477,14 +508,17 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
       paint();
     },
     zoomBy(factor) {
-      if (pointers.size === 0 && zoomTo(view.scale * factor, { x: 0, y: 0 })) paint();
+      if (pointers.size > 0 || !zoomTo(view.scale * factor, { x: 0, y: 0 })) return;
+      clearTimeout(wheelTimer);
+      view = snapView(view);
+      paint();
     },
     reset() {
       if (pointers.size === 0 && zoomTo(1, { x: 0, y: 0 })) paint();
     },
     pan(dx, dy) {
       const m = measure();
-      if (!m || !isZoomed(view.scale)) return false;
+      if (!m || view.scale < SNAP_SCALE) return false;
       if (pointers.size === 0) {
         view = clampPan(
           {
@@ -501,6 +535,7 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
     },
     destroy() {
       cancelTap();
+      clearTimeout(wheelTimer);
       cancelAnimationFrame(paintFrame);
       cancelAnimationFrame(settleFrame);
       detach();

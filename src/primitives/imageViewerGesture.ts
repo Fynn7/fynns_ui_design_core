@@ -14,6 +14,8 @@ export type ViewState = { scale: number; x: number; y: number };
 export const FIT_VIEW: ViewState = { scale: 1, x: 0, y: 0 };
 
 export const DOUBLE_TAP_SCALE = 2.5;
+/** A picture left below this scale looks whole, so it goes back to whole. */
+export const SNAP_SCALE = 1.1;
 /** Longest gap between two taps, and farthest apart, for a double tap. */
 export const DOUBLE_TAP_MS = 300;
 export const DOUBLE_TAP_DISTANCE = 30;
@@ -31,6 +33,11 @@ const VELOCITY_WINDOW_MS = 100;
 
 export function isZoomed(scale: number): boolean {
   return scale > 1.001;
+}
+
+/** A view to rest in: nothing between the whole picture and a visible zoom. */
+export function snapView(view: ViewState): ViewState {
+  return view.scale < SNAP_SCALE ? FIT_VIEW : view;
 }
 
 /** Size of the image drawn with `object-fit: contain`. Unknown size: the stage. */
