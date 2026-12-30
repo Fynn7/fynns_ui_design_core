@@ -77,3 +77,57 @@ test("wheel, mouse drag and keys zoom, pan and turn pages", async ({ page }) => 
   await page.keyboard.press("Escape");
   await expect(viewer(page)).toHaveCount(0);
 });
+
+test("the wheel never zooms the page, and settles on a whole page", async ({ page }) => {
+  await openPage(page, "&platform=default");
+  const fitted = await picture(page);
+  await page.evaluate(() => {
+    const wheels: { ctrl: boolean; prevented: boolean }[] = [];
+    Object.assign(window, { wheels });
+    window.addEventListener(
+      "wheel",
+      (event) =>
+        window.setTimeout(() =>
+          wheels.push({ ctrl: event.ctrlKey, prevented: event.defaultPrevented }),
+        ),
+      true,
+    );
+  });
+  const wheels = () =>
+    page.evaluate(
+      () => (window as unknown as { wheels: { ctrl: boolean; prevented: boolean }[] }).wheels,
+    );
+
+  // A trackpad pinch is ctrl + wheel: over every part of the viewer.
+  await page.keyboard.down("Control");
+  for (const selector of [
+    ".fynns-image-viewer-full-caption",
+    ".fynns-image-viewer-full-action",
+    ".fynns-image-viewer-full-next",
+  ]) {
+    await page.locator(selector).first().hover();
+    await page.mouse.wheel(0, -40);
+  }
+  await page.keyboard.up("Control");
+  await expect.poll(async () => (await wheels()).length).toBe(3);
+  expect(await wheels()).toEqual(Array(3).fill({ ctrl: true, prevented: true }));
+
+  const screen = page.viewportSize()!;
+  await page.mouse.move(screen.width / 2, screen.height / 2);
+  // Sideways scrolling is not zooming.
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(60, -2);
+  await page.waitForTimeout(400);
+  expect((await picture(page)).height).toBeCloseTo(fitted.height, 0);
+  // Too little to be seen as zoomed: it goes back.
+  await page.mouse.wheel(0, -30);
+  await page.waitForTimeout(500);
+  expect((await picture(page)).height).toBeCloseTo(fitted.height, 0);
+  // Slow zooming still adds up.
+  for (let i = 0; i < 8; i++) {
+    await page.mouse.wheel(0, -30);
+    await page.waitForTimeout(60);
+  }
+  await page.waitForTimeout(400);
+  expect((await picture(page)).height).toBeGreaterThan(fitted.height * 1.3);
+  expect((await wheels()).every((wheel) => wheel.prevented)).toBe(true);
+});

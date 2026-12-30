@@ -1541,6 +1541,8 @@ export const LAYOUT_TOKENS = {
   "image-viewer-action-size": "3rem",
   /** ...and how tall its caption grows before it scrolls. */
   "image-viewer-caption-max-height": "30vh",
+  /** ...and the whole bottom bar, caption and pager together. */
+  "image-viewer-bottom-max-height": "40vh",
   /** Content side sheet (M3 ~400dp); not NavigationDrawer width. */
   "drawer-width": "25rem",
   /**

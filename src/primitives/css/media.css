@@ -79,6 +79,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* No pinch starting in here may zoom the page: nothing could zoom it back. */
+  touch-action: pan-y;
 }
 
 .fynns-image-viewer-full-stage {
@@ -202,6 +204,7 @@
   min-height: var(--fynns-layout-image-viewer-action-size);
   border-color: var(--fynns-color-border-strong);
   background: var(--fynns-color-surface-2);
+  touch-action: none;
 }
 
 /* The button stays opaque over the picture; only its glyph dims. */
@@ -234,6 +237,7 @@
   padding: var(--fynns-space-2xs) var(--fynns-space-md);
   border-radius: var(--fynns-radius-md);
   background: var(--fynns-color-surface-2);
+  touch-action: none;
 }
 
 .fynns-image-viewer-full-title {
@@ -266,14 +270,53 @@
 
 .fynns-image-viewer-full-caption {
   box-sizing: border-box;
-  max-height: var(--fynns-layout-image-viewer-caption-max-height);
+  /* The second bound keeps the whole bottom bar within its share of the screen. */
+  max-height: min(
+    var(--fynns-layout-image-viewer-caption-max-height),
+    calc(
+      var(--fynns-layout-image-viewer-bottom-max-height) - var(--fynns-space-md) -
+        var(--fynns-safe-area-bottom) - 2 * var(--fynns-border-hairline)
+    )
+  );
   margin: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: var(--fynns-space-sm) var(--fynns-space-md);
   line-height: var(--fynns-line-height-body);
   text-align: center;
+}
+
+/* Narrow screens: a caption the pager would squeeze gets the row above it. */
+.fynns-image-viewer-full-bottom[data-caption-row="own"] {
+  flex-wrap: wrap;
+}
+
+.fynns-image-viewer-full-bottom[data-caption-row="own"] > .fynns-image-viewer-full-card {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  order: -1;
+}
+
+.fynns-image-viewer-full-bottom[data-caption-row="own"] .fynns-image-viewer-full-caption {
+  max-height: min(
+    var(--fynns-layout-image-viewer-caption-max-height),
+    calc(
+      var(--fynns-layout-image-viewer-bottom-max-height) -
+        var(--fynns-layout-image-viewer-action-size) - var(--fynns-space-sm) -
+        var(--fynns-space-md) - var(--fynns-safe-area-bottom) - 2 * var(--fynns-border-hairline)
+    )
+  );
+}
+
+/* Already zoomed by the browser: every gesture is its, to get back out. */
+.fynns-image-viewer-full[data-page-zoomed],
+.fynns-image-viewer-full[data-page-zoomed] .fynns-image-viewer-full-stage,
+.fynns-image-viewer-full[data-page-zoomed] .fynns-image-viewer-full-label,
+.fynns-image-viewer-full[data-page-zoomed] .fynns-image-viewer-full-caption,
+.fynns-image-viewer-full[data-page-zoomed] .fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action {
+  touch-action: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

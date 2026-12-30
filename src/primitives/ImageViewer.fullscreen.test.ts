@@ -66,6 +66,15 @@ describe('ImageViewer layout="fullscreen"', () => {
     expect(el("[aria-live]").textContent).toBe("1 / 4");
   });
 
+  it("reads the position to a screen reader without saying it a third time", () => {
+    render();
+    expect(el(".fynns-image-viewer-counter").getAttribute("aria-hidden")).toBe("true");
+    // The dialog's name and the live region that announces page turns.
+    const spoken = el(".fynns-image-viewer-full").cloneNode(true) as HTMLElement;
+    spoken.querySelectorAll("[aria-hidden]").forEach((hidden) => hidden.remove());
+    expect(spoken.textContent!.split("1 / 4")).toHaveLength(3);
+  });
+
   it("shows an own title and keeps a host class", () => {
     render({ title: "Frames", className: "host-class", index: 9 });
     expect(el(".fynns-image-viewer-full-title").textContent).toBe("Frames");

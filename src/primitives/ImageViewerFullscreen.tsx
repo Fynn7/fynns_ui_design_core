@@ -11,7 +11,7 @@ import type { ImageViewerImage, ImageViewerProps } from "./ImageViewer";
 import { DialogLayerContext, isTopDialogLayer } from "./internal/dialogStack";
 import { join } from "./internal/join";
 import { clamp } from "./internal/number";
-import { createViewerGestures, type ViewerGestures } from "./internal/viewerGestures";
+import { createViewerGestures, isPageZoomed, type ViewerGestures } from "./internal/viewerGestures";
 import { isViewerKey } from "./internal/viewerKeys";
 import { LoadingSkeleton } from "./LoadingSkeleton";
 
@@ -83,6 +83,32 @@ function Slide({
   );
 }
 
+/** Below this many `rem` a caption may get its own row above the pager. */
+const NARROW_REM = 30;
+
+/**
+ * Whether, on a narrow screen, the caption on one line has no room between the
+ * pager buttons. The answer does not depend on the row it is in now.
+ */
+function captionNeedsRow(caption: HTMLElement): boolean {
+  const card = caption.parentElement;
+  const bar = card?.parentElement;
+  const pagers = bar?.querySelectorAll<HTMLElement>(".fynns-image-viewer-full-action");
+  if (!card || !bar || !pagers?.length) return false;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  if (bar.clientWidth >= NARROW_REM * rem) return false;
+  const style = getComputedStyle(bar);
+  const gap = parseFloat(style.columnGap) || 0;
+  let room =
+    bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+  for (const pager of pagers) room -= pager.offsetWidth + gap;
+  const width = caption.style.width;
+  caption.style.width = "max-content";
+  const line = caption.offsetWidth + card.offsetWidth - card.clientWidth;
+  caption.style.width = width;
+  return line > room;
+}
+
 function isFocusVisible(element: Element): boolean {
   try {
     return element.matches(":focus-visible");
@@ -129,6 +155,11 @@ function Viewer({
   const gestures = useRef<ViewerGestures | null>(null);
   const [chromeHidden, setChromeHidden] = useState(false);
   const [captionScrolls, setCaptionScrolls] = useState(false);
+  const [captionRow, setCaptionRow] = useState(false);
+  const [pageZoomed, setPageZoomed] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  /** What last had focus in here: a page turn can take it away. */
+  const focused = useRef<Element | null>(null);
 
   // Read by the stage listeners, which outlive a render.
   const latest = useRef({ activeIndex, total, onIndexChange });
@@ -199,22 +230,75 @@ function Viewer({
   }, [layer, move]);
 
   const watchCaption = useCallback((caption: HTMLDivElement | null) => {
-    if (!caption || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
+    if (!caption) return;
+    const measure = () => {
+      setCaptionRow(captionNeedsRow(caption));
       setCaptionScrolls(caption.scrollHeight > caption.clientHeight + 1);
-    });
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
     observer.observe(caption);
+    const bar = caption.parentElement?.parentElement;
+    if (bar) observer.observe(bar);
     return () => observer.disconnect();
   }, []);
+
+  // Zoomed by the browser before we opened: the gestures are its until it is out.
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () => {
+      const zoomed = isPageZoomed();
+      setPageZoomed(zoomed);
+      // Taps are the browser's too, so none could bring the bars back.
+      if (zoomed) setChromeHidden(false);
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    return () => viewport.removeEventListener("resize", update);
+  }, []);
+
+  const attachRoot = useCallback((root: HTMLDivElement | null) => {
+    rootRef.current = root;
+    if (!root) return;
+    // A trackpad pinch over the bars or the caption would zoom the whole page.
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey && !isPageZoomed()) event.preventDefault();
+    };
+    root.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      root.removeEventListener("wheel", onWheel);
+      rootRef.current = null;
+    };
+  }, []);
+
+  // A page turn can disable or remove what has focus: keep it in the viewer.
+  useLayoutEffect(() => {
+    const last = focused.current;
+    const root = rootRef.current;
+    if (!last || !root || layer == null || !isTopDialogLayer(layer)) return;
+    const now = document.activeElement;
+    const nowhere = now == null || now === document.body;
+    const disabled = last.matches(":disabled") && (now === last || nowhere);
+    if (!disabled && !(nowhere && !last.isConnected)) return;
+    const pager = disabled
+      ? root.querySelector<HTMLElement>(".fynns-image-viewer-full-bottom button:enabled")
+      : null;
+    (pager ?? root.closest<HTMLElement>('[role="dialog"]'))?.focus();
+  });
 
   const counter = total > 0 ? `${activeIndex + 1} / ${total}` : null;
 
   return (
     <div
+      ref={attachRoot}
       className="fynns-image-viewer-full"
       data-chrome={chromeHidden ? "hidden" : "shown"}
-      // A keyboard user must see what has focus.
+      data-page-zoomed={pageZoomed ? "" : undefined}
       onFocus={(event: FocusEvent) => {
+        focused.current = event.target;
+        // A keyboard user must see what has focus.
         if (isFocusVisible(event.target)) setChromeHidden(false);
       }}
     >
@@ -232,7 +316,12 @@ function Viewer({
             <h2 id={titleId} className={title != null ? "fynns-image-viewer-full-title" : "fynns-sr-only"}>
               {title ?? counter ?? emptyLabel}
             </h2>
-            {counter ? <span className="fynns-image-viewer-counter">{counter}</span> : null}
+            {/* Read as the frame's name and by the live region already. */}
+            {counter ? (
+              <span className="fynns-image-viewer-counter" aria-hidden="true">
+                {counter}
+              </span>
+            ) : null}
           </div>
         </div>
       </div>
@@ -260,7 +349,10 @@ function Viewer({
         </div>
       )}
       {image && (total > 1 || image.caption != null) ? (
-        <div className="fynns-image-viewer-full-bottom">
+        <div
+          className="fynns-image-viewer-full-bottom"
+          data-caption-row={captionRow && image.caption != null ? "own" : undefined}
+        >
           {total > 1 ? (
             <IconButton
               variant="elevated"

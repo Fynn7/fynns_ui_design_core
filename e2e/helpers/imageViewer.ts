@@ -61,6 +61,12 @@ export type Fixture = {
   strict?: boolean;
   /** Caption of every picture. */
   caption?: string;
+  /** One caption each, instead. */
+  captions?: string[];
+  /** A link inside every caption. */
+  captionLink?: boolean;
+  /** Mount only the trigger; the spec opens the viewer. */
+  closed?: boolean;
 };
 
 /**
@@ -89,6 +95,13 @@ export async function openFixture(page: Page, fixture: Fixture, query = "") {
       const [index, setIndex] = useState(setup.index ?? 0);
       const [render, setRender] = useState(0);
       tick = setRender;
+      // The owner changing its mind, for specs that need it mid gesture.
+      Object.assign(window, {
+        control: (patch: { open?: boolean; index?: number }) => {
+          if (patch.open !== undefined) setOpen(patch.open);
+          if (patch.index !== undefined) setIndex(patch.index);
+        },
+      });
       const viewer = h(ui.ImageViewer, {
         layout: "fullscreen",
         open,
@@ -103,7 +116,9 @@ export async function openFixture(page: Page, fixture: Fixture, query = "") {
         images: setup.images.map((item, at) => ({
           src: source(item, at),
           alt: `Picture ${at + 1}`,
-          caption: setup.caption ?? `Caption ${at + 1}`,
+          caption: setup.captionLink
+            ? h("span", null, "Read ", h("a", { href: "#more" }, "the packing list"))
+            : (setup.captions?.[at] ?? setup.caption ?? `Caption ${at + 1}`),
         })),
       });
       const trigger = h(ui.Button, { onClick: () => setOpen(true) }, "Show pictures");
@@ -121,10 +136,18 @@ export async function openFixture(page: Page, fixture: Fixture, query = "") {
       window.setInterval(() => tick(++n), 40);
     }
   }, fixture);
+  if (fixture.closed) return;
   await page.getByRole("button", { name: "Show pictures" }).click();
   await expect(page.locator(".fynns-image-viewer--fullscreen[data-state=open]")).toHaveCount(1);
   await settled(page);
 }
+
+/** Change the fixture owner's state from outside the viewer. */
+export const control = (page: Page, patch: { open?: boolean; index?: number }) =>
+  page.evaluate(
+    (next) => (window as unknown as { control: (patch: object) => void }).control(next),
+    patch,
+  );
 
 export const requested = (page: Page) =>
   page.evaluate(() => (window as unknown as { requested: number[] }).requested);

@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   carried,
   chrome,
+  control,
   counter,
   fileRow,
   loaded,
@@ -593,8 +594,9 @@ for (const width of [360, 390]) {
         boxes.push(box);
       }
       const [, , prev, caption, next] = boxes;
-      expect(prev.x + prev.width).toBeLessThanOrEqual(caption.x);
-      expect(caption.x + caption.width).toBeLessThanOrEqual(next.x);
+      // Too long for the room between the pager buttons: a row of its own above them.
+      expect(caption.y + caption.height).toBeLessThanOrEqual(Math.min(prev.y, next.y));
+      expect(prev.x + prev.width).toBeLessThanOrEqual(next.x);
       expect(caption.height).toBeLessThanOrEqual(height * 0.3 + 0.5);
     });
   }
@@ -639,4 +641,246 @@ test("a very long caption stops at 30% of the screen and scrolls", async ({ page
   const at = await scroller.evaluate((el) => el.scrollTop);
   await page.keyboard.press("ArrowDown");
   await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(at);
+});
+
+/* ---------- the page's own zoom ---------- */
+
+const pageScale = (page: Page) => page.evaluate(() => window.visualViewport!.scale);
+
+type At = { x: number; y: number };
+
+/** Two real fingers from `from` to `to`. */
+async function twoFingers(touch: Touch, from: [At, At], to: [At, At]) {
+  await touch.down(from[0]);
+  await touch.down(from[0], from[1]);
+  await touch.glide(from, to);
+  await touch.up();
+}
+
+const middle = async (page: Page, selector: string) => {
+  const box = (await page.locator(selector).first().boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+const NOTE = "A long note about the parcel. ".repeat(60);
+
+for (const [where, selector] of [
+  ["the caption", ".fynns-image-viewer-full-caption"],
+  ["the close button", ".fynns-image-viewer-full-action"],
+  ["a pager button", ".fynns-image-viewer-full-next"],
+  ["the picture", ".fynns-image-viewer-full-stage"],
+] as const) {
+  test(`a pinch on ${where} never zooms the page`, async ({ page }) => {
+    await openFixture(page, { images: [A4, A4], caption: NOTE });
+    const at = await middle(page, selector);
+    const near = (dx: number) => ({ x: at.x + dx, y: at.y });
+    // Both fingers start on it, then spread towards the far corner.
+    const towards = { x: at.x < 195 ? 1 : -1, y: at.y < 422 ? 1 : -1 };
+    await twoFingers(
+      await Touch.on(page),
+      [near(-12), near(12)],
+      [
+        { x: at.x - towards.x * 12, y: at.y - towards.y * 12 },
+        { x: at.x + towards.x * 160, y: at.y + towards.y * 220 },
+      ],
+    );
+    await page.waitForTimeout(300);
+    expect(await pageScale(page)).toBe(1);
+  });
+}
+
+test("a viewer opened on a zoomed page lets the reader pinch back out", async ({ page }) => {
+  await openFixture(page, { images: [A4, A4, A4], closed: true });
+  const touch = await Touch.on(page);
+  await twoFingers(
+    touch,
+    [{ x: 170, y: 500 }, { x: 220, y: 500 }],
+    [{ x: 100, y: 440 }, { x: 290, y: 560 }],
+  );
+  await expect.poll(() => pageScale(page)).toBeGreaterThan(1.5);
+  await page
+    .getByRole("button", { name: "Show pictures" })
+    .evaluate((el: HTMLElement) => el.click());
+  await expect(viewer(page)).toHaveCount(1);
+  await settled(page);
+
+  await twoFingers(
+    touch,
+    [{ x: 40, y: 250 }, { x: 350, y: 600 }],
+    [{ x: 185, y: 415 }, { x: 205, y: 430 }],
+  );
+  await expect.poll(() => pageScale(page)).toBeLessThan(1.01);
+  // The viewer's own gestures are back.
+  await page.waitForTimeout(400);
+  await touch.swipe({ x: 330, y: 422 }, { x: 40, y: 422 });
+  await expect(counter(page)).toHaveText("2 / 3");
+});
+
+test("a pinch that barely zooms goes back to the whole page", async ({ page }) => {
+  await openPage(page);
+  const touch = await Touch.on(page);
+  await twoFingers(
+    touch,
+    [{ x: 95, y: 422 }, { x: 295, y: 422 }],
+    [{ x: 92, y: 422 }, { x: 298, y: 422 }],
+  );
+  await expectPicture(page, FITTED);
+  await touch.swipe({ x: 330, y: 422 }, { x: 40, y: 422 });
+  await expect(counter(page)).toHaveText("2 / 3");
+  await page.keyboard.press("ArrowRight");
+  await expect(counter(page)).toHaveText("3 / 3");
+});
+
+test("quickly repeated arrow keys never leave the screen blank", async ({ page }) => {
+  await openFixture(page, { images: Array(14).fill(A4) });
+  await loaded(page);
+  // Per frame, the share of the width that some page covers.
+  await page.evaluate(() => {
+    const samples: number[] = [];
+    Object.assign(window, { samples });
+    const sample = () => {
+      let covered = 0;
+      for (const slide of document.querySelectorAll(".fynns-image-viewer-full-slide")) {
+        const box = slide.getBoundingClientRect();
+        covered += Math.max(0, Math.min(innerWidth, box.right) - Math.max(0, box.left));
+      }
+      samples.push(covered / innerWidth);
+      requestAnimationFrame(sample);
+    };
+    sample();
+  });
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(30);
+  }
+  await settled(page);
+  await expect(counter(page)).toHaveText("11 / 14");
+  const least = await page.evaluate(() =>
+    Math.min(...(window as unknown as { samples: number[] }).samples),
+  );
+  expect(least).toBeGreaterThan(0.9);
+});
+
+/* ---------- focus ---------- */
+
+test("focus stays in the viewer when a page turn takes its element away", async ({ page }) => {
+  await openFixture(page, { images: [A4, A4, A4], captionLink: true });
+  const previous = page.getByRole("button", { name: "Previous image" });
+  const next = page.getByRole("button", { name: "Next image" });
+  await next.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(counter(page)).toHaveText("3 / 3");
+  await expect(previous).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(counter(page)).toHaveText("1 / 3");
+  await expect(next).toBeFocused();
+
+  await page.getByRole("link", { name: "the packing list" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(counter(page)).toHaveText("2 / 3");
+  await expect(viewer(page)).toBeFocused();
+});
+
+/* ---------- the owner ---------- */
+
+test("a page changed by the owner under a finger is the one the finger drags on", async ({
+  page,
+}) => {
+  await openFixture(page, { images: [A4, A4, A4, A4] });
+  const touch = await Touch.on(page);
+  await touch.down({ x: 300, y: 422 });
+  await touch.glide([{ x: 300, y: 422 }], [{ x: 200, y: 422 }]);
+  await control(page, { index: 2 });
+  await expect(counter(page)).toHaveText("3 / 4");
+  await page.waitForTimeout(60);
+  const before = await trackShift(page).catch(() => 0);
+  await touch.glide([{ x: 200, y: 422 }], [{ x: 40, y: 422 }]);
+  await page.waitForTimeout(60);
+  expect((await trackShift(page)) - before).toBeCloseTo(-160, -1);
+  await touch.up();
+  await expect(counter(page)).toHaveText("4 / 4");
+  expect(await requested(page)).toEqual([3]);
+});
+
+test("reopened while it is still closing, the viewer starts fresh", async ({ page }) => {
+  await openFixture(page, { images: [A4, A4, A4] });
+  const touch = await Touch.on(page);
+  await touch.doubleTap({ x: 195, y: 422 });
+  await expect.poll(async () => (await picture(page)).width).toBeGreaterThan(900);
+  await page.waitForTimeout(400);
+  await touch.tap({ x: 195, y: 422 });
+  await expect(chrome(page)).toHaveAttribute("data-chrome", "hidden");
+
+  await page.evaluate(() => {
+    const owner = window as unknown as { control: (patch: object) => void };
+    owner.control({ open: false });
+    window.setTimeout(() => owner.control({ open: true }), 60);
+  });
+  await page.waitForTimeout(100);
+  await expect(viewer(page)).toHaveAttribute("data-state", "open");
+  await expect(chrome(page)).toHaveAttribute("data-chrome", "shown");
+  await expectPicture(page, FITTED);
+  await expect(page.getByRole("button", { name: "Previous image" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Next image" })).toBeEnabled();
+});
+
+/* ---------- a long caption on a narrow screen ---------- */
+
+const boxOf = async (page: Page, selector: string) =>
+  (await page.locator(selector).boundingBox())!;
+
+for (const [width, height, size] of [
+  [390, 844, "default"],
+  [360, 740, "xlarge"],
+] as const) {
+  test(`${width}px ${size}: a long caption gets the row above the pager`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await setInsets(page);
+    await openFixture(page, { images: [A4, A4], captions: [NOTE, "Parcel"] }, `&size=${size}`);
+    // --fynns-space-md at this text size.
+    const margin = await page.evaluate(
+      () => parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.75,
+    );
+    const card = await boxOf(page, ".fynns-image-viewer-full-card");
+    const prev = await boxOf(page, ".fynns-image-viewer-full-prev");
+    const next = await boxOf(page, ".fynns-image-viewer-full-next");
+    expect(card.x).toBeCloseTo(margin, 0);
+    expect(card.width).toBeCloseTo(width - 2 * margin, 0);
+    expect(card.y + card.height).toBeLessThanOrEqual(prev.y);
+    expect(prev.x).toBeCloseTo(margin, 0);
+    expect(next.x + next.width).toBeCloseTo(width - margin, 0);
+    const bar = await boxOf(page, ".fynns-image-viewer-full-bottom");
+    expect(bar.height).toBeLessThanOrEqual(height * 0.4 + 0.5);
+    const scroller = page.locator(".fynns-image-viewer-full-caption");
+    expect((await scroller.boundingBox())!.height).toBeLessThanOrEqual(height * 0.3 + 0.5);
+    await expect(scroller).toHaveAttribute("tabindex", "0");
+
+    // A caption that fits one line stays between the pager buttons.
+    await page.getByRole("button", { name: "Next image" }).click();
+    await settled(page);
+    const short = await boxOf(page, ".fynns-image-viewer-full-card");
+    const beside = await boxOf(page, ".fynns-image-viewer-full-prev");
+    expect(short.x).toBeGreaterThan(beside.x + beside.width);
+    expect(short.y).toBeLessThan(beside.y + beside.height);
+    expect(short.y + short.height).toBeGreaterThan(beside.y);
+  });
+}
+
+test("on a wide screen a long caption stays between the pager buttons", async ({ page }) => {
+  await openFixture(page, { images: [A4, A4], caption: NOTE });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await settled(page);
+  const card = await boxOf(page, ".fynns-image-viewer-full-card");
+  const prev = await boxOf(page, ".fynns-image-viewer-full-prev");
+  expect(card.x).toBeGreaterThan(prev.x + prev.width);
+  expect(card.y + card.height).toBeCloseTo(prev.y + prev.height, 0);
+  const bar = await boxOf(page, ".fynns-image-viewer-full-bottom");
+  expect(bar.height).toBeLessThanOrEqual(390 * 0.4 + 0.5);
+  // Back to portrait it takes its own row again.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(async () => (await boxOf(page, ".fynns-image-viewer-full-card")).width)
+    .toBeCloseTo(366, 0);
 });
