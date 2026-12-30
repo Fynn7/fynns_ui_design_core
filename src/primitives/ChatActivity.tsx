@@ -10,6 +10,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useReducer,
   useRef,
   useState,
 } from "react";
@@ -277,9 +278,10 @@ export function ChatActivityStep({
   enteringRef.current = entering;
   const pendingCompleteRef = useRef(false);
 
+  // A queued step counts as busy so that a batch opens one row at a time: when
+  // the first settles, only the second may leave the queue.
   const busy =
-    !queued &&
-    (holding || completing || (entering && status === "done"));
+    queued || holding || completing || (entering && status === "done");
   const priorBusy =
     stream.priorHolding || stream.priorWillHold || stream.priorWillComplete;
   const waitForPrior = stream.streaming && priorBusy;
@@ -291,6 +293,10 @@ export function ChatActivityStep({
     window.clearTimeout(completeTimerRef.current);
     completeTimerRef.current = null;
   }, []);
+
+  const { index: streamIndex, reportHold } = stream;
+  const streamIndexRef = useRef(streamIndex);
+  streamIndexRef.current = streamIndex;
 
   const beginComplete = useCallback(() => {
     setHolding(false);
@@ -305,15 +311,16 @@ export function ChatActivityStep({
       return;
     }
     setCompleting(true);
+    // Report with the decision, not one render later through `busy`: whatever
+    // else re-renders the tree in between would let the next step out early.
+    reportHold(streamIndexRef.current, true);
     clearCompleteTimer();
     completeTimerRef.current = window.setTimeout(() => {
       completeTimerRef.current = null;
       setCompleting(false);
     }, ms);
-  }, [clearCompleteTimer]);
+  }, [clearCompleteTimer, reportHold]);
 
-  // Not the whole `stream` value: the provider builds a new object per render.
-  const { index: streamIndex, reportHold } = stream;
   useEffect(() => {
     reportHold(streamIndex, busy);
     return () => reportHold(streamIndex, false);
@@ -420,7 +427,6 @@ export function ChatActivityStep({
       setHolding(false);
       return;
     }
-    setHolding(true);
     const holdMs = readTokenMs(
       rootRef.current,
       "--fynns-chatmessage-activity-step-min-busy",
@@ -430,6 +436,8 @@ export function ChatActivityStep({
       beginComplete();
       return () => clearCompleteTimer();
     }
+    setHolding(true);
+    reportHold(streamIndexRef.current, true);
     const id = window.setTimeout(() => {
       beginComplete();
     }, holdMs);
@@ -437,7 +445,7 @@ export function ChatActivityStep({
       window.clearTimeout(id);
       clearCompleteTimer();
     };
-  }, [stream.cycle, status, queued, beginComplete, clearCompleteTimer]);
+  }, [stream.cycle, status, queued, beginComplete, clearCompleteTimer, reportHold]);
 
   const visualStatus: ChatActivityStepStatus = holding ? "active" : status;
   const currentDescription =
@@ -639,6 +647,7 @@ export function ChatActivity({
     onOpenChange,
   });
   const [holds, setHolds] = useState<ReadonlySet<number>>(() => new Set());
+  const [, releasePrediction] = useReducer((count: number) => count + 1, 0);
   const prevKeysRef = useRef<Set<string>>(new Set());
   const prevStatusByKeyRef = useRef<Map<string, ChatActivityStepStatus>>(
     new Map(),
@@ -658,7 +667,7 @@ export function ChatActivity({
   const childList = Children.toArray(children);
   const childKeys = childList.map((child, index) => childKey(child, index));
   const { holdIndices: predictedHold, completeIndices: predictedComplete } =
-    streaming
+    streaming && !prefersReducedMotion()
       ? predictStepSettle({
           keys: childKeys,
           statuses: childList.map(
@@ -683,6 +692,14 @@ export function ChatActivity({
       next.set(childKeys[index], childStepStatus(child) ?? "done");
     });
     prevStatusByKeyRef.current = next;
+  });
+
+  // A prediction covers the one render before steps report for themselves (their
+  // effects run before this one). Render again without it, so that a step which
+  // turned out not to settle cannot keep later ones queued.
+  const predicted = predictedHold.size + predictedComplete.size > 0;
+  useEffect(() => {
+    if (predicted) releasePrediction();
   });
 
   /** Step identity as one string — re-observes rows when the list changes. */
