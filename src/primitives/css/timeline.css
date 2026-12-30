@@ -510,15 +510,9 @@
 }
 
 .fynns-timeline-item-status {
-  box-sizing: border-box;
   align-self: center;
   min-width: 0;
   max-width: 100%;
-  padding-inline: var(--fynns-timeline-status-label-pad-inline);
-  border: var(--fynns-border-hairline) solid transparent;
-  border-radius: var(--fynns-timeline-status-label-radius);
-  background: var(--fynns-color-surface-hover);
-  color: var(--fynns-color-text);
   font-size: var(--fynns-font-size-xs);
   font-weight: var(--fynns-font-weight-medium);
   /* With the border, one date line tall. */
@@ -526,18 +520,50 @@
   overflow-wrap: anywhere;
 }
 
-/* A one-line row (no `wrap`) keeps the tag on one line too. */
+/* The box: the tag itself with `wrap`, else the span inside it. */
+.fynns-timeline-item-meta > .fynns-timeline-item-status,
+.fynns-timeline-item-status-text {
+  box-sizing: border-box;
+  padding-inline: var(--fynns-timeline-status-label-pad-inline);
+  border: var(--fynns-border-hairline) solid transparent;
+  border-radius: var(--fynns-timeline-status-label-radius);
+  background: var(--fynns-color-surface-hover);
+  color: var(--fynns-color-text);
+}
+
+.fynns-timeline-item[data-status="current"] .fynns-timeline-item-meta > .fynns-timeline-item-status,
+.fynns-timeline-item[data-status="current"] .fynns-timeline-item-status-text {
+  background: var(--fynns-color-secondary-container);
+  color: var(--fynns-color-on-secondary-container);
+}
+
+/*
+ * Without `wrap` the row is one line and the headline comes first. It asks for
+ * half the row (so 40% stays with end actions revealed) and then grows; the tag
+ * gives way before it, down to nothing.
+ * The tag takes back the row gap in front of it and keeps the space inside, so
+ * a tag with no room left costs the headline nothing.
+ */
+.fynns-timeline-item--tagged > .fynns-timeline-item-content {
+  flex-basis: calc(50% + var(--fynns-space-xl));
+}
+
 .fynns-timeline-item > .fynns-timeline-item-status {
-  flex: 0 0 auto;
-  max-width: 35%;
+  display: flex;
+  flex: 0 1000 auto;
+  min-width: 0;
+  max-width: 40%;
+  margin-inline-start: calc(-1 * var(--fynns-timeline-gap));
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.fynns-timeline-item[data-status="current"] .fynns-timeline-item-status {
-  background: var(--fynns-color-secondary-container);
-  color: var(--fynns-color-on-secondary-container);
+.fynns-timeline-item-status-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-inline-start: var(--fynns-timeline-gap);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /*
@@ -639,6 +665,22 @@
   line-height: var(--fynns-line-height-body);
 }
 
+/* A tooltip the caller put in a text slot clips too. */
+.fynns-timeline-item.fynns-timeline-item--wrap
+  .fynns-timeline-item-content
+  .fynns-tooltip-trigger,
+.fynns-timeline-item.fynns-timeline-item--wrap
+  .fynns-timeline-item-content
+  .fynns-tooltip-trigger
+  > *,
+.fynns-timeline-item.fynns-timeline-item--wrap
+  .fynns-timeline-item-content
+  .fynns-overflow-tip-label {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
 .fynns-timeline-item-meta {
   display: flex;
   flex-wrap: wrap;
@@ -690,13 +732,34 @@
   min-height: var(--fynns-timeline-first-line);
 }
 
-/* Actions: top end, always reserved, so revealing them never reflows the text. */
+/*
+ * Actions sit in the flow at the top end, so the text makes room for however
+ * wide they are. Where that would leave the text under half the row, they go
+ * below it. Hidden-until-hover ones keep their room, so nothing reflows.
+ */
+.fynns-timeline[data-wrap="true"]
+  > .fynns-timeline-item-host--with-end:not(.fynns-timeline-item-host--with-detail),
+.fynns-timeline[data-wrap="true"]
+  > .fynns-timeline-item-host--with-end
+  > .fynns-timeline-item-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
 .fynns-timeline-item-host--with-end > .fynns-timeline-item.fynns-timeline-item--wrap,
 .fynns-timeline-item-host--with-end
   > .fynns-timeline-item-row
   > .fynns-timeline-item.fynns-timeline-item--wrap {
-  min-height: var(--fynns-size-icon-target);
-  padding-inline-end: var(--fynns-timeline-end-reserve);
+  flex: 1 1 0;
+  min-width: min(
+    100%,
+    calc(
+      50% + var(--fynns-timeline-node-col) + var(--fynns-timeline-wrap-gap) +
+        var(--fynns-timeline-wrap-pad-inline-end)
+    )
+  );
+  padding-inline-end: var(--fynns-timeline-wrap-pad-inline-end);
   transition: none;
 }
 
@@ -707,8 +770,12 @@
   > .fynns-timeline-item-host--with-end
   > .fynns-timeline-item-row
   > .fynns-timeline-item-trailing--end {
+  position: relative;
+  inset: auto;
+  flex-wrap: wrap;
   align-self: flex-start;
-  align-items: flex-start;
+  justify-content: flex-end;
+  max-width: 100%;
 }
 
 .fynns-timeline-item-host--interactive > .fynns-timeline-item.fynns-timeline-item--wrap::after,

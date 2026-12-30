@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -19,6 +20,7 @@ import {
 } from "./catalogRowGeometry";
 import { CheckIcon } from "./icons";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import { isBlank } from "./internal/isBlank";
 import { join } from "./internal/join";
 
 export type TimelineTrailingMetaAlign = CatalogTrailingMetaAlign;
@@ -67,12 +69,18 @@ function markNextStatus(host: Element | null | undefined) {
  */
 export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
   function Timeline({ className, trailingMetaAlign, wrap = false, ...rest }, ref) {
+    const listRef = useRef<HTMLOListElement>(null);
+    useImperativeHandle(ref, () => listRef.current!, []);
+    // Memoized rows do not re-render when a sibling leaves or moves.
+    useLayoutEffect(() => {
+      for (const host of listRef.current?.children ?? []) markNextStatus(host);
+    });
     return (
       <TimelineWrapContext.Provider value={wrap}>
         <ol
           {...rest}
           {...(wrap ? { "data-wrap": "true" } : null)}
-          ref={ref}
+          ref={listRef}
           data-trailing-meta-align={trailingMetaAlign || undefined}
           className={join("fynns-timeline", className)}
         />
@@ -229,18 +237,22 @@ export const TimelineItem = forwardRef<
   const supportingTip = wrap ? null : overflowTipText(supportingText);
   const trailingTextTip = wrap ? null : overflowTipText(trailingSupportingText);
 
-  const hasStatusLabel = statusLabel != null && statusLabel !== false;
-  const statusTag = hasStatusLabel ? (
-    <span className="fynns-timeline-item-status">{statusLabel}</span>
-  ) : null;
+  const hasStatusLabel = !isBlank(statusLabel);
+  const hasDate = !isBlank(trailingSupportingText);
+  const statusTag = !hasStatusLabel ? null : (
+    <span className="fynns-timeline-item-status">
+      {/* Without `wrap` the tag gives way to the headline; see timeline.css. */}
+      {wrap ? statusLabel : <span className="fynns-timeline-item-status-text">{statusLabel}</span>}
+    </span>
+  );
   const statusText =
     status && !hasStatusLabel ? (
       <span className="fynns-sr-only">{STATUS_TEXT[status]}</span>
     ) : null;
   const metaLine =
-    wrap && (trailingSupportingText != null || hasStatusLabel) ? (
+    wrap && (hasDate || hasStatusLabel) ? (
       <span className="fynns-timeline-item-meta">
-        {trailingSupportingText != null ? (
+        {hasDate ? (
           <span className="fynns-timeline-item-date">{trailingSupportingText}</span>
         ) : null}
         {statusTag}
@@ -332,6 +344,7 @@ export const TimelineItem = forwardRef<
     disabled && "fynns-timeline-item--disabled",
     open && "fynns-timeline-item--expanded",
     wrap && "fynns-timeline-item--wrap",
+    !wrap && hasStatusLabel && "fynns-timeline-item--tagged",
     className,
   );
 

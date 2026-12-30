@@ -1,4 +1,4 @@
-import { act, createElement as h, type ReactElement } from "react";
+import { act, createElement as h, memo, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IconButton } from "./IconButton";
@@ -170,5 +170,61 @@ describe("TimelineItem status", () => {
     expect(marks()).toEqual(["upcoming", "upcoming", null]);
     render(h(Timeline, null, item("a", { status: "done" }), item("c", { status: "done" })));
     expect(marks()).toEqual([null, null]);
+  });
+
+  // Memoized rows do not re-render when a sibling leaves or moves, so the
+  // timeline has to redo the marks itself.
+  const Step = memo(({ id, status }: { id: string; status: "done" | "current" | "upcoming" }) =>
+    h(TimelineItem, { headline: id, status }),
+  );
+  const steps = (ids: string) =>
+    h(
+      Timeline,
+      null,
+      [...ids].map((id) =>
+        h(Step, {
+          key: id,
+          id,
+          status: ({ A: "current", B: "upcoming", C: "done", D: "upcoming" } as const)[
+            id as "A" | "B" | "C" | "D"
+          ],
+        }),
+      ),
+    );
+  const marked = () =>
+    all("li")
+      .filter((li) => li.hasAttribute("data-next-status"))
+      .map((li) => li.textContent!.replace(/Done|Current|Upcoming/, ""));
+
+  it("drops the mark when a memoized upcoming row is removed", () => {
+    render(steps("ABCD"));
+    expect(marked()).toEqual(["A", "C"]);
+    render(steps("ACD"));
+    expect(marked()).toEqual(["C"]);
+  });
+
+  it("moves the marks when memoized rows are reordered", () => {
+    render(steps("ACD"));
+    render(steps("CDA"));
+    expect(marked()).toEqual(["C"]);
+    render(steps("CAD"));
+    expect(marked()).toEqual(["A"]);
+    render(steps("DCA"));
+    expect(marked()).toEqual([]);
+  });
+
+  it.each(["", false, true, null] as const)("treats %j as no date and no label", (blank) => {
+    render(
+      h(
+        Timeline,
+        { wrap: true },
+        item("a", { status: "done", trailingSupportingText: blank, statusLabel: blank }),
+      ),
+    );
+    expect(all(".fynns-timeline-item-meta, .fynns-timeline-item-status")).toEqual([]);
+    expect(one(".fynns-sr-only").textContent).toBe("Done");
+    render(h(Timeline, null, item("a", { status: "done", statusLabel: blank })));
+    expect(all(".fynns-timeline-item-status")).toEqual([]);
+    expect(one(".fynns-sr-only").textContent).toBe("Done");
   });
 });
