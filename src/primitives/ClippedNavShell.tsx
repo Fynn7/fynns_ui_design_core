@@ -559,10 +559,13 @@ export const ClippedNavShell = forwardRef<HTMLDivElement, ClippedNavShellProps>(
       if (isCrowded()) onNavCrowdedRef.current?.();
     };
 
+    // Every pending frame is cancelled below: a late one would report a drawer
+    // that is no longer open.
+    let contentRaf = 0;
     check();
-    const raf = requestAnimationFrame(() => {
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(check);
       check();
-      requestAnimationFrame(check);
     });
     const settleTimer = window.setTimeout(check, readFlyoutMs(root) + 48);
 
@@ -603,13 +606,17 @@ export const ClippedNavShell = forwardRef<HTMLDivElement, ClippedNavShellProps>(
             if (main) {
               for (const child of main.children) ro?.observe(child);
             }
-            requestAnimationFrame(check);
+            contentRaf ||= requestAnimationFrame(() => {
+              contentRaf = 0;
+              check();
+            });
           })
         : null;
     mo?.observe(root, { childList: true, subtree: true });
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(contentRaf);
       window.clearTimeout(settleTimer);
       ro?.disconnect();
       mo?.disconnect();
