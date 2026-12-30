@@ -1,0 +1,336 @@
+import { act, createElement, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Autocomplete } from "./Autocomplete";
+import { Dialog } from "./Dialog";
+import { NavigationDrawer } from "./NavigationDrawer";
+import { LineChart } from "./LineChart";
+import { Select } from "./Select";
+import { BusyScrim } from "./Busy";
+
+let host: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  document.body.style.overflow = "";
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  document.body.style.overflow = "";
+  vi.unstubAllGlobals();
+});
+
+/** Two frames of enter animation, or the 240ms exit. */
+const settle = (ms = 100) =>
+  act(async () => void (await new Promise((resolve) => setTimeout(resolve, ms))));
+
+const render = async (node: ReactNode) => {
+  act(() => root.render(node));
+  await settle();
+};
+
+const key = (name: string, init: KeyboardEventInit = {}, target?: Element | null) => {
+  const event = new KeyboardEvent("keydown", {
+    key: name,
+    bubbles: true,
+    cancelable: true,
+    ...init,
+  });
+  act(() => void (target ?? document.activeElement ?? document.body).dispatchEvent(event));
+  return event;
+};
+
+const button = (id: string) => createElement("button", { id, key: id }, id);
+const el = (id: string) => document.getElementById(id)!;
+
+type LayerProps = { open?: boolean; onOpenChange?: (open: boolean) => void };
+const dialog = (name: string, props: LayerProps, ...children: ReactNode[]) =>
+  createElement(
+    Dialog,
+    {
+      key: name,
+      title: name,
+      open: props.open ?? true,
+      onOpenChange: props.onOpenChange ?? (() => undefined),
+      children: null,
+    },
+    button(`${name}-first`),
+    button(`${name}-last`),
+    ...children,
+  );
+
+describe("nested dialogs", () => {
+  it("keeps Tab inside the inner dialog", async () => {
+    await render(dialog("outer", {}, dialog("inner", {})));
+    el("inner-first").focus();
+    const middle = key("Tab");
+    expect(document.activeElement).toBe(el("inner-first"));
+    expect(middle.defaultPrevented).toBe(false);
+
+    el("inner-last").focus();
+    key("Tab");
+    expect(document.activeElement).toBe(el("inner-first"));
+    key("Tab", { shiftKey: true });
+    expect(document.activeElement).toBe(el("inner-last"));
+  });
+
+  it("closes one dialog per Escape, innermost first, and unlocks at the end", async () => {
+    const outerChange = vi.fn();
+    const innerChange = vi.fn();
+    const view = (outer: boolean, inner: boolean) =>
+      dialog(
+        "outer",
+        { open: outer, onOpenChange: outerChange },
+        dialog("inner", { open: inner, onOpenChange: innerChange }),
+      );
+    await render(view(true, false));
+    el("outer-last").focus();
+    await render(view(true, true));
+    expect(document.activeElement).toBe(el("inner-first"));
+
+    key("Escape");
+    expect(innerChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(outerChange).not.toHaveBeenCalled();
+
+    await render(view(true, false));
+    await settle(300);
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.activeElement).toBe(el("outer-last"));
+
+    key("Escape");
+    expect(outerChange).toHaveBeenCalledExactlyOnceWith(false);
+    await render(view(false, false));
+    await settle(300);
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("treats the inner dialog as topmost when both open in the same commit", async () => {
+    const outerChange = vi.fn();
+    const innerChange = vi.fn();
+    await render(
+      dialog("outer", { onOpenChange: outerChange }, dialog("inner", { onOpenChange: innerChange })),
+    );
+    expect(document.activeElement).toBe(el("inner-first"));
+    key("Escape");
+    expect(innerChange).toHaveBeenCalledOnce();
+    expect(outerChange).not.toHaveBeenCalled();
+  });
+
+  it("closes a modal above a non-modal drawer without closing the drawer", async () => {
+    const drawerClose = vi.fn();
+    const dialogChange = vi.fn();
+    const view = (open: boolean) => [
+      createElement(
+        NavigationDrawer,
+        {
+          key: "drawer",
+          variant: "modal",
+          modal: false,
+          open: true,
+          onClose: drawerClose,
+          ariaLabel: "Places",
+          children: button("drawer-item"),
+        },
+      ),
+      dialog("top", {
+        open,
+        onOpenChange: (next) => {
+          dialogChange(next);
+          root.render(view(next));
+        },
+      }),
+    ];
+    await render(view(true));
+    el("top-first").focus();
+    key("Escape");
+    expect(dialogChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(drawerClose).not.toHaveBeenCalled();
+
+    await settle(300);
+    key("Escape", {}, document.body);
+    expect(drawerClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe("sibling dialogs", () => {
+  it("stays locked until the last one closes, then restores the page", async () => {
+    document.body.style.overflow = "clip";
+    const view = (a: boolean, b: boolean) => [
+      dialog("a", { open: a }),
+      dialog("b", { open: b }),
+    ];
+    await render(view(true, false));
+    await render(view(true, true));
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await render(view(false, true));
+    await settle(300);
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await render(view(false, false));
+    await settle(300);
+    expect(document.body.style.overflow).toBe("clip");
+  });
+
+  it("shares the lock with a blocking loading layer", async () => {
+    const view = (busy: boolean, open: boolean) => [
+      createElement(BusyScrim, { key: "busy", open: busy, label: "Loading" }),
+      dialog("a", { open }),
+    ];
+    await render(view(true, false));
+    await render(view(true, true));
+    await render(view(false, true));
+    expect(document.body.style.overflow).toBe("hidden");
+    await render(view(false, false));
+    await settle(300);
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("does not pull focus out of the dialog that stays open", async () => {
+    const view = (a: boolean, b: boolean) => [
+      button("page"),
+      dialog("a", { open: a }),
+      dialog("b", { open: b }),
+    ];
+    await render(view(false, false));
+    el("page").focus();
+    await render(view(true, false));
+    await render(view(true, true));
+    expect(document.activeElement).toBe(el("b-first"));
+
+    await render(view(false, true));
+    await settle(300);
+    expect(document.activeElement).toBe(el("b-first"));
+
+    // B was opened from A, which is gone: go back to where A came from.
+    await render(view(false, false));
+    await settle(300);
+    expect(document.activeElement).toBe(el("page"));
+  });
+});
+
+describe("keys already handled inside a dialog", () => {
+  it("does not close when a child handled Escape", async () => {
+    const onOpenChange = vi.fn();
+    await render(
+      dialog(
+        "a",
+        { onOpenChange },
+        createElement("input", {
+          id: "field",
+          key: "field",
+          onKeyDown: (event: { preventDefault: () => void }) => event.preventDefault(),
+        }),
+      ),
+    );
+    el("field").focus();
+    key("Escape");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("lets Escape close an open Select list before the dialog", async () => {
+    const onOpenChange = vi.fn();
+    await render(
+      dialog(
+        "a",
+        { onOpenChange },
+        createElement(Select, {
+          key: "select",
+          value: "one",
+          onChange: () => undefined,
+          options: ["one", "two"],
+          ariaLabel: "Pick",
+        }),
+      ),
+    );
+    const trigger = document.querySelector<HTMLElement>('[aria-haspopup="listbox"]')!;
+    trigger.focus();
+    key("ArrowDown");
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    key("Escape");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(onOpenChange).not.toHaveBeenCalled();
+    key("Escape");
+    expect(onOpenChange).toHaveBeenCalledOnce();
+  });
+
+  it("lets Escape close an open Autocomplete list before the dialog", async () => {
+    const onOpenChange = vi.fn();
+    await render(
+      dialog(
+        "a",
+        { onOpenChange },
+        createElement(Autocomplete, {
+          key: "auto",
+          value: "",
+          onChange: () => undefined,
+          options: ["one", "two"],
+          ariaLabel: "Pick",
+        }),
+      ),
+    );
+    const input = document.querySelector<HTMLElement>('input[role="combobox"]')!;
+    input.focus();
+    key("ArrowDown");
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    key("Escape");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(onOpenChange).not.toHaveBeenCalled();
+    key("Escape");
+    expect(onOpenChange).toHaveBeenCalledOnce();
+  });
+
+  it("lets Escape clear a chart reading before the dialog, but never swallows it", async () => {
+    const onOpenChange = vi.fn();
+    await render(
+      dialog(
+        "a",
+        { onOpenChange },
+        createElement(LineChart, {
+          key: "chart",
+          ariaLabel: "Trend",
+          series: [{ id: "s", label: "S", points: [{ x: 0, y: 1 }, { x: 1, y: 2 }] }],
+        }),
+      ),
+    );
+    const svg = document.querySelector("svg.fynns-line-chart-svg")!;
+    const plot = document.querySelector<HTMLElement>(".fynns-line-chart-plot")!;
+    plot.getBoundingClientRect = () => new DOMRect(0, 0, 400, 200);
+    key("ArrowRight", {}, svg);
+    key("Escape", {}, svg);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    key("Escape", {}, svg);
+    expect(onOpenChange).toHaveBeenCalledOnce();
+  });
+});
+
+describe("focus trap targets", () => {
+  it("skips inert, hidden and undisplayed controls", async () => {
+    const wrap = (id: string, props: object) =>
+      createElement("div", { key: `${id}-wrap`, ...props }, button(id));
+    await render(
+      createElement(
+        Dialog,
+        { open: true, onOpenChange: () => undefined, title: "D", children: null },
+        wrap("inert-first", { inert: true }),
+        wrap("none-first", { style: { display: "none" } }),
+        button("real-first"),
+        button("real-last"),
+        wrap("hidden-last", { hidden: true }),
+        wrap("invisible-last", { style: { visibility: "hidden" } }),
+      ),
+    );
+    expect(document.activeElement).toBe(el("real-first"));
+    el("real-last").focus();
+    key("Tab");
+    expect(document.activeElement).toBe(el("real-first"));
+    key("Tab", { shiftKey: true });
+    expect(document.activeElement).toBe(el("real-last"));
+  });
+});

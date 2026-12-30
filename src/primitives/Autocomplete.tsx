@@ -186,6 +186,13 @@ export function Autocomplete({
       }
       return;
     }
+    // Here as well as on `document`: a surrounding dialog handles the key first
+    // and must see that this Escape only closes the list.
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      return;
+    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       moveActive(1);

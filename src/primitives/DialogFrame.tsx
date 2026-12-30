@@ -1,6 +1,16 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { lockBodyScroll } from "./internal/bodyScrollLock";
+import {
+  DialogLayerContext,
+  enterDialogLayer,
+  isTopDialogLayer,
+  pushDialogLayer,
+  trapsTab,
+  type DialogLayer,
+} from "./internal/dialogStack";
+import { trapTab } from "./internal/focusable";
 
 export type DialogVariant = "centered" | "drawer" | "sheet" | "fullscreen";
 
@@ -11,13 +21,6 @@ export type DialogDataState = "open" | "closing";
 
 /** Keep in sync with `--fynns-duration-base` (dialog/drawer transitions). */
 export const DIALOG_TRANSITION_MS = 240;
-
-const FOCUSABLE_SELECTOR =
-  'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-function getFocusable(container: HTMLElement): HTMLElement[] {
-  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-}
 
 export type DialogFrameProps = {
   open: boolean;
@@ -46,6 +49,8 @@ export type DialogFrameProps = {
 
 /**
  * Shared frame: portal + scrim + focus-trap + Esc + body scroll lock.
+ * Open frames form a stack (`internal/dialogStack`): one Esc closes only the
+ * topmost, and Esc already handled inside (`preventDefault`) closes none.
  * Low-level building block reused by FullscreenDialog, BottomSheet,
  * NavigationDrawer, and date/time dialogs. Not part of the public barrel.
  */
@@ -63,6 +68,13 @@ export function DialogFrame({
   children,
 }: DialogFrameProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const parentLayer = useContext(DialogLayerContext);
+  const [layer] = useState<DialogLayer>(() => ({
+    parent: parentLayer,
+    modal,
+    panel: null,
+    returnFocus: null,
+  }));
   const [rendered, setRendered] = useState(open);
   const [entered, setEntered] = useState(false);
   const managesPresence = dataStateProp === undefined;
@@ -109,71 +121,51 @@ export function DialogFrame({
       : "closing"
     : dataStateProp;
 
+  // On the stack from `open`, not from the end of the enter animation, and off
+  // it as soon as closing starts: the next Esc belongs to the frame below.
+  const stacked = open && dataStateProp !== "closing";
   useEffect(() => {
-    if (!visible || resolvedDataState !== "open") return;
-    const previous = document.activeElement as HTMLElement | null;
-    const container = panelRef.current;
-    if (container) {
-      const focusable = getFocusable(container);
-      (focusable[0] ?? container).focus();
-    }
-    if (!modal) {
-      return () => {
-        previous?.focus?.();
-      };
-    }
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!stacked) return;
+    layer.modal = modal;
+    return pushDialogLayer(layer);
+  }, [stacked, modal, layer]);
+
+  useEffect(() => {
+    if (!visible || resolvedDataState !== "open" || !panelRef.current) return;
+    const leave = enterDialogLayer(layer, panelRef.current);
+    const unlock = modal ? lockBodyScroll() : undefined;
     return () => {
-      document.body.style.overflow = prevOverflow;
-      previous?.focus?.();
+      unlock?.();
+      leave();
     };
-  }, [visible, resolvedDataState, modal]);
+  }, [visible, resolvedDataState, modal, layer]);
 
   // Non-modal frames cannot rely on the panel's onKeyDown for Esc, because
   // focus may live outside the panel (e.g. the list behind a side drawer).
   useEffect(() => {
     if (!visible || modal) return;
     const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (!isTopDialogLayer(layer)) return;
+      event.preventDefault();
+      onClose();
     };
     window.addEventListener("keydown", onWindowKeyDown);
     return () => window.removeEventListener("keydown", onWindowKeyDown);
-  }, [visible, modal, onClose]);
+  }, [visible, modal, onClose, layer]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // React events bubble along the component tree, so a frame also hears keys
+    // from frames and menus nested in its children. Leave those to their owner.
+    if (event.defaultPrevented) return;
     if (event.key === "Escape") {
+      if (!isTopDialogLayer(layer)) return;
       event.preventDefault();
       onClose();
       return;
     }
-    if (event.key !== "Tab" || !modal) return;
-    const container = panelRef.current;
-    if (!container) return;
-    const focusable = getFocusable(container);
-    if (focusable.length === 0) {
-      event.preventDefault();
-      container.focus();
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement as HTMLElement | null;
-    if (!active || !container.contains(active)) {
-      event.preventDefault();
-      first.focus();
-      return;
-    }
-    if (event.shiftKey && (active === first || active === container)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    if (event.key !== "Tab" || !modal || !panelRef.current) return;
+    if (trapsTab(layer, event.target as Node)) trapTab(event, panelRef.current);
   };
 
   if (!visible) return null;
@@ -235,7 +227,7 @@ export function DialogFrame({
         tabIndex={-1}
         onKeyDown={onKeyDown}
       >
-        {content}
+        <DialogLayerContext.Provider value={layer}>{content}</DialogLayerContext.Provider>
       </div>
     </div>,
     document.body,

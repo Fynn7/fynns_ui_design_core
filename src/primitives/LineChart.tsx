@@ -242,6 +242,7 @@ export function LineChart({
   const moveKeyboard = (event: KeyboardEvent<SVGSVGElement>) => {
     if (xs.length === 0) return;
     if (event.key === "Escape") {
+      if (!hover) return;
       event.preventDefault();
       setHover(null);
       return;
