@@ -38,6 +38,7 @@ const mod = await import(
 
 const rootBlock = mod.buildRootCssVarsBlock();
 const lightBlock = mod.buildLightThemeCssBlock();
+const platformBlocks = mod.buildPlatformCssBlocks();
 
 const BASE_CSS = `
 *,
@@ -471,5 +472,5 @@ const header =
   " * Regenerate with: npm run gen:theme\n" +
   " */\n";
 
-writeFileSync(outFile, `${header}${rootBlock}\n${lightBlock}\n${BASE_CSS}`, "utf8");
+writeFileSync(outFile, `${header}${rootBlock}\n${lightBlock}\n${platformBlocks}\n${BASE_CSS}`, "utf8");
 console.log(`Wrote ${path.relative(root, outFile)}`);

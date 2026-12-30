@@ -2187,6 +2187,23 @@ const DIFF_TOKENS = {
 export const MISC_TOKENS = {
   "border-hairline": "1px",
   "opacity-muted": "0.8",
+  /**
+   * Extra bottom offset for the mobile Snackbar, for example the height of a
+   * bottom bar. Set it on `:root` (the snackbar is portaled to `<body>`).
+   */
+  "snackbar-offset-bottom": "0px",
+} as const;
+
+/**
+ * Screen safe-area insets (notch, home indicator). Zero until
+ * `data-fynns-platform="mobile"` switches them to `env()`.
+ * `--fynns-safe-area-<side>`.
+ */
+export const SAFE_AREA_TOKENS = {
+  top: "0px",
+  right: "0px",
+  bottom: "0px",
+  left: "0px",
 } as const;
 
 /**
@@ -2307,6 +2324,86 @@ export const LIGHT_THEME_OVERRIDES: ReadonlyArray<
   ],
 ];
 
+/**
+ * Root font size per `data-fynns-text-size`. Percentages, so the size the user
+ * set in the system or browser still applies underneath. Every other token is
+ * in rem and follows.
+ */
+export const TEXT_SIZE_OVERRIDES: Record<"large" | "xlarge", string> = {
+  large: "112.5%",
+  xlarge: "125%",
+};
+
+/**
+ * Token overrides for `:root[data-fynns-platform="mobile"]`: safe areas, 44px
+ * touch targets and a larger bottom bar. Component rules that tokens cannot
+ * express live in `primitives/css/mobile.css`.
+ */
+export const MOBILE_PLATFORM_OVERRIDES: ReadonlyArray<
+  readonly [string, Record<string, string>]
+> = [
+  [
+    "safe-area",
+    {
+      top: "env(safe-area-inset-top, 0px)",
+      right: "env(safe-area-inset-right, 0px)",
+      bottom: "env(safe-area-inset-bottom, 0px)",
+      left: "env(safe-area-inset-left, 0px)",
+    },
+  ],
+  ["size", { "icon-target": "2.75rem" }],
+  ["segmented", { height: "2.75rem", "height-compact": "2.75rem" }],
+  ["bottomappbar", { "action-size": "2.75rem" }],
+  /* DatePicker nav hover disc (its only user). */
+  ["appbar", { "action-hover-size": "2.75rem" }],
+  ["layout", { "snackbar-dismiss-size": "2.75rem" }],
+  [
+    "navbar",
+    {
+      height: "5.25rem",
+      /* Narrow insets: five items × four CJK glyphs fit 360px at xlarge. */
+      "pad-inline": "0.25rem",
+      "indicator-pad-inline": "0",
+      "indicator-size-labeled": "4.25rem",
+      "icon-size": "1.5rem",
+      "label-size": "0.875rem",
+    },
+  ],
+];
+
+/**
+ * Mobile + light only: screens read outdoors, so the light roles that sit
+ * below 4.5:1 are deepened (same hue). Applied via
+ * `:root[data-fynns-platform="mobile"][data-fynns-theme="light"]`.
+ */
+export const MOBILE_LIGHT_THEME_OVERRIDES: ReadonlyArray<
+  readonly [string, Record<string, string>]
+> = [
+  [
+    "color",
+    {
+      "text-muted": "#53736d",
+      accent: "#007a6f",
+      "accent-dim": "#006b61",
+      "accent-hover": "#006b61",
+      "accent-active": "#005c53",
+      "accent-soft": "rgba(0, 122, 111, 0.12)",
+      "accent-mid": "rgba(0, 122, 111, 0.45)",
+      "accent-24": "rgba(0, 122, 111, 0.18)",
+      "accent-42": "rgba(0, 122, 111, 0.32)",
+      "accent-ring": "rgba(0, 122, 111, 0.16)",
+      "accent-container": "rgba(0, 122, 111, 0.14)",
+      "on-accent-container": "#005f56",
+      focus: "rgba(0, 122, 111, 0.2)",
+      success: "#006d11",
+      warning: "#9d4000",
+      danger: "#b60000",
+      "danger-border": "rgba(182, 0, 0, 0.45)",
+      info: "#2462ea",
+    },
+  ],
+];
+
 export type ColorTokenName = keyof typeof COLOR_TOKENS;
 export type SpaceTokenName = keyof typeof SPACE_TOKENS;
 export type SizeTokenName = keyof typeof SIZE_TOKENS;
@@ -2366,6 +2463,7 @@ export const TOKEN_GROUPS: ReadonlyArray<readonly [string, Record<string, string
   ["scrollbar", SCROLLBAR_TOKENS],
   ["code", CODE_TOKENS],
   ["diff", DIFF_TOKENS],
+  ["safe-area", SAFE_AREA_TOKENS],
   ["", MISC_TOKENS],
 ];
 
@@ -2385,13 +2483,37 @@ export function buildRootCssVarsBlock(): string {
   return `:root {\n${lines.join("\n")}\n}`;
 }
 
+/** Declarations for one override table (`[group, { key: value }]` pairs). */
+function overrideLines(
+  overrides: ReadonlyArray<readonly [string, Record<string, string>]>,
+): string[] {
+  return overrides.flatMap(([groupPrefix, table]) =>
+    Object.entries(table).map(
+      ([key, value]) => `  ${fynnsVarName(groupPrefix, key)}: ${value};`,
+    ),
+  );
+}
+
 /** Build the `:root[data-fynns-theme="light"] { ... }` override block. */
 export function buildLightThemeCssBlock(): string {
-  const lines: string[] = ["  color-scheme: light;"];
-  for (const [groupPrefix, table] of LIGHT_THEME_OVERRIDES) {
-    for (const [key, value] of Object.entries(table)) {
-      lines.push(`  ${fynnsVarName(groupPrefix, key)}: ${value};`);
-    }
-  }
+  const lines = ["  color-scheme: light;", ...overrideLines(LIGHT_THEME_OVERRIDES)];
   return `:root[data-fynns-theme="light"] {\n${lines.join("\n")}\n}`;
+}
+
+/**
+ * Build the blocks behind `data-fynns-text-size` and `data-fynns-platform`.
+ * Emitted after the light theme so the mobile light overrides win.
+ */
+export function buildPlatformCssBlocks(): string {
+  const textSize = Object.entries(TEXT_SIZE_OVERRIDES).map(
+    ([size, fontSize]) =>
+      `:root[data-fynns-text-size="${size}"] {\n  font-size: ${fontSize};\n}`,
+  );
+  const mobile = `:root[data-fynns-platform="mobile"] {\n${overrideLines(
+    MOBILE_PLATFORM_OVERRIDES,
+  ).join("\n")}\n}`;
+  const mobileLight = `:root[data-fynns-platform="mobile"][data-fynns-theme="light"] {\n${overrideLines(
+    MOBILE_LIGHT_THEME_OVERRIDES,
+  ).join("\n")}\n}`;
+  return [...textSize, mobile, mobileLight].join("\n");
 }

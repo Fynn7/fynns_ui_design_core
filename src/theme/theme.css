@@ -745,8 +745,13 @@
   --fynns-diff-marker-width: 2ch;
   --fynns-diff-ratio-size: 0.5rem;
   --fynns-diff-ratio-gap: 0.125rem;
+  --fynns-safe-area-top: 0px;
+  --fynns-safe-area-right: 0px;
+  --fynns-safe-area-bottom: 0px;
+  --fynns-safe-area-left: 0px;
   --fynns-border-hairline: 1px;
   --fynns-opacity-muted: 0.8;
+  --fynns-snackbar-offset-bottom: 0px;
 }
 :root[data-fynns-theme="light"] {
   color-scheme: light;
@@ -833,6 +838,50 @@
   --fynns-code-constant-named: #000000;
   --fynns-code-escape: #B776FB;
   --fynns-code-invalid: #cd3131;
+}
+:root[data-fynns-text-size="large"] {
+  font-size: 112.5%;
+}
+:root[data-fynns-text-size="xlarge"] {
+  font-size: 125%;
+}
+:root[data-fynns-platform="mobile"] {
+  --fynns-safe-area-top: env(safe-area-inset-top, 0px);
+  --fynns-safe-area-right: env(safe-area-inset-right, 0px);
+  --fynns-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --fynns-safe-area-left: env(safe-area-inset-left, 0px);
+  --fynns-size-icon-target: 2.75rem;
+  --fynns-segmented-height: 2.75rem;
+  --fynns-segmented-height-compact: 2.75rem;
+  --fynns-bottomappbar-action-size: 2.75rem;
+  --fynns-appbar-action-hover-size: 2.75rem;
+  --fynns-layout-snackbar-dismiss-size: 2.75rem;
+  --fynns-navbar-height: 5.25rem;
+  --fynns-navbar-pad-inline: 0.25rem;
+  --fynns-navbar-indicator-pad-inline: 0;
+  --fynns-navbar-indicator-size-labeled: 4.25rem;
+  --fynns-navbar-icon-size: 1.5rem;
+  --fynns-navbar-label-size: 0.875rem;
+}
+:root[data-fynns-platform="mobile"][data-fynns-theme="light"] {
+  --fynns-color-text-muted: #53736d;
+  --fynns-color-accent: #007a6f;
+  --fynns-color-accent-dim: #006b61;
+  --fynns-color-accent-hover: #006b61;
+  --fynns-color-accent-active: #005c53;
+  --fynns-color-accent-soft: rgba(0, 122, 111, 0.12);
+  --fynns-color-accent-mid: rgba(0, 122, 111, 0.45);
+  --fynns-color-accent-24: rgba(0, 122, 111, 0.18);
+  --fynns-color-accent-42: rgba(0, 122, 111, 0.32);
+  --fynns-color-accent-ring: rgba(0, 122, 111, 0.16);
+  --fynns-color-accent-container: rgba(0, 122, 111, 0.14);
+  --fynns-color-on-accent-container: #005f56;
+  --fynns-color-focus: rgba(0, 122, 111, 0.2);
+  --fynns-color-success: #006d11;
+  --fynns-color-warning: #9d4000;
+  --fynns-color-danger: #b60000;
+  --fynns-color-danger-border: rgba(182, 0, 0, 0.45);
+  --fynns-color-info: #2462ea;
 }
 
 *,

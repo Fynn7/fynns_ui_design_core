@@ -21,6 +21,7 @@ export * from "./theme/tokens";
 export * from "./theme/motionTokens";
 export * from "./theme/scrollbar";
 export * from "./theme/themeMode";
+export * from "./theme/platformMode";
 export { ensureOverlayScrollbars } from "./theme/overlayScrollbar";
 
 /* Icons — full library from `src/primitives/icons.tsx` (not a curated subset). */
