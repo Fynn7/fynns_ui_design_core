@@ -1,0 +1,337 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ImageViewer default DOM (layout unset) > a broken image > broken 1`] = `
+"<div class="fynns-dialog-overlay fynns-dialog-overlay--centered" data-state="closing">
+<button type="button" class="fynns-dialog-scrim" aria-hidden="true" tabindex="-1">
+</button>
+<div class="fynns-dialog-panel fynns-dialog-panel--centered fynns-dialog-panel--size-viewport fynns-image-viewer" role="dialog" aria-modal="true" aria-labelledby="ID" data-state="closing" tabindex="-1">
+<div class="fynns-dialog-head">
+<h2 id="ID" class="fynns-dialog-title">1 / 2</h2>
+<div class="fynns-dialog-head-actions">
+<button aria-label="Close" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon fynns-dialog-close">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<line x1="18" y1="6" x2="6" y2="18">
+</line>
+<line x1="6" y1="6" x2="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</div>
+<div class="fynns-dialog-body fynns-scroll">
+<div class="fynns-image-viewer-layout">
+<div class="fynns-image-viewer-stage">
+<div class="fynns-image-viewer-empty">No image</div>
+</div>
+<div class="fynns-image-viewer-bar">
+<button aria-label="Previous image" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon" disabled="">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m15 18-6-6 6-6">
+</path>
+</svg>
+</button>
+<div class="fynns-image-viewer-meta">
+<span class="fynns-image-viewer-counter">1 / 2</span>
+<div class="fynns-image-viewer-caption">First</div>
+</div>
+<button aria-label="Next image" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+<div class="fynns-sr-only" aria-live="polite">1 / 2</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`ImageViewer default DOM (layout unset) > first image with a caption > first 1`] = `
+"<div class="fynns-dialog-overlay fynns-dialog-overlay--centered" data-state="closing">
+<button type="button" class="fynns-dialog-scrim" aria-hidden="true" tabindex="-1">
+</button>
+<div class="fynns-dialog-panel fynns-dialog-panel--centered fynns-dialog-panel--size-viewport fynns-image-viewer" role="dialog" aria-modal="true" aria-labelledby="ID" data-state="closing" tabindex="-1">
+<div class="fynns-dialog-head">
+<h2 id="ID" class="fynns-dialog-title">1 / 2</h2>
+<div class="fynns-dialog-head-actions">
+<button aria-label="Close" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon fynns-dialog-close">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<line x1="18" y1="6" x2="6" y2="18">
+</line>
+<line x1="6" y1="6" x2="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</div>
+<div class="fynns-dialog-body fynns-scroll">
+<div class="fynns-image-viewer-layout">
+<div class="fynns-image-viewer-stage">
+<img class="fynns-image-viewer-image" alt="One" src="one.png">
+</div>
+<div class="fynns-image-viewer-bar">
+<button aria-label="Previous image" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon" disabled="">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m15 18-6-6 6-6">
+</path>
+</svg>
+</button>
+<div class="fynns-image-viewer-meta">
+<span class="fynns-image-viewer-counter">1 / 2</span>
+<div class="fynns-image-viewer-caption">First</div>
+</div>
+<button aria-label="Next image" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+<div class="fynns-sr-only" aria-live="polite">1 / 2</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`ImageViewer default DOM (layout unset) > last image, no caption, own title and labels > last 1`] = `
+"<div class="fynns-dialog-overlay fynns-dialog-overlay--centered" data-state="closing">
+<button type="button" class="fynns-dialog-scrim" aria-hidden="true" tabindex="-1">
+</button>
+<div class="fynns-dialog-panel fynns-dialog-panel--centered fynns-dialog-panel--size-viewport fynns-image-viewer host-class" role="dialog" aria-modal="true" aria-labelledby="ID" data-state="closing" tabindex="-1">
+<div class="fynns-dialog-head">
+<h2 id="ID" class="fynns-dialog-title">Frames</h2>
+<div class="fynns-dialog-head-actions">
+<button aria-label="Shut" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon fynns-dialog-close">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<line x1="18" y1="6" x2="6" y2="18">
+</line>
+<line x1="6" y1="6" x2="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</div>
+<div class="fynns-dialog-body fynns-scroll">
+<div class="fynns-image-viewer-layout">
+<div class="fynns-image-viewer-stage">
+<img class="fynns-image-viewer-image" alt="Two" src="two.png">
+</div>
+<div class="fynns-image-viewer-bar">
+<button aria-label="Back" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m15 18-6-6 6-6">
+</path>
+</svg>
+</button>
+<div class="fynns-image-viewer-meta">
+<span class="fynns-image-viewer-counter">2 / 2</span>
+</div>
+<button aria-label="Forward" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon" disabled="">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+<div class="fynns-sr-only" aria-live="polite">2 / 2</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`ImageViewer default DOM (layout unset) > no images > empty 1`] = `
+"<div class="fynns-dialog-overlay fynns-dialog-overlay--centered" data-state="closing">
+<button type="button" class="fynns-dialog-scrim" aria-hidden="true" tabindex="-1">
+</button>
+<div class="fynns-dialog-panel fynns-dialog-panel--centered fynns-dialog-panel--size-viewport fynns-image-viewer" role="dialog" aria-modal="true" aria-labelledby="ID" data-state="closing" tabindex="-1">
+<div class="fynns-dialog-head">
+<h2 id="ID" class="fynns-dialog-title">No image</h2>
+<div class="fynns-dialog-head-actions">
+<button aria-label="Close" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon fynns-dialog-close">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<line x1="18" y1="6" x2="6" y2="18">
+</line>
+<line x1="6" y1="6" x2="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</div>
+<div class="fynns-dialog-body fynns-scroll">
+<div class="fynns-image-viewer-empty">No image</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`ImageViewer default DOM (layout="dialog") > a broken image > broken 1`] = `
+"<div class="fynns-dialog-overlay fynns-dialog-overlay--centered" data-state="closing">
+<button type="button" class="fynns-dialog-scrim" aria-hidden="true" tabindex="-1">
+</button>
+<div class="fynns-dialog-panel fynns-dialog-panel--centered fynns-dialog-panel--size-viewport fynns-image-viewer" role="dialog" aria-modal="true" aria-labelledby="ID" data-state="closing" tabindex="-1">
+<div class="fynns-dialog-head">
+<h2 id="ID" class="fynns-dialog-title">1 / 2</h2>
+<div class="fynns-dialog-head-actions">
+<button aria-label="Close" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon fynns-dialog-close">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<line x1="18" y1="6" x2="6" y2="18">
+</line>
+<line x1="6" y1="6" x2="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</div>
+<div class="fynns-dialog-body fynns-scroll">
+<div class="fynns-image-viewer-layout">
+<div class="fynns-image-viewer-stage">
+<div class="fynns-image-viewer-empty">No image</div>
+</div>
+<div class="fynns-image-viewer-bar">
+<button aria-label="Previous image" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon" disabled="">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m15 18-6-6 6-6">
+</path>
+</svg>
+</button>
+<div class="fynns-image-viewer-meta">
+<span class="fynns-image-viewer-counter">1 / 2</span>
+<div class="fynns-image-viewer-caption">First</div>
+</div>
+<button aria-label="Next image" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+<div class="fynns-sr-only" aria-live="polite">1 / 2</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`ImageViewer default DOM (layout="dialog") > first image with a caption > first 1`] = `
+"<div class="fynns-dialog-overlay fynns-dialog-overlay--centered" data-state="closing">
+<button type="button" class="fynns-dialog-scrim" aria-hidden="true" tabindex="-1">
+</button>
+<div class="fynns-dialog-panel fynns-dialog-panel--centered fynns-dialog-panel--size-viewport fynns-image-viewer" role="dialog" aria-modal="true" aria-labelledby="ID" data-state="closing" tabindex="-1">
+<div class="fynns-dialog-head">
+<h2 id="ID" class="fynns-dialog-title">1 / 2</h2>
+<div class="fynns-dialog-head-actions">
+<button aria-label="Close" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon fynns-dialog-close">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<line x1="18" y1="6" x2="6" y2="18">
+</line>
+<line x1="6" y1="6" x2="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</div>
+<div class="fynns-dialog-body fynns-scroll">
+<div class="fynns-image-viewer-layout">
+<div class="fynns-image-viewer-stage">
+<img class="fynns-image-viewer-image" alt="One" src="one.png">
+</div>
+<div class="fynns-image-viewer-bar">
+<button aria-label="Previous image" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon" disabled="">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m15 18-6-6 6-6">
+</path>
+</svg>
+</button>
+<div class="fynns-image-viewer-meta">
+<span class="fynns-image-viewer-counter">1 / 2</span>
+<div class="fynns-image-viewer-caption">First</div>
+</div>
+<button aria-label="Next image" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+<div class="fynns-sr-only" aria-live="polite">1 / 2</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`ImageViewer default DOM (layout="dialog") > last image, no caption, own title and labels > last 1`] = `
+"<div class="fynns-dialog-overlay fynns-dialog-overlay--centered" data-state="closing">
+<button type="button" class="fynns-dialog-scrim" aria-hidden="true" tabindex="-1">
+</button>
+<div class="fynns-dialog-panel fynns-dialog-panel--centered fynns-dialog-panel--size-viewport fynns-image-viewer host-class" role="dialog" aria-modal="true" aria-labelledby="ID" data-state="closing" tabindex="-1">
+<div class="fynns-dialog-head">
+<h2 id="ID" class="fynns-dialog-title">Frames</h2>
+<div class="fynns-dialog-head-actions">
+<button aria-label="Shut" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon fynns-dialog-close">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<line x1="18" y1="6" x2="6" y2="18">
+</line>
+<line x1="6" y1="6" x2="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</div>
+<div class="fynns-dialog-body fynns-scroll">
+<div class="fynns-image-viewer-layout">
+<div class="fynns-image-viewer-stage">
+<img class="fynns-image-viewer-image" alt="Two" src="two.png">
+</div>
+<div class="fynns-image-viewer-bar">
+<button aria-label="Back" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m15 18-6-6 6-6">
+</path>
+</svg>
+</button>
+<div class="fynns-image-viewer-meta">
+<span class="fynns-image-viewer-counter">2 / 2</span>
+</div>
+<button aria-label="Forward" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon" disabled="">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+<div class="fynns-sr-only" aria-live="polite">2 / 2</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`ImageViewer default DOM (layout="dialog") > no images > empty 1`] = `
+"<div class="fynns-dialog-overlay fynns-dialog-overlay--centered" data-state="closing">
+<button type="button" class="fynns-dialog-scrim" aria-hidden="true" tabindex="-1">
+</button>
+<div class="fynns-dialog-panel fynns-dialog-panel--centered fynns-dialog-panel--size-viewport fynns-image-viewer" role="dialog" aria-modal="true" aria-labelledby="ID" data-state="closing" tabindex="-1">
+<div class="fynns-dialog-head">
+<h2 id="ID" class="fynns-dialog-title">No image</h2>
+<div class="fynns-dialog-head-actions">
+<button aria-label="Close" type="button" class="fynns-btn fynns-btn--ghost fynns-btn--icon fynns-dialog-close">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fynns-icon">
+<line x1="18" y1="6" x2="6" y2="18">
+</line>
+<line x1="6" y1="6" x2="18" y2="18">
+</line>
+</svg>
+</button>
+</div>
+</div>
+<div class="fynns-dialog-body fynns-scroll">
+<div class="fynns-image-viewer-empty">No image</div>
+</div>
+</div>
+</div>"
+`;
