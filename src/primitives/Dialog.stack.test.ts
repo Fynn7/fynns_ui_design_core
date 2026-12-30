@@ -310,6 +310,30 @@ describe("keys already handled inside a dialog", () => {
   });
 });
 
+describe("focus lost to the page", () => {
+  it("still answers Tab and Escape after the focused control was removed", async () => {
+    const outerChange = vi.fn();
+    const innerChange = vi.fn();
+    const view = (extra: boolean) =>
+      dialog(
+        "outer",
+        { onOpenChange: outerChange },
+        dialog("inner", { onOpenChange: innerChange }, extra ? button("extra") : null),
+      );
+    await render(view(true));
+    el("extra").focus();
+    await render(view(false));
+    expect(document.activeElement).toBe(document.body);
+
+    key("Tab", {}, document.body);
+    expect(document.activeElement).toBe(el("inner-first"));
+    el("inner-first").blur();
+    key("Escape", {}, document.body);
+    expect(innerChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(outerChange).not.toHaveBeenCalled();
+  });
+});
+
 describe("focus trap targets", () => {
   it("skips inert, hidden and undisplayed controls", async () => {
     const wrap = (id: string, props: object) =>

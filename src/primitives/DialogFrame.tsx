@@ -1,5 +1,5 @@
-import type { KeyboardEvent, ReactNode } from "react";
-import { useContext, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { lockBodyScroll } from "./internal/bodyScrollLock";
 import {
@@ -140,33 +140,35 @@ export function DialogFrame({
     };
   }, [visible, resolvedDataState, modal, layer]);
 
-  // Non-modal frames cannot rely on the panel's onKeyDown for Esc, because
-  // focus may live outside the panel (e.g. the list behind a side drawer).
+  const answerKey = useCallback(
+    (event: Pick<globalThis.KeyboardEvent, "key" | "shiftKey" | "target" | "defaultPrevented" | "preventDefault">) => {
+      // React events bubble along the component tree, so a frame also hears keys
+      // from frames and menus nested in its children. Leave those to their owner.
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape") {
+        if (!isTopDialogLayer(layer)) return;
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !modal || !panelRef.current) return;
+      if (trapsTab(layer, event.target as Node)) trapTab(event, panelRef.current);
+    },
+    [layer, modal, onClose],
+  );
+
+  // The panel's own handler misses keys pressed outside it. Focus may live
+  // elsewhere while a non-modal frame is open (e.g. the list behind a side
+  // drawer), and it falls back to <body> when a modal removes its focused control.
   useEffect(() => {
-    if (!visible || modal) return;
+    if (!visible) return;
     const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (!isTopDialogLayer(layer)) return;
-      event.preventDefault();
-      onClose();
+      if (modal && event.target !== document.body) return;
+      answerKey(event);
     };
     window.addEventListener("keydown", onWindowKeyDown);
     return () => window.removeEventListener("keydown", onWindowKeyDown);
-  }, [visible, modal, onClose, layer]);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // React events bubble along the component tree, so a frame also hears keys
-    // from frames and menus nested in its children. Leave those to their owner.
-    if (event.defaultPrevented) return;
-    if (event.key === "Escape") {
-      if (!isTopDialogLayer(layer)) return;
-      event.preventDefault();
-      onClose();
-      return;
-    }
-    if (event.key !== "Tab" || !modal || !panelRef.current) return;
-    if (trapsTab(layer, event.target as Node)) trapTab(event, panelRef.current);
-  };
+  }, [visible, modal, answerKey]);
 
   if (!visible) return null;
   const content = managesPresence && !open && rendered ? exitChildren : children;
@@ -225,7 +227,7 @@ export function DialogFrame({
         aria-label={ariaLabel}
         data-state={resolvedDataState}
         tabIndex={-1}
-        onKeyDown={onKeyDown}
+        onKeyDown={answerKey}
       >
         <DialogLayerContext.Provider value={layer}>{content}</DialogLayerContext.Provider>
       </div>
