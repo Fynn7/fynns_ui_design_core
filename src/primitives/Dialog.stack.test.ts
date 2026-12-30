@@ -7,6 +7,7 @@ import { NavigationDrawer } from "./NavigationDrawer";
 import { LineChart } from "./LineChart";
 import { Select } from "./Select";
 import { BusyScrim } from "./Busy";
+import { DialogFrame } from "./DialogFrame";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -331,6 +332,93 @@ describe("focus lost to the page", () => {
     key("Escape", {}, document.body);
     expect(innerChange).toHaveBeenCalledExactlyOnceWith(false);
     expect(outerChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("focus below the top modal", () => {
+  const scrim = (open: boolean) =>
+    createElement(BusyScrim, { key: "scrim", open, label: "Loading" });
+
+  it("sends Escape and Tab from a lower frame to the top one", async () => {
+    const lowerChange = vi.fn();
+    const upperChange = vi.fn();
+    await render([
+      dialog("lower", { onOpenChange: lowerChange }),
+      dialog("upper", { onOpenChange: upperChange }),
+    ]);
+    el("lower-first").focus();
+    key("Tab");
+    expect(document.activeElement).toBe(el("upper-first"));
+
+    el("lower-first").focus();
+    key("Escape");
+    expect(upperChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(lowerChange).not.toHaveBeenCalled();
+  });
+
+  it("does not restore focus beneath a dialog that opened during loading", async () => {
+    const view = (busy: boolean, upper: boolean) => [
+      dialog("lower", {}),
+      scrim(busy),
+      dialog("upper", { open: upper }),
+    ];
+    await render(view(false, false));
+    el("lower-last").focus();
+    await render(view(true, false));
+    await render(view(true, true));
+    await render(view(false, true));
+    expect(document.activeElement).toBe(el("upper-first"));
+  });
+
+  it("restores focus into a floating layer of the dialog that was already on top", async () => {
+    const view = (busy: boolean) => [dialog("only", {}), scrim(busy)];
+    await render(view(false));
+    // Stands in for a menu portal: outside the panel, yet part of the dialog.
+    host.after(Object.assign(document.createElement("button"), { id: "floating" }));
+    el("floating").focus();
+    await render(view(true));
+    await render(view(false));
+    expect(document.activeElement).toBe(el("floating"));
+    el("floating").remove();
+  });
+
+  it("returns to the page when the dialog that opened during loading closes", async () => {
+    const view = (busy: boolean, open: boolean) => [button("page"), scrim(busy), dialog("d", { open })];
+    await render(view(false, false));
+    el("page").focus();
+    await render(view(true, false));
+    await render(view(true, true));
+    await render(view(false, true));
+    await render(view(false, false));
+    expect(document.activeElement).toBe(el("page"));
+  });
+});
+
+describe("changing `modal` while open", () => {
+  it("keeps the frame's place, the focus and the scroll lock of the others", async () => {
+    const closeLower = vi.fn();
+    const closeUpper = vi.fn();
+    const frame = (name: string, modal: boolean, onClose: () => void) =>
+      createElement(
+        DialogFrame,
+        { key: name, open: true, onClose, variant: "drawer", modal, ariaLabel: name, children: null },
+        button(`${name}-first`),
+        button(`${name}-last`),
+      );
+    const view = (lowerModal: boolean) => [
+      frame("lower", lowerModal, closeLower),
+      frame("upper", true, closeUpper),
+    ];
+    await render(view(true));
+    el("upper-last").focus();
+    for (const lowerModal of [false, true]) {
+      await render(view(lowerModal));
+      expect(document.activeElement).toBe(el("upper-last"));
+      expect(document.body.style.overflow).toBe("hidden");
+    }
+    key("Escape");
+    expect(closeUpper).toHaveBeenCalledOnce();
+    expect(closeLower).not.toHaveBeenCalled();
   });
 });
 

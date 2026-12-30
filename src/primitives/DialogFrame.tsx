@@ -5,6 +5,7 @@ import { lockBodyScroll } from "./internal/bodyScrollLock";
 import {
   DialogLayerContext,
   enterDialogLayer,
+  isBelowDialogLayer,
   isTopDialogLayer,
   pushDialogLayer,
   trapsTab,
@@ -125,20 +126,23 @@ export function DialogFrame({
   // it as soon as closing starts: the next Esc belongs to the frame below.
   const stacked = open && dataStateProp !== "closing";
   useEffect(() => {
-    if (!stacked) return;
+    if (stacked) return pushDialogLayer(layer);
+  }, [stacked, layer]);
+
+  // Apart from the effects around it: an open frame that turns modal or
+  // non-modal keeps its place in the stack, and focus stays where it is.
+  useEffect(() => {
     layer.modal = modal;
-    return pushDialogLayer(layer);
-  }, [stacked, modal, layer]);
+  }, [modal, layer]);
 
   useEffect(() => {
     if (!visible || resolvedDataState !== "open" || !panelRef.current) return;
-    const leave = enterDialogLayer(layer, panelRef.current);
-    const unlock = modal ? lockBodyScroll() : undefined;
-    return () => {
-      unlock?.();
-      leave();
-    };
-  }, [visible, resolvedDataState, modal, layer]);
+    return enterDialogLayer(layer, panelRef.current);
+  }, [visible, resolvedDataState, layer]);
+
+  useEffect(() => {
+    if (visible && resolvedDataState === "open" && modal) return lockBodyScroll();
+  }, [visible, resolvedDataState, modal]);
 
   const answerKey = useCallback(
     (event: Pick<globalThis.KeyboardEvent, "key" | "shiftKey" | "target" | "defaultPrevented" | "preventDefault">) => {
@@ -159,16 +163,19 @@ export function DialogFrame({
 
   // The panel's own handler misses keys pressed outside it. Focus may live
   // elsewhere while a non-modal frame is open (e.g. the list behind a side
-  // drawer), and it falls back to <body> when a modal removes its focused control.
+  // drawer), it falls back to <body> when a modal removes its focused control,
+  // and a script may move it into a frame below. Any other target belongs to a
+  // layer with its own keys, such as a menu or a loading scrim.
   useEffect(() => {
     if (!visible) return;
     const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (modal && event.target !== document.body) return;
+      const target = event.target as Node;
+      if (modal && target !== document.body && !isBelowDialogLayer(layer, target)) return;
       answerKey(event);
     };
     window.addEventListener("keydown", onWindowKeyDown);
     return () => window.removeEventListener("keydown", onWindowKeyDown);
-  }, [visible, modal, answerKey]);
+  }, [visible, modal, layer, answerKey]);
 
   if (!visible) return null;
   const content = managesPresence && !open && rendered ? exitChildren : children;

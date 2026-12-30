@@ -1,15 +1,15 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { lockBodyScroll } from "./internal/bodyScrollLock";
+import { enterBlockingLayer } from "./internal/dialogStack";
 import { trapTab } from "./internal/focusable";
 
 /** Shared focus / scroll lifecycle for non-dismissible loading layers. */
 export function useBlockingLoading(open: boolean) {
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
+    if (!open || !rootRef.current) return;
     const unlock = lockBodyScroll();
-    rootRef.current?.focus();
+    const leave = enterBlockingLayer(rootRef.current);
     const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -20,7 +20,7 @@ export function useBlockingLoading(open: boolean) {
     return () => {
       unlock();
       window.removeEventListener("keydown", onWindowKeyDown, true);
-      previous?.focus?.();
+      leave();
     };
   }, [open]);
 
