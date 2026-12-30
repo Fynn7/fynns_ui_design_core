@@ -340,14 +340,15 @@ test("an owner that refuses a page gets a spring back", async ({ page }) => {
 });
 
 test("an owner that takes its time still ends on the right page", async ({ page }) => {
-  await openFixture(page, { images: [A4, A4, A4], owner: 500 });
+  // Late enough that both swipes end before it even where touches are slow to send.
+  await openFixture(page, { images: [A4, A4, A4], owner: 1500 });
   await loaded(page);
   const touch = await Touch.on(page);
   await touch.swipe({ x: 330, y: 420 }, { x: 70, y: 420 });
   await page.waitForTimeout(100);
   await touch.swipe({ x: 330, y: 420 }, { x: 70, y: 420 });
   await expect(counter(page)).toHaveText("2 / 3");
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(1600);
   await expect(counter(page)).toHaveText("2 / 3");
   expect(await requested(page)).toEqual([1, 1]);
   await expectPicture(page, FITTED);
