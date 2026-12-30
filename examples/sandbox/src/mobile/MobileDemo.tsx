@@ -245,14 +245,17 @@ function FilesTab({ t, lang }: { t: MobileStrings; lang: MobileLang }) {
         ))}
       </List>
       <ImageViewer
+        layout="fullscreen"
         open={open}
         onOpenChange={setOpen}
         index={index}
         onIndexChange={setIndex}
-        images={t.files.map((file, i) => ({ src: pages[i], alt: file.name, caption: file.name }))}
+        images={t.files.map((file, i) => ({ src: pages[i], alt: file.name, caption: t.fileCaptions[i] }))}
         closeAriaLabel={t.viewer.close}
         previousAriaLabel={t.viewer.previous}
         nextAriaLabel={t.viewer.next}
+        loadingLabel={t.viewer.loading}
+        emptyLabel={t.viewer.failed}
       />
     </>
   );

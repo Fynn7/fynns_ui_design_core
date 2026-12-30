@@ -50,6 +50,12 @@ const IMAGES = [
 export function StatusDataDemo() {
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
+  const [viewerLayout, setViewerLayout] = useState<"dialog" | "fullscreen">("dialog");
+  const openViewer = (index: number, layout: "dialog" | "fullscreen" = "dialog") => {
+    setViewerIndex(index);
+    setViewerLayout(layout);
+    setViewerOpen(true);
+  };
 
   return (
     <div className="sandbox-globals-row sandbox-globals-row--stack">
@@ -73,14 +79,18 @@ export function StatusDataDemo() {
 
       <Card title="ImageViewer">
         <div className="fynns-control-cluster">
-          <Button size="sm" onClick={() => { setViewerIndex(0); setViewerOpen(true); }}>
+          <Button size="sm" onClick={() => openViewer(0)}>
             Open first image
           </Button>
-          <Button size="sm" variant="tonal" onClick={() => { setViewerIndex(1); setViewerOpen(true); }}>
+          <Button size="sm" variant="tonal" onClick={() => openViewer(1)}>
             Open second image
+          </Button>
+          <Button size="sm" variant="tonal" onClick={() => openViewer(0, "fullscreen")}>
+            Open full screen
           </Button>
         </div>
         <ImageViewer
+          layout={viewerLayout}
           images={IMAGES}
           index={viewerIndex}
           onIndexChange={setViewerIndex}
