@@ -45,7 +45,8 @@
     "fynns-ui-api": "./scripts/api.mjs"
   },
   "scripts": {
-    "gen:theme": "node scripts/gen-theme.mjs",
+    "gen:theme": "node scripts/gen-theme.mjs && node scripts/gen-legacy.mjs",
+    "gen:legacy": "node scripts/gen-legacy.mjs",
     "typecheck": "tsc --noEmit",
     "check:wysiwyg": "node scripts/check-wysiwyg.mjs",
     "check:perf-sandbox": "node scripts/check-perf-sandbox.mjs",
@@ -91,6 +92,7 @@
     "eslint-plugin-react-refresh": "^0.4.18",
     "globals": "^15.14.0",
     "happy-dom": "^20.14.0",
+    "postcss": "^8.5.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.10.1",
