@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type EmptyStateSize = "sm" | "md";
 
@@ -64,3 +65,5 @@ export function EmptyState({
     </div>
   );
 }
+
+(EmptyState as FynnsNamed).fynnsName = "EmptyState";

@@ -22,6 +22,7 @@ import { CheckIcon } from "./icons";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
 import { isBlank } from "./internal/isBlank";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type TimelineTrailingMetaAlign = CatalogTrailingMetaAlign;
 
@@ -417,3 +418,6 @@ export const TimelineItem = forwardRef<
     </li>
   );
 });
+
+(Timeline as FynnsNamed).fynnsName = "Timeline";
+(TimelineItem as FynnsNamed).fynnsName = "TimelineItem";

@@ -24,6 +24,7 @@ import {
 } from "./chatMessageCollapse";
 import { applyStreamingTail } from "./chatStreamingTail";
 import { isChatStackBlock } from "./chatBlockHost";
+import { elementTypeName } from "./internal/elementTypeName";
 import { RefreshIcon } from "./icons";
 import { join } from "./internal/join";
 
@@ -208,15 +209,7 @@ function renderBodyChildren(
 
   const last = out[out.length - 1];
   if (isValidElement(last)) {
-    const type = last.type;
-    const name =
-      (typeof type === "function" || (typeof type === "object" && type != null)
-        ? String(
-            ("displayName" in type && type.displayName) ||
-              ("name" in type && type.name) ||
-              "",
-          )
-        : "") || "";
+    const name = elementTypeName(last.type);
     const className = (last.props as { className?: unknown }).className;
     const isMarkdown =
       /^ChatMarkdown$/i.test(name) ||

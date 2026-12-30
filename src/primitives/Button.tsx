@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, ForwardedRef, ReactNode } from "react";
 import { forwardRef } from "react";
 import { Spinner } from "./Loading";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 /**
  * Button primitive. The single source of truth for `<button>` styling across
@@ -116,3 +117,5 @@ export const Button = forwardRef(function Button(
     </button>
   );
 });
+
+(Button as FynnsNamed).fynnsName = "Button";

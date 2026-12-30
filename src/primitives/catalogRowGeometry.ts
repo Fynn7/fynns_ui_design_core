@@ -1,5 +1,6 @@
 import { isValidElement, type ReactNode } from "react";
 import { IconButton } from "./IconButton";
+import { elementTypeName, type FynnsNamed } from "./internal/elementTypeName";
 
 /**
  * Shared catalog-row geometry for ListItem and TimelineItem.
@@ -13,15 +14,13 @@ import { IconButton } from "./IconButton";
  * Internal seam — not a public Consumer API.
  */
 
+/** As {@link elementTypeName}, plus DOM tags and a consumer's `forwardRef` render name. */
 function elementName(type: unknown): string {
   if (typeof type === "string") return type;
-  if (typeof type === "function") {
-    const fn = type as { displayName?: string; name?: string };
-    return fn.displayName || fn.name || "";
-  }
+  const own = elementTypeName(type);
+  if (own) return own;
   if (type && typeof type === "object" && "render" in type) {
-    const render = (type as { render?: { displayName?: string; name?: string } }).render;
-    return render?.displayName || render?.name || "";
+    return elementTypeName((type as { render?: unknown }).render);
   }
   return "";
 }
@@ -98,7 +97,10 @@ export function trailingIsPinnedInspectorEnd(node: ReactNode, depth = 0): boolea
 
   const name = elementName(node.type);
   if (/^Select$|Select\b/.test(name) && !/IconButton/.test(name)) return true;
-  if (/^Button$|SplitButton/.test(name)) return true;
+  // The library's `Button` never matched by name (bundlers call it `Button2`):
+  // its meta stays in the row and CSS alone pins the strip. Keep it that way.
+  const libraryButton = (node.type as FynnsNamed).fynnsName === "Button";
+  if (!libraryButton && /^Button$|SplitButton/.test(name)) return true;
 
   const children = (node.props as { children?: ReactNode }).children;
   if (children != null) {

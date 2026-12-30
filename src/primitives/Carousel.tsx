@@ -16,6 +16,7 @@ import { IconButton } from "./IconButton";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type CarouselVariant = "hero" | "multi";
 
@@ -373,3 +374,5 @@ export function Carousel({
     </div>
   );
 }
+
+(Carousel as FynnsNamed).fynnsName = "Carousel";

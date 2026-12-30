@@ -29,6 +29,7 @@ import {
 import { OverflowTip, overflowTipText } from "./OverflowTip";
 import { syncScrollEdgeFade } from "./scrollEdgeFade";
 import { isNavigationDrawerActivation } from "./navigationDrawerActivation";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type { NavigationDrawerRenameLabels };
 
@@ -808,3 +809,6 @@ export const NavigationDrawerNewChat = forwardRef(
     );
   },
 );
+
+(NavigationDrawerItem as FynnsNamed).fynnsName = "NavigationDrawerItem";
+(NavigationDrawerNewChat as FynnsNamed).fynnsName = "NavigationDrawerNewChat";

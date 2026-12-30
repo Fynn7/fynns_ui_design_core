@@ -10,6 +10,7 @@ import { forwardRef, useEffect, useId, useState } from "react";
 import { ChevronDownIcon, ChevronUpIcon } from "./icons";
 import { join } from "./internal/join";
 import { clamp } from "./internal/number";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type NumberInputSize = "sm" | "md";
 export type NumberInputVariant = "filled" | "outlined";
@@ -237,3 +238,5 @@ export const NumberInput = forwardRef(function NumberInput(
     </div>
   );
 });
+
+(NumberInput as FynnsNamed).fynnsName = "NumberInput";

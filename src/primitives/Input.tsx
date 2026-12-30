@@ -1,6 +1,7 @@
 import type { ForwardedRef, InputHTMLAttributes, ReactNode } from "react";
 import { forwardRef, useId } from "react";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type InputSize = "sm" | "md";
 export type InputVariant = "filled" | "outlined";
@@ -127,3 +128,5 @@ export const Input = forwardRef(function Input(
     </div>
   );
 });
+
+(Input as FynnsNamed).fynnsName = "Input";

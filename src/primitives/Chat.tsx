@@ -26,6 +26,7 @@ import { ChatComposerTodoList, type ChatComposerTodoListProps } from "./ChatComp
 import { refreshOverlayScrollbars } from "../theme/overlayScrollbar";
 import { join } from "./internal/join";
 import { prefersReducedMotion } from "./internal/motion";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 type ChatContextValue = {
   threadRef: RefObject<HTMLDivElement | null>;
@@ -732,3 +733,5 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
     );
   },
 );
+
+(ChatComposer as FynnsNamed).fynnsName = "ChatComposer";

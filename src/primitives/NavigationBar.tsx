@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { NavigationRailBadge } from "./NavigationRail";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type NavigationBarLabelVisibility = "labeled" | "selected" | "unlabeled";
 
@@ -167,3 +168,5 @@ export const NavigationBarItem = forwardRef(function NavigationBarItem(
     </button>
   );
 });
+
+(NavigationBarItem as FynnsNamed).fynnsName = "NavigationBarItem";

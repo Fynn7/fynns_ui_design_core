@@ -15,6 +15,7 @@ import { refreshOverlayScrollbars } from "../theme/overlayScrollbar";
 import { isDevEnv } from "./devEnv";
 import { readRemPx, readVarPx } from "./layoutMeasure";
 import { isClippedNavDrawerOverlay, isNavigationDrawerActivation } from "./navigationDrawerActivation";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type ClippedNavShellNavMode = "drawer" | "rail" | "hidden";
 
@@ -836,3 +837,5 @@ export const ClippedNavShell = forwardRef<HTMLDivElement, ClippedNavShellProps>(
   );
   },
 );
+
+(ClippedNavShell as FynnsNamed).fynnsName = "ClippedNavShell";

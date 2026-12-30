@@ -4,6 +4,7 @@ import {
   type MdBlock,
   type MdInline,
 } from "./chatMarkdown/parse";
+import { elementTypeName } from "./internal/elementTypeName";
 
 /** Default visible-text threshold before a user/assistant turn collapses. */
 export const CHAT_MESSAGE_COLLAPSE_AFTER_CHARS = 1200;
@@ -61,17 +62,6 @@ function countBlocks(blocks: MdBlock[]): number {
 export function chatMarkdownVisibleLength(source: string): number {
   if (!source.trim()) return 0;
   return countBlocks(parseChatMarkdown(source));
-}
-
-function elementTypeName(type: unknown): string {
-  if (typeof type === "function" || (typeof type === "object" && type != null)) {
-    return String(
-      ("displayName" in type && type.displayName) ||
-        ("name" in type && type.name) ||
-        "",
-    );
-  }
-  return "";
 }
 
 /**

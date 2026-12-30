@@ -1,6 +1,7 @@
 import type { ForwardedRef, ReactNode } from "react";
 import { forwardRef, useId } from "react";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 /**
  * Switch (toggle) primitive. Self-implemented `<button role="switch">` with
@@ -97,3 +98,5 @@ export const Switch = forwardRef(function Switch(
     </label>
   );
 });
+
+(Switch as FynnsNamed).fynnsName = "Switch";

@@ -12,6 +12,7 @@ import {
   type MdListItem,
 } from "./chatMarkdown/parse";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type ChatMarkdownProps = {
   /** Markdown / GFM-subset source (caller owns streaming token append). */
@@ -223,3 +224,5 @@ export function ChatMarkdown({
 }
 
 ChatMarkdown.displayName = "ChatMarkdown";
+
+(ChatMarkdown as FynnsNamed).fynnsName = "ChatMarkdown";

@@ -18,6 +18,7 @@ import {
 } from "./scrollEdgeFade";
 import { measureContentHeight } from "./autoGrowMeasure";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type TextareaSize = "sm" | "md";
 export type TextareaVariant = "filled" | "outlined";
@@ -303,3 +304,5 @@ export const Textarea = forwardRef(function Textarea(
     </div>
   );
 });
+
+(Textarea as FynnsNamed).fynnsName = "Textarea";

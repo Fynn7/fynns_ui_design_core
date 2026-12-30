@@ -14,6 +14,7 @@ import { CloseIcon, SearchIcon } from "./icons";
 import { IconButton } from "./IconButton";
 import { observeInputEllipsisRefresh } from "./inputEllipsis";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 function assignRef<T>(ref: ForwardedRef<T>, value: T | null) {
   if (typeof ref === "function") ref(value);
@@ -276,3 +277,6 @@ export const SearchBarResult = forwardRef(function SearchBarResult(
     </button>
   );
 });
+
+(SearchBar as FynnsNamed).fynnsName = "SearchBar";
+(SearchBarResult as FynnsNamed).fynnsName = "SearchBarResult";

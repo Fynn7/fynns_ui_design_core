@@ -16,6 +16,7 @@ import {
 import { OverflowTip, overflowTipText } from "./OverflowTip";
 import { isBlank } from "./internal/isBlank";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type ListTrailingMetaAlign = CatalogTrailingMetaAlign;
 
@@ -421,3 +422,6 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
     </li>
   );
 });
+
+(List as FynnsNamed).fynnsName = "List";
+(ListItem as FynnsNamed).fynnsName = "ListItem";

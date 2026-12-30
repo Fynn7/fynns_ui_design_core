@@ -9,6 +9,7 @@ import { GlobeIcon } from "./icons";
 import { OverflowTip } from "./OverflowTip";
 import { Tooltip } from "./Tooltip";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 /**
  * One browsing / RAG source for an assistant turn (ChatGPT-style citation).
@@ -248,3 +249,5 @@ export function ChatCitations({
     </div>
   );
 }
+
+(ChatCitations as FynnsNamed).fynnsName = "ChatCitations";

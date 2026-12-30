@@ -14,6 +14,7 @@ import { useFloatingBoxPosition } from "./floatingBox";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
 import { join } from "./internal/join";
 import { flyoutExitMs } from "./internal/motion";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type SelectOption = {
   value: string;
@@ -436,3 +437,5 @@ export function Select({
     </div>
   );
 }
+
+(Select as FynnsNamed).fynnsName = "Select";

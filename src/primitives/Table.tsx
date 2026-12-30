@@ -13,6 +13,7 @@ import type {
 import { FieldHint } from "./FieldHint";
 import { OverflowTip } from "./OverflowTip";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type TableAlign = "start" | "center" | "end";
 
@@ -166,3 +167,5 @@ export function TableCaption({ className, ...rest }: TableCaptionProps) {
     <caption {...rest} className={join("fynns-table-caption", className)} />
   );
 }
+
+(Table as FynnsNamed).fynnsName = "Table";

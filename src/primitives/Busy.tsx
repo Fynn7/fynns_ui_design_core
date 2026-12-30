@@ -9,6 +9,7 @@ import {
 import { LoadingSkeleton } from "./LoadingSkeleton";
 import { useBlockingLoading } from "./useBlockingLoading";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type BusyIndicator = "skeleton" | "circular" | "linear";
 
@@ -248,3 +249,5 @@ export function BusyRegion({
     </div>
   );
 }
+
+(BusyRegion as FynnsNamed).fynnsName = "BusyRegion";

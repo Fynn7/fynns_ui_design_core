@@ -5,6 +5,7 @@ import {
 } from "react";
 import { BrainIcon } from "./icons";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type ChatComposerToggleProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -87,3 +88,5 @@ export const ChatComposerToggle = forwardRef<
 });
 
 ChatComposerToggle.displayName = "ChatComposerToggle";
+
+(ChatComposerToggle as FynnsNamed).fynnsName = "ChatComposerToggle";

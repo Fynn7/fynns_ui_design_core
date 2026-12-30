@@ -1,6 +1,7 @@
 import type { ForwardedRef } from "react";
 import { forwardRef } from "react";
 import { Button, type ButtonProps } from "./Button";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type IconButtonProps = Omit<ButtonProps, "iconOnly">;
 
@@ -16,3 +17,5 @@ export const IconButton = forwardRef(function IconButton(
   return <Button {...props} ref={ref} variant={variant} size={size} iconOnly />;
 });
 IconButton.displayName = "IconButton";
+
+(IconButton as FynnsNamed).fynnsName = "IconButton";

@@ -1,4 +1,5 @@
 import { type HTMLAttributes } from "react";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type ChatRevealProps = HTMLAttributes<HTMLDivElement>;
 
@@ -18,3 +19,5 @@ export function ChatReveal({ className, children, ...rest }: ChatRevealProps) {
     </div>
   );
 }
+
+(ChatReveal as FynnsNamed).fynnsName = "ChatReveal";

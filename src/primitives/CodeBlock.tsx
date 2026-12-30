@@ -29,6 +29,7 @@ import {
   type SimpleHighlightProfile,
 } from "./codeHighlight";
 import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type CodeBlockVariant = "default" | "plain" | "editable";
 
@@ -777,3 +778,5 @@ export function CodeBlock(props: CodeBlockProps) {
     </div>
   );
 }
+
+(CodeBlock as FynnsNamed).fynnsName = "CodeBlock";

@@ -1,4 +1,5 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
+import { elementTypeName } from "./internal/elementTypeName";
 
 /**
  * Shared Chat body / streaming-tail block-host tables.
@@ -24,17 +25,6 @@ const STREAM_OPAQUE_CLASS =
 const STACK_DOM =
   /^(div|p|pre|ul|ol|li|table|thead|tbody|tr|td|th|section|article|aside|header|footer|blockquote|hr|h[1-6]|figure|figcaption)$/i;
 const STREAM_OPAQUE_DOM = /^(pre|table|hr|img|video|iframe|svg)$/i;
-
-function elementTypeName(type: unknown): string {
-  if (typeof type === "function" || (typeof type === "object" && type != null)) {
-    return String(
-      ("displayName" in type && type.displayName) ||
-        ("name" in type && type.name) ||
-        "",
-    );
-  }
-  return "";
-}
 
 export type ChatBlockHostMode = "stack" | "streamOpaque";
 
