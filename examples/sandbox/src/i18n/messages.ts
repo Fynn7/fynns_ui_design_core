@@ -2574,6 +2574,7 @@ const en = {
   "globals.navLabelVisibilityAria": "Label visibility",
   "globals.navRailLabelHelp": "NavigationRail labelVisibility: labeled / selected / unlabeled.",
   "globals.navBarLabelHelp": "NavigationBar labelVisibility: labeled / selected / unlabeled.",
+  "globals.navBarPhoneDemo": "Open the phone demo",
   "globals.rhythmGridHelp":
     "Fixed `Grid` `x={2}` fills the parent with equal `1fr` tracks (same default as FieldStack→Grid form columns ≥ **0.5.211**). Do **not** use `equalCells` for form FieldBlocks — that prop is for measured tile catalogs only (e.g. `#code-block` tokens).",
   "globals.rhythmGridA": "A",
@@ -5120,6 +5121,7 @@ const zh: Record<MessageKey, string> = {
   "globals.navLabelVisibilityAria": "标签可见性",
   "globals.navRailLabelHelp": "NavigationRail labelVisibility：labeled / selected / unlabeled。",
   "globals.navBarLabelHelp": "NavigationBar labelVisibility：labeled / selected / unlabeled。",
+  "globals.navBarPhoneDemo": "打开手机示例页",
   "globals.rhythmGridHelp":
     "固定 `Grid` `x={2}` 铺满父级、等分 `1fr`（与 FieldStack→Grid 表单列同一默认 ≥ **0.5.211**）。表单 FieldBlock **不要**用 `equalCells` — 该 prop 仅用于测量瓷砖目录（如 `#code-block` tokens）。",
   "globals.rhythmGridA": "甲",

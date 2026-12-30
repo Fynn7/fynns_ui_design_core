@@ -1633,6 +1633,11 @@ export function LayoutsPage() {
             </div>
             <SandboxHelp text={t("globals.navBarHelp")} />
             <SandboxHelp text={t("globals.navBarLabelHelp")} />
+            <div className="sandbox-globals-row">
+              <Button size="sm" variant="tonal" onClick={() => window.location.assign("?demo=mobile")}>
+                {t("globals.navBarPhoneDemo")}
+              </Button>
+            </div>
           </LayoutsDemo>
 
           <LayoutsDemo id="bottom-app-bar">

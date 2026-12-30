@@ -40,6 +40,7 @@ const DEMO_FILES = [
   "examples/sandbox/src/components/ListSelectionDemo.tsx",
   "examples/sandbox/src/components/TextSelectionComposerDemo.tsx",
   "examples/sandbox/src/components/StatusDataDemo.tsx",
+  "examples/sandbox/src/mobile/MobileDemo.tsx",
 ];
 
 const COMPANION_PATH = "llm/wysiwyg-companion.json";
