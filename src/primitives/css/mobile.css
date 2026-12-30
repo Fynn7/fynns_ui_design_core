@@ -254,8 +254,57 @@
     opacity: 0;
   }
 
-  :root[data-fynns-platform="mobile"] .fynns-btn--ghost:hover:not(:disabled):not(:active) {
+  /* DropdownMenu adds `--ghost` to filled triggers (SplitButton): skip those. */
+  :root[data-fynns-platform="mobile"]
+    .fynns-btn--ghost:not(.fynns-btn--primary):not(.fynns-btn--tonal):not(.fynns-btn--elevated):not(
+      .fynns-btn--danger
+    ):hover:not(:disabled):not(:active) {
     background: transparent;
+  }
+
+  /* The bare icon hover rule would leave an elevated icon button see-through. */
+  :root[data-fynns-platform="mobile"]
+    .fynns-btn--icon.fynns-btn--elevated:hover:not(:disabled):not(:active) {
+    background: var(--fynns-color-surface-2);
+  }
+
+  /* A labeled menu trigger without a variant is outlined. */
+  :root[data-fynns-platform="mobile"]
+    .fynns-menu-trigger-btn:not(.fynns-btn--primary):not(.fynns-btn--tonal):not(
+      .fynns-btn--elevated
+    ):not(.fynns-btn--danger):not(.fynns-btn--ghost):not(.fynns-btn--active):hover:not(
+      :disabled
+    ):not(:active) {
+    border-color: var(--fynns-color-border);
+  }
+
+  /* SplitButton: the outlined join brightens with either half; not while closed. */
+  :root[data-fynns-platform="mobile"]
+    .fynns-splitbtn[data-variant="default"][data-state="closed"]
+    .fynns-splitbtn-main.fynns-btn:not(:active)::after {
+    background: var(--fynns-color-border);
+  }
+
+  /* InfoHint */
+  :root[data-fynns-platform="mobile"]
+    .fynns-info-hint-trigger--danger.fynns-info-hint-trigger--icon:hover:not(:active):not(
+      :focus-visible
+    ) {
+    color: var(--fynns-color-danger);
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-info-hint-trigger--labeled:hover:not(:active):not(:focus-visible)
+    .fynns-info-hint-label {
+    color: inherit;
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-info-hint-trigger--danger.fynns-info-hint-trigger--labeled:hover:not(:active):not(
+      :focus-visible
+    )
+    .fynns-info-hint-label {
+    color: var(--fynns-color-danger);
   }
 
   :root[data-fynns-platform="mobile"]

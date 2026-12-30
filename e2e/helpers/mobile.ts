@@ -1,4 +1,11 @@
-import { expect, type CDPSession, type Page } from "@playwright/test";
+import { expect, type CDPSession, type Locator, type Page } from "@playwright/test";
+import type { Lab } from "../../examples/sandbox/src/mobile/lab";
+
+declare global {
+  interface Window {
+    fynnsLab: Lab;
+  }
+}
 
 /** Home-indicator and status-bar insets of a notched phone. */
 export const INSETS = { top: 47, bottom: 34 };
@@ -103,4 +110,38 @@ export async function smallTargets(page: Page, scope: string): Promise<string[]>
     }
     return failures;
   }, scope);
+}
+
+/**
+ * Open the demo and replace its content with the test fixture, reachable in
+ * the page as `window.fynnsLab` (see `examples/sandbox/src/mobile/lab.ts`).
+ */
+export async function openLab(page: Page, query = ""): Promise<void> {
+  await openDemo(page, query);
+  await page.addScriptTag({ type: "module", url: "/src/mobile/lab.ts" });
+  await page.waitForFunction(() => "fynnsLab" in window);
+}
+
+/**
+ * What an element visibly paints, ignoring layers that are not drawn (a zero
+ * width border, a transparent-opacity pseudo element). Waits for transitions.
+ */
+export async function paint(locator: Locator): Promise<Record<string, string>> {
+  await settled(locator.page());
+  return locator.evaluate((el) => {
+    const out: Record<string, string> = {};
+    const own = getComputedStyle(el);
+    out.background = own.backgroundColor;
+    out.color = own.color;
+    out.shadow = own.boxShadow;
+    out.border = parseFloat(own.borderTopWidth) > 0 ? own.borderTopColor : "none";
+    for (const pseudo of ["::before", "::after"]) {
+      const style = getComputedStyle(el, pseudo);
+      const drawn = style.content !== "none" && style.opacity !== "0";
+      out[pseudo] = drawn
+        ? `${style.backgroundColor} ${style.boxShadow} @${style.opacity}`
+        : "none";
+    }
+    return out;
+  });
 }
