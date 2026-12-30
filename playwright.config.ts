@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 5174;
+// Default 5174. Set FYNNS_E2E_PORT to run against a sandbox of your own when
+// 5174 may already belong to another checkout (`reuseExistingServer` would
+// silently test that code). examples/sandbox/vite.config.ts reads the same var.
+const PORT = Number(process.env.FYNNS_E2E_PORT) || 5174;
 // Prefer `localhost` over `127.0.0.1` — on Windows Vite may bind only one of
 // the twin hosts (same issue documented in examples/sandbox/vite.config.ts).
 const baseURL = `http://localhost:${PORT}`;
@@ -10,7 +13,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  // Shared sandbox on :5174 — one worker so treaty navigations / BusyScrim /
+  // Shared sandbox on one port — one worker so treaty navigations / BusyScrim /
   // Dialog state cannot stomp sibling workers' layout measurements.
   workers: 1,
   reporter: process.env.CI ? "github" : "list",

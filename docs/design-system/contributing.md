@@ -15,7 +15,8 @@
    that demo (see `llm/BREAKING_PURGE.md`).
 3. Keep `npm run typecheck`, `npm run lint`, and `npm run check` green.
    `check` includes unit (`test:unit` / Vitest) and sandbox treaty e2e
-   (`test:e2e` / Playwright on `:5174`). New CONSUMER_TREATY / Hard-rule
+   (`test:e2e` / Playwright on `:5174`; set `FYNNS_E2E_PORT` when another
+   checkout may hold that port). New CONSUMER_TREATY / Hard-rule
    regressions belong under [`e2e/treaty/`](../../e2e/treaty/) (DOM / geometry /
    interaction — not pixel screenshots).
 4. **Propagation:** use the specified consumer's actual dependency mode.
