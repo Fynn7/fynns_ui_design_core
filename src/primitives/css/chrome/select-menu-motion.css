@@ -1,0 +1,37 @@
+/* Domain: chrome — Select menu side and open / close motion; Autocomplete invalid focus */
+
+.fynns-select-menu[data-side="top"] {
+  transform-origin: bottom center;
+}
+
+.fynns-select-menu[data-state="open"] {
+  animation: fynns-flyout-enter var(--fynns-duration-flyout) var(--fynns-ease-out)
+    both;
+}
+
+.fynns-select-menu[data-side="top"][data-state="open"] {
+  animation-name: fynns-flyout-enter-top;
+}
+
+.fynns-select-menu[data-state="closing"] {
+  pointer-events: none;
+  animation: fynns-flyout-exit var(--fynns-duration-flyout) var(--fynns-ease-out)
+    both;
+}
+
+.fynns-select-menu[data-side="top"][data-state="closing"] {
+  animation-name: fynns-flyout-exit-top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-select-menu,
+  .fynns-select-menu[data-state="open"],
+  .fynns-select-menu[data-state="closing"] {
+    animation: none;
+  }
+}
+
+/* Reaffirm after denser Autocomplete rules (same 0,3,0 source order). */
+.fynns-autocomplete--invalid.fynns-search-bar:focus-within {
+  border-color: var(--fynns-color-danger-border);
+}

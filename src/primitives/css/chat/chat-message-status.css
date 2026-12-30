@@ -1,0 +1,49 @@
+/* Domain: chat — ChatMessage stream tail, failed footer */
+
+.fynns-chat-message-stream-tail {
+  display: inline;
+  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+/*
+ * Dot after the newest glyph (ChatGPT `.result-streaming … :after {content:"●"}`).
+ * The dot is decorative ink, not copy: pseudo-element content stays out of
+ * selection and the accessible name.
+ */
+.fynns-chat-message-stream-tail::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  margin-inline-start: 0.25em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: baseline;
+  animation: fynns-chat-stream-dot var(--fynns-chatmessage-stream-tail)
+    var(--fynns-ease-in-out) infinite;
+}
+
+/* ChatGPT failed-generation footer under the assistant turn. */
+.fynns-chat-message-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fynns-chatmessage-error-gap);
+  max-width: 100%;
+}
+
+.fynns-chat-message-error-text {
+  margin: 0;
+  font-size: var(--fynns-chatmessage-body-size);
+  line-height: var(--fynns-chatmessage-body-line);
+  color: var(--fynns-color-danger);
+}
+
+.fynns-chat-message-error-retry {
+  /* Sit flush under the danger copy — denser than a full md control. */
+  min-height: var(--fynns-size-icon-target);
+}

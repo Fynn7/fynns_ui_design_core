@@ -130,4 +130,17 @@ describe("check-ui-exports.mjs", () => {
     expect(status).toBe(0);
     expect(json.ok).toBe(true);
   });
+
+  it("knows tokens defined in nested component css", () => {
+    const pkg = makeTmp();
+    makeConsumer(pkg, ".a { gap: var(--fynns-chat-local-gap); }\n");
+    makeCoreWithTokens(pkg, ":root {}\n");
+    const chatDir = path.join(pkg, "node_modules/@fynn7/ui-design-core/src/primitives/css/chat");
+    fs.mkdirSync(chatDir, { recursive: true });
+    fs.writeFileSync(path.join(chatDir, "chat.css"), ".c {\n  --fynns-chat-local-gap: 0;\n}\n");
+
+    const { status, json } = runCheck(pkg);
+    expect(json).toMatchObject({ ok: true });
+    expect(status).toBe(0);
+  });
 });

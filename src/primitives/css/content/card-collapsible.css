@@ -1,0 +1,436 @@
+/* Domain: content — Card / Collapsible, nest host */
+
+/* ---------- Collapsible / Card (shared shell) ---------- */
+.fynns-collapsible,
+.fynns-card {
+  box-sizing: border-box;
+  /* Fill the parent column — never invent a private rem / sheet-max-width
+   * ceiling on PageScroll destination Cards (≥ 0.5.141). Parent width comes
+   * from `.fynns-content-column` (or a shared unit-stack), so a section
+   * ControlRow + ToggleGroup and sibling Cards share one right edge. */
+  width: 100%;
+  max-width: 100%;
+  align-self: stretch;
+  /* Flex/grid parents (EndAside open, nested demos): shrink below content min. */
+  min-width: 0;
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-md);
+  background: var(--fynns-color-surface-1);
+  overflow: hidden;
+}
+
+/*
+ * `chrome="plain"`: nesting host for a surface-owning child (CodeBlock, Surface,
+ * canvas, …). Keeps the **same outer shell** as `card` (Collapsible = main
+ * container). Body uses `--fynns-layout-nest-gap` (pad + column gap) so the
+ * child sits as a secondary frame — not flush, not a second sibling chip.
+ * Prefer nested CodeBlock `variant="plain"` to avoid an empty code head.
+ * Never cancel nest-gap with negative margins or by zeroing `.fynns-*-body` pad.
+ */
+
+.fynns-collapsible {
+  transition: border-color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-collapsible-head,
+.fynns-card-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--fynns-space-2);
+  row-gap: 0;
+  min-width: 0;
+  /*
+   * One header height for every anatomy (title-only / icon / trailing IconButton).
+   * Theme reset uses border-box everywhere, so include the open/Card hairline in
+   * min-height. Otherwise IconButton + space-xs×2 (= content 48) overflows the
+   * content box (48 − hairline) and grows the head ~1px vs title-only.
+   */
+  min-height: calc(
+    var(--fynns-size-icon-target) + 2 * var(--fynns-space-xs) + var(--fynns-border-hairline)
+  );
+}
+.fynns-collapsible-head {
+  /* M3 state layer: full-bleed inside the card outline (no inset gutter).
+     Parent `overflow` + `border-radius` clip the layer to the outer shape. */
+  transition: background-color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-collapsible-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-collapsible-head:hover::before {
+  opacity: 1;
+}
+
+/*
+ * Open Collapsible / always-visible Card: full-bleed hairline under the head —
+ * meets the outer border (no inset gap). Focus uses quiet border-color only
+ * (no inset ring), so the join stays a clean T, not a cut through a thick highlight.
+ */
+.fynns-collapsible--open > .fynns-collapsible-head,
+.fynns-card > .fynns-card-head {
+  border-bottom: var(--fynns-border-hairline) solid var(--fynns-color-outline-subtle);
+}
+
+.fynns-collapsible-trigger,
+.fynns-card-lead {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  /* Disclose (icon/chevron) → title: a step above space-sm, under space-md. */
+  gap: var(--fynns-space-3);
+  /* A zero basis lets a fitting action strip keep one row. Once the strip
+   * exceeds the host, flex wrapping moves it below the title instead of
+   * clipping controls at the shell's overflow boundary. No viewport cutoff:
+   * this also adapts in a narrow pane of a wide window. */
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: calc(var(--fynns-size-icon-target) + 2 * var(--fynns-space-xs));
+  /* Vertical rhythm comes from the shared head min-height + flex centering —
+   * no padding-block (it fought IconButton+xs and caused variant drift). */
+  padding-block: 0;
+  padding-inline-start: var(--fynns-layout-content-inset);
+  padding-inline-end: var(--fynns-layout-content-inset);
+  color: var(--fynns-color-text);
+  text-align: left;
+}
+
+.fynns-collapsible-trigger {
+  background: transparent;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.fynns-collapsible-trigger:focus,
+.fynns-collapsible-trigger:focus-visible {
+  outline: none;
+}
+
+/* Same quiet accent-tinted border as `.fynns-input` — no inset focus ring.
+ * Scope to this instance's trigger (nested Collapsibles must not light the parent). */
+.fynns-collapsible:has(> .fynns-collapsible-head > .fynns-collapsible-trigger:focus-visible) {
+  border-color: color-mix(
+    in srgb,
+    var(--fynns-color-accent) var(--fynns-focus-border-mix),
+    var(--fynns-color-border)
+  );
+  box-shadow: none;
+}
+
+.fynns-collapsible-title,
+.fynns-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fynns-font-size-md);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-line-height-snug);
+}
+
+/* Consumer often wraps title in <span className="mono"> — keep ellipsis.
+ * Do **not** force `display: block` on `.fynns-control-cluster` (would cancel
+ * flex + gap and glue title + muted count into `OpenSpec8`). */
+.fynns-card-title > :not(.fynns-control-cluster) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-card-title > .fynns-control-cluster {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Single disclose slot: optional rest icon stacked with expand chevron.
+ * Same glyph size as IconButton / `--fynns-size-icon` (16dp). */
+.fynns-collapsible-disclose,
+.fynns-card-disclose {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+  color: var(--fynns-color-text-muted);
+  line-height: 0;
+}
+
+.fynns-collapsible-disclose > .fynns-collapsible-chevron,
+.fynns-collapsible-disclose > .fynns-collapsible-icon {
+  grid-area: 1 / 1;
+}
+
+.fynns-collapsible-chevron {
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+  color: inherit;
+  transition:
+    transform var(--fynns-duration-base) var(--fynns-ease-emphasized),
+    opacity var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+/* Collapsed = `>` (ChevronRight); open rotates to point down.
+ * Child combinator: nested Collapsibles must not inherit the parent's --open. */
+.fynns-collapsible--open > .fynns-collapsible-head .fynns-collapsible-chevron {
+  transform: rotate(90deg);
+}
+
+.fynns-collapsible-icon,
+.fynns-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  line-height: 0;
+}
+
+.fynns-collapsible-icon {
+  transition: opacity var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-collapsible-icon > svg,
+.fynns-card-icon > svg {
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+}
+
+/*
+ * With `icon`: rest = custom glyph; header hover (or keyboard focus-visible)
+ * → chevron. Do not use :focus-within — mouse click leaves focus on the
+ * trigger and would keep the chevron after unhover.
+ * Card never swaps — icon stays visible (no chevron rules).
+ * Scope via `>` so a parent `--has-icon` / hover does not drive nested slots.
+ */
+.fynns-collapsible--has-icon > .fynns-collapsible-head .fynns-collapsible-chevron {
+  opacity: 0;
+}
+
+.fynns-collapsible--has-icon > .fynns-collapsible-head:hover .fynns-collapsible-chevron,
+.fynns-collapsible--has-icon
+  > .fynns-collapsible-head
+  > .fynns-collapsible-trigger:focus-visible
+  .fynns-collapsible-chevron {
+  opacity: 1;
+}
+
+.fynns-collapsible--has-icon > .fynns-collapsible-head:hover .fynns-collapsible-icon,
+.fynns-collapsible--has-icon
+  > .fynns-collapsible-head
+  > .fynns-collapsible-trigger:focus-visible
+  .fynns-collapsible-icon {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .fynns-collapsible--has-icon > .fynns-collapsible-head .fynns-collapsible-icon {
+    opacity: 0;
+  }
+
+  .fynns-collapsible--has-icon > .fynns-collapsible-head .fynns-collapsible-chevron {
+    opacity: 1;
+  }
+}
+
+.fynns-collapsible-actions,
+.fynns-card-actions {
+  position: relative;
+  z-index: 1;
+  /* Hug when possible, then wrap within the actual header width. */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--fynns-space-2);
+  /* Keep IconButton hover disks off the card edge (not full content-inset). */
+  padding-block: var(--fynns-space-xs);
+  padding-inline-end: var(--fynns-space-xs);
+}
+
+/* Header buttons are always sm, including default-md / explicit-lg controls
+ * behind Tooltip, clusters or consumer helper wrappers. Body and portaled menu
+ * controls retain their own density. Keep the shared title band unchanged. */
+:is(.fynns-card-actions, .fynns-collapsible-actions) .fynns-btn {
+  min-height: var(--fynns-layout-field-header-action-row-min-height);
+  height: var(--fynns-layout-field-header-action-row-min-height);
+  font-size: var(--fynns-font-size-xs);
+  padding: 0 var(--fynns-space-md);
+}
+
+:is(.fynns-card-actions, .fynns-collapsible-actions) .fynns-btn.fynns-btn--icon {
+  width: var(--fynns-layout-field-header-action-row-min-height);
+  min-width: var(--fynns-layout-field-header-action-row-min-height);
+  height: var(--fynns-layout-field-header-action-row-min-height);
+  min-height: var(--fynns-layout-field-header-action-row-min-height);
+  padding: 0;
+}
+
+/* Nested helper groups hug on roomy headers, but must not force an unbounded
+ * nowrap strip in narrow cards. Bound every cluster, not just the outer one. */
+.fynns-card-actions .fynns-control-cluster,
+.fynns-collapsible-actions .fynns-control-cluster {
+  width: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* A single long menu trigger must also fit on its own line. Its existing
+ * OverflowTip keeps the full label accessible without resizing the flyout. */
+:is(.fynns-card-actions, .fynns-collapsible-actions) .fynns-menu-root {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:is(.fynns-card-actions, .fynns-collapsible-actions) .fynns-menu-root > .fynns-btn {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/*
+ * Card / Collapsible head + **docked** SearchBar / Autocomplete expand
+ * (≥ **0.5.73** trigger-band; ≥ **0.5.74** collapsed rhythm; ≥ **0.5.227**
+ * exclude Select): collapsed keeps `align-items: center`. Expanded **in-flow**
+ * panel only: grid row 1 = chrome band; title centers in that row; actions
+ * grow below without pulling title mid-panel.
+ *
+ * Select also sets `data-expanded` on `.fynns-search-bar`, but its menu is
+ * **portaled** (`.fynns-select-menu` ≥ **0.5.208**) — bare
+ * `.fynns-search-bar[data-expanded]` yanked the head to grid/`align-items:
+ * start` and set card `overflow: visible` (same class as list trailing ≥
+ * **0.5.226**). Gate with `:not(.fynns-select)`. Live: `#sandbox-card-head-select`.
+ */
+.fynns-card-head:has(
+    .fynns-card-actions
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  ),
+.fynns-collapsible-head:has(
+    .fynns-collapsible-actions
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  ) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows:
+    minmax(
+      calc(var(--fynns-size-icon-target) + 2 * var(--fynns-space-xs)),
+      auto
+    )
+    auto;
+  align-items: start;
+  gap: var(--fynns-space-2);
+}
+
+.fynns-card-head:has(
+    .fynns-card-actions
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  .fynns-card-lead,
+.fynns-collapsible-head:has(
+    .fynns-collapsible-actions
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  > .fynns-collapsible-trigger {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  min-height: 0;
+  padding-block: 0;
+  align-items: center;
+}
+
+.fynns-card-head:has(
+    .fynns-card-actions
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  .fynns-card-actions,
+.fynns-collapsible-head:has(
+    .fynns-collapsible-actions
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  .fynns-collapsible-actions {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: start;
+}
+
+.fynns-card:has(
+    .fynns-card-actions
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  ),
+.fynns-collapsible:has(
+    .fynns-collapsible-actions
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  ) {
+  overflow: visible;
+  z-index: var(--fynns-z-dropdown);
+}
+
+.fynns-collapsible-body,
+.fynns-card-body {
+  /* Shared body pad — use content-inset on all edges so FieldHeader labels
+   * in default `chrome="card"` align with `chrome="plain"` hosts (≥ 0.5.114).
+   * Nesting surface-owning children: use `chrome="plain"` (overrides below). */
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-layout-unit-stack-gap);
+  padding-block: var(--fynns-layout-content-inset);
+  padding-inline: var(--fynns-layout-content-inset);
+  font-size: var(--fynns-font-size-sm);
+  font-weight: var(--fynns-font-weight-regular);
+  line-height: var(--fynns-line-height-body);
+}
+
+/*
+ * Nest frame: four-side inset + stack gap between child wells / meta.
+ * Overrides the card body content-* pad so nest-gap is not doubled.
+ */
+.fynns-collapsible--plain .fynns-collapsible-body,
+.fynns-card--plain .fynns-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-layout-nest-gap);
+  padding: var(--fynns-layout-content-inset);
+}
+
+/*
+ * Generic nest host for surface wells outside Card/Collapsible
+ * (e.g. page region wrapping Surface + CodeBlock). Same nest-gap contract.
+ */
+.fynns-nest {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-layout-nest-gap);
+  padding: var(--fynns-layout-content-inset);
+  min-width: 0;
+  min-height: 0;
+}

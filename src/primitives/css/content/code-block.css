@@ -1,0 +1,352 @@
+/* Domain: content — CodeBlock */
+
+/* ---------- CodeBlock ---------- */
+.fynns-code-block {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* Head hairline separates chrome from code — no extra column gap. */
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-md);
+  background: var(--fynns-color-surface-1);
+  overflow: hidden;
+}
+
+.fynns-code-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fynns-space-sm);
+  /* Inline-start matches `.fynns-code-block-pre` so label lines up with code. */
+  padding-block: var(--fynns-space-2xs);
+  padding-inline: var(--fynns-layout-content-inset) var(--fynns-space-xs);
+  border-bottom: var(--fynns-border-hairline) solid var(--fynns-color-outline-subtle);
+}
+
+.fynns-code-block-label {
+  font-size: var(--fynns-font-size-xs);
+  color: var(--fynns-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-code-block-pre {
+  margin: 0;
+  /* Slightly denser start under the head hairline; keep section inset on end. */
+  padding-block-start: var(--fynns-space-md);
+  padding-block-end: var(--fynns-layout-content-pad-block);
+  padding-inline: var(--fynns-layout-content-inset);
+  min-width: 0;
+  max-width: 100%;
+  /* Set on root via CodeBlock `maxHeight` → `--fynns-code-block-max-height`. */
+  max-height: var(--fynns-code-block-max-height);
+  /* Default `wrap` (no `--nowrap`): soft-wrap; vertical scroll only when
+   * `data-scrollable` (content exceeds host — avoids early thumbs). */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: clip;
+  overflow-y: hidden;
+  font-family: var(--fynns-font-mono);
+  font-size: var(--fynns-font-size-xs);
+  line-height: var(--fynns-line-height-body);
+  color: var(--fynns-code-fg);
+  /* Native bar hidden on .fynns-scroll; overlay does not steal width. When
+     data-scrollable, highlight pad sync stays (sb width is 0 under overlay). */
+  scrollbar-gutter: unset;
+}
+
+.fynns-code-block-pre[data-scrollable] {
+  overflow-y: auto;
+}
+
+.fynns-code-block--nowrap .fynns-code-block-pre {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow: hidden;
+}
+
+.fynns-code-block--nowrap .fynns-code-block-pre[data-scrollable] {
+  overflow: auto;
+}
+
+.fynns-code-block-pre code {
+  font: inherit;
+  color: inherit;
+}
+
+/* Syntax spans — colors from `--fynns-code-*` (VS C++ theme distill). */
+.fynns-code-block-code .fynns-code-comment {
+  color: var(--fynns-code-comment);
+}
+.fynns-code-block-code .fynns-code-keyword {
+  color: var(--fynns-code-keyword);
+  font-weight: var(--fynns-font-weight-bold);
+}
+/* Editable overlay: never change glyph metrics vs the transparent textarea
+   (bold advance / soft-wrap drift → selection wash on the wrong visual lines). */
+.fynns-code-block--editable .fynns-code-block-highlight .fynns-code-keyword,
+.fynns-code-block--editable .fynns-code-block-highlight .fynns-code-module {
+  font-weight: inherit;
+}
+.fynns-code-block-code .fynns-code-string {
+  color: var(--fynns-code-string);
+}
+.fynns-code-block-code .fynns-code-number {
+  color: var(--fynns-code-number);
+}
+.fynns-code-block-code .fynns-code-type {
+  color: var(--fynns-code-type);
+}
+.fynns-code-block-code .fynns-code-function {
+  color: var(--fynns-code-function);
+}
+.fynns-code-block-code .fynns-code-variable {
+  color: var(--fynns-code-variable);
+}
+.fynns-code-block-code .fynns-code-property {
+  color: var(--fynns-code-property);
+}
+.fynns-code-block-code .fynns-code-parameter {
+  color: var(--fynns-code-parameter);
+}
+.fynns-code-block-code .fynns-code-operator {
+  color: var(--fynns-code-operator);
+}
+.fynns-code-block-code .fynns-code-module {
+  color: var(--fynns-code-module);
+  font-weight: var(--fynns-font-weight-bold);
+}
+.fynns-code-block-code .fynns-code-constant {
+  color: var(--fynns-code-constant);
+}
+.fynns-code-block-code .fynns-code-constant-named {
+  color: var(--fynns-code-constant-named);
+}
+.fynns-code-block-code .fynns-code-escape {
+  color: var(--fynns-code-escape);
+}
+.fynns-code-block-code .fynns-code-invalid {
+  color: var(--fynns-code-invalid);
+}
+
+/* Copy fades in on hover; keyboard uses :focus-visible (not sticky :focus). */
+.fynns-code-block-copy {
+  flex: 0 0 auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-code-block:not(.fynns-code-block--copy-float):hover .fynns-code-block-copy,
+.fynns-code-block--copy-float > .fynns-code-block-copy:hover,
+.fynns-code-block-copy:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Headless / no-label: copy sits in a reserved end column (not over glyphs).
+   Root padding-end = copy inset + IconButton target so wrap *and* nowrap
+   stay clear of the overlay; pre/editor keep a short text↔disk gap. */
+.fynns-code-block--copy-float {
+  padding-inline-end: calc(
+    var(--fynns-space-sm) + var(--fynns-size-icon-target)
+  );
+}
+
+.fynns-code-block--plain .fynns-code-block-copy,
+.fynns-code-block--copy-float > .fynns-code-block-copy {
+  position: absolute;
+  top: var(--fynns-space-sm);
+  inset-inline-end: var(--fynns-space-sm);
+  z-index: 2;
+}
+
+/* The headless copy target owns only its reserved corner. Keep that corner
+   hoverable while transparent; hovering the code or scroll rail stays clear. */
+.fynns-code-block--copy-float > .fynns-code-block-copy {
+  pointer-events: auto;
+}
+
+.fynns-code-block--copy-float > .fynns-code-block-pre,
+.fynns-code-block--copy-float .fynns-code-block-highlight,
+.fynns-code-block--copy-float .fynns-code-block-input {
+  padding-inline-end: var(--fynns-space-sm);
+}
+
+.fynns-code-block--copy-float > .fynns-code-block-pre[data-scrollable],
+.fynns-code-block--copy-float .fynns-code-block-highlight[data-scrollable],
+.fynns-code-block--copy-float .fynns-code-block-input[data-scrollable] {
+  /* Keep wrapped glyphs clear of the overlay thumb in the copy reserve column. */
+  padding-inline-end: calc(
+    var(--fynns-space-sm) + var(--fynns-scrollbar-size)
+  );
+}
+
+.fynns-code-block-highlight[data-scrollable] {
+  padding-inline-end: calc(
+    var(--fynns-layout-content-inset) + var(--fynns-scrollbar-size)
+  );
+}
+
+.fynns-code-block--copy-float .fynns-code-block-highlight[data-scrollable] {
+  padding-inline-end: calc(
+    var(--fynns-space-sm) + var(--fynns-scrollbar-size)
+  );
+}
+
+.fynns-code-block--plain .fynns-code-block-pre {
+  /* No head hairline — restore equal section pad on both block edges. */
+  padding-block: var(--fynns-layout-content-pad-block);
+}
+
+@media (hover: none) {
+  .fynns-code-block-copy {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-code-block-copy {
+    transition: none;
+  }
+}
+
+/* Editable: highlighted <pre> under a transparent textarea; scroll on input.
+   `flex: 1 1 auto` + `min-height: 0` so fill hosts (flex column with a definite
+   height on the CodeBlock root) can grow the editor; do **not** set
+   `height: 100%` here — percentage height with an indefinite parent collapses
+   the stack (rows / content sizing / default autoGrow must win in Globals
+   demos). Fill hosts that need the caret layer to stretch: pass
+   `autoGrow={false}` and set `textarea { height: 100% }` in host CSS
+   (see gsc-live-preview `.gsc-editor-code` / `.gsc-llm-fullscreen-code`).
+   FullscreenDialog flush-start (no pad above a first-child CodeBlock) is
+   independent — AGENTS.md **Flush-start overlay body**. */
+.fynns-code-block-editor {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fynns-code-block-highlight,
+.fynns-code-block-input {
+  box-sizing: border-box;
+  margin: 0;
+  padding-block-start: var(--fynns-space-md);
+  padding-block-end: var(--fynns-layout-content-pad-block);
+  padding-inline: var(--fynns-layout-content-inset);
+  font-family: var(--fynns-font-mono);
+  font-size: var(--fynns-font-size-xs);
+  line-height: var(--fynns-line-height-body);
+  tab-size: 2;
+  /* Default wrap — must match textarea `wrap="soft"` for caret/highlight lock. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  /* Native bar hidden; overlay thumbs do not steal width. */
+  scrollbar-gutter: unset;
+}
+
+.fynns-code-block--nowrap .fynns-code-block-highlight,
+.fynns-code-block--nowrap .fynns-code-block-input {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.fynns-code-block-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--fynns-code-fg);
+}
+
+.fynns-code-block-highlight code {
+  font: inherit;
+  color: inherit;
+}
+
+.fynns-code-block-input {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  /* Same cap as `.fynns-code-block-pre` — root CSS var, not inline style. */
+  max-height: var(--fynns-code-block-max-height);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--fynns-code-fg);
+  resize: none;
+  outline: none;
+  overflow-x: clip;
+  /* Scroll only when `data-scrollable` — same gate as ChatComposer. */
+  overflow-y: hidden;
+  /* Match highlight ink metrics so caret tracks glyphs. */
+  -webkit-text-fill-color: transparent;
+}
+
+/* Chromium can still paint native spelling/grammar marks on transparent
+   overlay textareas even with `spellcheck=false` (soft-wrap editable). Hide
+   them so GSC / technical tokens are not covered in red squiggles. */
+.fynns-code-block-input::spelling-error,
+.fynns-code-block-input::grammar-error {
+  text-decoration-line: none;
+  background-color: transparent;
+}
+
+.fynns-code-block-input[data-scrollable] {
+  overflow-y: auto;
+}
+
+.fynns-code-block--nowrap .fynns-code-block-input {
+  overflow: hidden;
+}
+
+.fynns-code-block--nowrap .fynns-code-block-input[data-scrollable] {
+  overflow: auto;
+}
+
+.fynns-code-block-input::placeholder {
+  color: var(--fynns-color-text-muted);
+  -webkit-text-fill-color: var(--fynns-color-text-muted);
+  opacity: 1;
+}
+
+.fynns-code-block-input::selection {
+  background: var(--fynns-color-accent-soft);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.fynns-code-block-highlight,
+.fynns-code-block-input {
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
+}
+
+.fynns-code-block-input:disabled {
+  opacity: var(--fynns-opacity-muted);
+  cursor: not-allowed;
+}
+
+/* Quiet Input-like border while the editor is focused — not when Copy is focused. */
+.fynns-code-block--editable:has(.fynns-code-block-input:focus-visible) {
+  border-color: color-mix(
+    in srgb,
+    var(--fynns-color-accent) var(--fynns-focus-border-mix),
+    var(--fynns-color-border)
+  );
+  outline: none;
+}

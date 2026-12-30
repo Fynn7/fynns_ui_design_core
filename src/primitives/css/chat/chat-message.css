@@ -1,0 +1,234 @@
+/* Domain: chat — ChatMessage row, bubble, body, collapse, stream motion */
+/* ---------- ChatMessage ---------- */
+.fynns-chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fynns-chatmessage-avatar-gap);
+  width: 100%;
+  /* Main-column rem ceiling; asides override to 100% (see dual placement). */
+  max-width: var(--fynns-chatmessage-max-width);
+  box-sizing: border-box;
+}
+
+/*
+ * Chat rows paint at full opacity in their final position. ChatGPT's own
+ * conversation CSS has no message entrance keyframes: appended turns simply
+ * extend the thread downward, and streaming text grows in place. Do not add a
+ * whole-row fade/rise here; the live cue is the tail dot below.
+ */
+/*
+ * Dual placement — left/right resizable asides:
+ * Host = aside **content** width (not viewport / full main). Composer = 100%.
+ * User bubble: main column keeps `--fynns-chatmessage-bubble-max-width` (70%);
+ * aside / `.fynns-chat-host--fill` lifts the ceiling to 100% so a long turn
+ * shares the composer shell start+end edges (short copy still shrinks,
+ * flex-end). Soft floors stay on the pane (`--fynns-layout-end-aside-min-width`
+ * / `--fynns-navdrawer-min-width`) — no chat-specific min on the message row.
+ * EndAside auto-fills; start-edge / custom asides wrap with `.fynns-chat-host--fill`.
+ */
+/*
+ * Fill host for Chat inside EndAside (or custom start-edge panes). Must be a
+ * column flex container so `.fynns-chat` can grow/shrink without overflowing
+ * the pane and clipping thread/composer `dialog-inset` on the end edge.
+ */
+.fynns-chat-host--fill {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.fynns-end-aside .fynns-chat-message,
+.fynns-chat-host--fill .fynns-chat-message {
+  max-width: 100%;
+}
+
+.fynns-end-aside .fynns-chat-message--user .fynns-chat-message-bubble,
+.fynns-chat-host--fill .fynns-chat-message--user .fynns-chat-message-bubble {
+  max-width: 100%;
+}
+
+.fynns-chat-message--user {
+  margin-inline-start: auto;
+  flex-direction: row-reverse;
+}
+
+.fynns-chat-message--assistant {
+  margin-inline-end: auto;
+}
+
+.fynns-chat-message--system {
+  margin-inline: auto;
+  justify-content: center;
+  max-width: var(--fynns-chatmessage-max-width);
+}
+
+.fynns-end-aside .fynns-chat-message--system,
+.fynns-chat-host--fill .fynns-chat-message--system {
+  max-width: 100%;
+}
+
+.fynns-chat-message-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-block-start: 0.125rem;
+}
+
+.fynns-chat-message-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-chatmessage-gap);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fynns-chat-message--user .fynns-chat-message-main {
+  align-items: flex-end;
+}
+
+.fynns-chat-message--assistant .fynns-chat-message-main {
+  align-items: flex-start;
+}
+
+.fynns-chat-message--system .fynns-chat-message-main {
+  align-items: center;
+  width: 100%;
+}
+
+.fynns-chat-message-name {
+  font-size: var(--fynns-chatmessage-name-size);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text-muted);
+  line-height: var(--fynns-line-height-snug);
+}
+
+.fynns-chat-message-bubble {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  font-size: var(--fynns-chatmessage-body-size);
+  line-height: var(--fynns-chatmessage-body-line);
+  color: var(--fynns-color-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fynns-chat-message--user .fynns-chat-message-bubble {
+  /* Ceiling vs `.fynns-chat-message-main` (row); short copy still shrinks. */
+  max-width: var(--fynns-chatmessage-bubble-max-width);
+  width: fit-content;
+  padding-inline: var(--fynns-chatmessage-bubble-pad-inline);
+  padding-block: var(--fynns-chatmessage-bubble-pad-block);
+  border-radius: var(--fynns-radius-22);
+  background: var(--fynns-color-chat-user-bubble);
+  color: var(--fynns-color-text);
+}
+
+.fynns-chat-message--assistant .fynns-chat-message-bubble {
+  padding: 0;
+  background: transparent;
+}
+
+.fynns-chat-message--system .fynns-chat-message-bubble {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-chatmessage-name-size);
+  line-height: var(--fynns-line-height-snug);
+  text-align: center;
+  width: 100%;
+  justify-content: center;
+}
+
+.fynns-chat-message-body {
+  min-width: 0;
+}
+
+/*
+ * Sibling block units in the bubble (CodeBlock + prose, two wells, …).
+ * Adjacent-sibling margin — not flex gap. Value aliases layout
+ * unit-stack-gap (same as `.fynns-unit-stack`).
+ *
+ * ChatMessage promotes bare string/number children to
+ * `.fynns-chat-message-prose` and wraps the last glyph with
+ * `.fynns-chat-message-stream-tail` while streaming — so
+ * `{text}<CodeBlock/>` gets body-stack-gap without consumers wrapping text.
+ */
+.fynns-chat-message-body > * + * {
+  margin-block-start: var(--fynns-chatmessage-body-stack-gap);
+}
+
+/*
+ * Long-message collapse — body only (actions / citations / error footer keep
+ * existing placement). Collapsed clamps to
+ * `--fynns-chatmessage-collapse-preview-height` with a mask fade ending right
+ * above the in-bubble text toggle; expanded shows full prose. Toggle is plain
+ * text (no Button shape) pinned to the bubble start edge (ChatGPT-style),
+ * with a chevron that flips on expand.
+ */
+.fynns-chat-message-body--collapsed {
+  max-height: var(--fynns-chatmessage-collapse-preview-height);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--fynns-chatmessage-collapse-fade-height)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--fynns-chatmessage-collapse-fade-height)),
+    transparent 100%
+  );
+}
+
+.fynns-chat-message-collapse {
+  display: flex;
+  justify-content: flex-start;
+  flex-basis: 100%;
+  margin-block-start: var(--fynns-space-sm);
+}
+
+/* ChatGPT streaming tail: a small ink dot after the newest glyph. */
+@keyframes fynns-chat-stream-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/*
+ * New streamed words fade in at the tail; earlier words keep their DOM nodes
+ * and never replay. Opacity only — no translate — so the paragraph fills
+ * downward without reflow or a whole-bubble fade.
+ */
+@keyframes fynns-chat-stream-word-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fynns-chat-stream-word {
+  animation: fynns-chat-stream-word-in var(--fynns-duration-fast)
+    var(--fynns-ease-out) both;
+}
+
+/* Bare answer text promoted by ChatMessage — block so it stacks with wells. */
+.fynns-chat-message-prose {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,56 @@
+/* Domain: content — FillColumn */
+
+/*
+ * FillColumn — vertical fill host for a height-resolved parent (shell main /
+ * DestinationAppShell canvas / fixed stage). header/footer = content height;
+ * main absorbs leftover so nested Chat docks composer at the column bottom.
+ * Does **not** apply aside bubble 100% (`.fynns-chat-host--fill`).
+ */
+.fynns-fill-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  /* header ↔ main ↔ footer (≥ **0.5.277**). Destination canvas already set
+   * the same gap; keep it on the primitive so every host breathes. */
+  gap: var(--fynns-layout-unit-stack-gap);
+}
+
+.fynns-fill-column-header,
+.fynns-fill-column-footer {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.fynns-fill-column-main {
+  box-sizing: border-box;
+  padding-block-start: var(--fynns-layout-dialog-inset);
+  padding-inline: var(--fynns-layout-dialog-inset);
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* Guide / form Surface stacked above Chat inside `children` must not flush
+   * (`paddingBottom: 0` anti-pattern). Prefer `header` for above-chat
+   * chrome; this gap still rescues sibling stacks in main (≥ **0.5.277**). */
+  gap: var(--fynns-layout-unit-stack-gap);
+}
+
+.fynns-fill-column-main > .fynns-chat,
+.fynns-fill-column-main > .fynns-busy-region--fill,
+.fynns-fill-column-main > .fynns-empty-state--fill,
+.fynns-fill-column-main > .fynns-page-scroll {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+}

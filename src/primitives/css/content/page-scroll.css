@@ -1,0 +1,134 @@
+/* Domain: content — PageScroll, ContentColumn */
+
+.fynns-end-aside > .fynns-page-scroll {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/*
+ * Page scroll host — **edge-flush** with the pane (FillColumn main / shell
+ * main / app `hub-main`). Overlay Y rail paints at `host.rect.right −
+ * scrollbar-size` — so this host’s border box **must** share the pane’s
+ * right edge. Never wrap `.fynns-page-scroll` in a horizontally padded
+ * ancestor (that insets the rail and leaves a dead strip beside the pane).
+ * Put side breath on `.fynns-content-column` instead.
+ *
+ * Put `.fynns-content-column` **inside** this host; do **not** put
+ * `fynns-scroll` on the max-width column itself.
+ * Always pair with keep-set `fynns-scroll` on the same node.
+ *
+ * End gutter (`--fynns-scrollbar-size`): reserves the overlay rail band so
+ * full-bleed content columns clear the thumb. Do **not** use `scrollbar-gutter`.
+ */
+.fynns-page-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding-inline-end: var(--fynns-scrollbar-size);
+}
+
+.fynns-content-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  /* Fill the page-scroll pane (≥ 0.5.186). Token default is `none` — never a
+   * soft ~1180dp reading strip that leaves dead gutters on wide shells. */
+  width: 100%;
+  max-width: var(--fynns-layout-content-max-width);
+  margin-inline: 0;
+  min-width: 0;
+  align-self: stretch;
+  gap: var(--fynns-layout-unit-stack-gap);
+  box-sizing: border-box;
+  /* Pane breath lives here — not on an ancestor of `.fynns-page-scroll`.
+   * Block pad matches inline (`dialog-inset`) so the first Card / unit clears
+   * TopAppBar / canvas ceiling **and** the last Card clears the pane floor —
+   * never flush under the shell head or against the EndAside / scrollport
+   * bottom edge. Requires `.fynns-page-scroll > .fynns-content-column` to be
+   * `flex: 0 0 auto` (≥ **0.5.263**) so pad-block-end joins scroll overflow. */
+  padding-inline: var(--fynns-layout-dialog-inset);
+  padding-block: var(--fynns-layout-dialog-inset);
+}
+
+/*
+ * PageScroll catalogs: grow the content column to at least the scrollport so
+ * pane-fill BusyRegion / EmptyState can stretch and center BusyStack. Without
+ * this, `flex: 1` on a scroll child collapses to content height, absolute
+ * overlay hosts paint ~0–stack-tall boxes, and BusyStack overflows / parks
+ * under TopAppBar (consumer PageScroll + SectionLead cold-start).
+ *
+ * **flex: 0 0 auto (hard ≥ 0.5.263):** do **not** keep `flex: 1 1 auto` on the
+ * column inside a scrolling flex host. That sizes the column to the scrollport
+ * so overflowing Cards paint through `padding-block-end` — EndAside / shell
+ * Card bottom coincides with the pane edge (`spaceAfterLastInCol ≈ 0`). Auto
+ * height + `min-height: 100%` keeps short catalogs fillable while long stacks
+ * include `--fynns-layout-dialog-inset` in scroll overflow. Live:
+ * `#layouts-demo-shell` EndAside + `#page-scroll`.
+ */
+.fynns-page-scroll > .fynns-content-column {
+  flex: 0 0 auto;
+  min-height: 100%;
+}
+
+/*
+ * Destination catalog chrome: first child is a standalone ControlRow
+ * (section name + IconButton strip). Drop pad-block-start to the
+ * NavigationDrawer body band so that ControlRow label shares the active
+ * NavigationDrawerItem label midline (ClippedNavShell drawer pad-block is 0;
+ * destinations start after `--fynns-navdrawer-body-pad-block-start`). Card /
+ * EmptyState / other first units keep full `dialog-inset`.
+ */
+.fynns-content-column:has(> .fynns-control-row:first-child) {
+  padding-block-start: var(--fynns-navdrawer-body-pad-block-start);
+}
+
+.fynns-content-column > .fynns-busy-region--fill,
+.fynns-content-column > .fynns-empty-state--fill,
+.fynns-content-column > .fynns-fill-column {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-self: stretch;
+}
+
+/*
+ * Thin section wrappers (SectionLead body, locale provider, Suspense) that
+ * host only a pane-fill BusyRegion / EmptyState must pass the height chain —
+ * otherwise `--fill` is not a direct `.fynns-content-column` child and the
+ * overlay collapses (BusyStack top-parks / overflows).
+ */
+.fynns-content-column > *:has(> .fynns-busy-region--fill),
+.fynns-content-column > *:has(> .fynns-empty-state--fill) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+}
+
+.fynns-content-column > *:has(> .fynns-busy-region--fill) > .fynns-busy-region--fill,
+.fynns-content-column > *:has(> .fynns-empty-state--fill) > .fynns-empty-state--fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-self: stretch;
+  width: 100%;
+}
+
+/* Catalog Cards / unit stacks under a content column: do not flex-shrink
+ * (shrink + Card overflow:hidden clips charts / tables). */
+.fynns-content-column
+  > :not(.fynns-busy-region--fill):not(.fynns-empty-state--fill):not(.fynns-fill-column):not(
+    :has(> .fynns-busy-region--fill)
+  ):not(:has(> .fynns-empty-state--fill)) {
+  flex-shrink: 0;
+}

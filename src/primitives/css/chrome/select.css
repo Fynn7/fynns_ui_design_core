@@ -1,0 +1,141 @@
+/* Domain: chrome — Select / Autocomplete field density, Select menu */
+
+/* No leading icon; SearchBar's tiny input pad would leave the label flush. */
+.fynns-select .fynns-search-bar-input.fynns-select-trigger,
+.fynns-autocomplete .fynns-search-bar-input.fynns-autocomplete-input {
+  padding-inline-start: var(--fynns-space-md);
+}
+
+/*
+ * Form density: Select / Autocomplete sit beside Input — use 40dp control
+ * height + Input surface/radius/border, not the chrome SearchBar capsule.
+ * SearchBar itself keeps `--fynns-searchbar-height` / elevation.
+ */
+.fynns-select.fynns-search-bar,
+.fynns-autocomplete.fynns-search-bar {
+  border-radius: var(--fynns-radius-md);
+  border-color: var(--fynns-color-border);
+  background: var(--fynns-color-surface-muted);
+  box-shadow: none;
+}
+
+/* Beat densify resting border (same 0,2,0, later in source). */
+.fynns-autocomplete--invalid.fynns-search-bar {
+  border-color: var(--fynns-color-danger-border);
+}
+
+.fynns-select .fynns-search-bar-field,
+.fynns-autocomplete .fynns-search-bar-field {
+  min-height: var(--fynns-size-icon-target);
+  height: var(--fynns-size-icon-target);
+  /*
+   * No leading icon — outer pad must equal the list outer pad
+   * (`--fynns-searchbar-results-pad-inline`) so trigger text
+   * (field pad + `space-md`) aligns to option text
+   * (list pad + `space-md`) when menu width = shell width.
+   * Was `searchbar-pad-inline` (1rem) → 8px right bias vs options.
+   */
+  padding-inline: var(--fynns-searchbar-results-pad-inline);
+}
+
+.fynns-select .fynns-search-bar-trailing,
+.fynns-autocomplete .fynns-search-bar-trailing {
+  min-width: var(--fynns-size-icon-target);
+  height: var(--fynns-size-icon-target);
+}
+
+.fynns-select-trailing-cluster {
+  gap: var(--fynns-space-2xs);
+}
+
+.fynns-select-trailing-action {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.fynns-select-trailing-cluster:has(.fynns-select-trailing-action) {
+  min-width: auto;
+}
+
+.fynns-select.fynns-search-bar:focus-within,
+.fynns-autocomplete.fynns-search-bar:not(.fynns-search-bar--expanded):focus-within {
+  box-shadow: none;
+}
+
+/*
+ * Select (≥ **0.5.208**): M3 Exposed Dropdown — field stays flat; list is a
+ * portaled temporary surface (`.fynns-select-menu`). Autocomplete keeps the
+ * docked SearchBar joined capsule (`.fynns-search-bar--expanded`).
+ */
+.fynns-select.fynns-search-bar.fynns-select--open:focus-within {
+  box-shadow: none;
+  border-color: color-mix(
+    in srgb,
+    var(--fynns-color-accent) var(--fynns-focus-border-mix),
+    var(--fynns-color-border)
+  );
+}
+
+.fynns-autocomplete.fynns-search-bar--expanded {
+  /* Docked results: light elevation only (still not the chrome 56dp field). */
+  box-shadow: var(--fynns-shadow-md);
+}
+
+.fynns-autocomplete.fynns-search-bar--expanded:focus-within {
+  box-shadow: var(--fynns-shadow-md);
+  border-color: color-mix(
+    in srgb,
+    var(--fynns-color-accent) var(--fynns-focus-border-mix),
+    var(--fynns-color-border)
+  );
+}
+
+/*
+ * Portaled Select listbox — independent elevated surface (M3 Menu Level-2
+ * grammar via flyout shadow). Not in-flow. Width is set in JS to the **live
+ * trigger shell** so header and options share one length (≥ **0.5.238**;
+ * stretched short-option fields still match ≥ **0.5.220**). Long labels
+ * ellipsize inside the panel — do **not** `max-content` grow past a narrow
+ * field (retires ≥ **0.5.209** growth). Viewport `maxWidth` from floatingBox.
+ * z = `--fynns-z-modal-flyout` (≥ **0.5.213**) so menus clear Dialog /
+ * Drawer overlays (`--fynns-z-modal`); page Autocomplete panels stay on
+ * `--fynns-z-dropdown`.
+ */
+.fynns-select-menu {
+  position: fixed;
+  z-index: var(--fynns-z-modal-flyout);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* JS sets `width` to shell — leave auto until measured. */
+  width: auto;
+  max-width: 100vw;
+  max-height: var(--fynns-searchbar-results-max-height);
+  border: var(--fynns-border-hairline) solid var(--fynns-color-outline-subtle);
+  border-radius: var(--fynns-radius-md);
+  background: var(--fynns-color-surface-2);
+  box-shadow: var(--fynns-shadow-flyout);
+  transform-origin: top center;
+}
+
+/* The scroll mask belongs to option content; the flyout surface stays opaque
+ * when it crosses text in a composer or another scroll well. */
+.fynns-select-menu > .fynns-select-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--fynns-searchbar-results-gap);
+  /* Equal block inset (≥ **0.5.229**). */
+  padding-block: var(--fynns-searchbar-results-pad-block-start)
+    var(--fynns-searchbar-results-pad-block-end);
+  padding-inline: var(--fynns-searchbar-results-pad-inline);
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+.fynns-select-menu .fynns-select-option {
+  min-width: 0;
+  max-width: 100%;
+}

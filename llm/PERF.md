@@ -89,5 +89,5 @@ return. Consumers: follow the rules above; refresh the sibling `file:` link
   CONTEXT.md **Destination geometry**)
 - Architecture seams (overlay / floating / CSS domains / status-tree policy):
   CONTEXT.md **Architecture seams** — `DialogFrame.tsx`, `floatingBox.tsx`,
-  `src/primitives/css/*` (barrel `@import`), `statusTreeOpen.ts` /
+  `src/primitives/css/**` (barrel `@import`), `statusTreeOpen.ts` /
   `useStatusTreeOpen.ts` / `chatActivityPolicy.ts`

@@ -1,0 +1,28 @@
+/* Domain: content — SkipLink */
+
+/* ---------- SkipLink ---------- */
+.fynns-skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fynns-skip-link:focus-visible {
+  position: fixed;
+  inset-inline-start: var(--fynns-space-md);
+  top: var(--fynns-space-md);
+  z-index: var(--fynns-z-tooltip);
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: var(--fynns-space-2xs) var(--fynns-space-sm);
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}

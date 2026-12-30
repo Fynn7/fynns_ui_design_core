@@ -379,7 +379,7 @@ export type NavigationDrawerGroupProps = {
 /** Nesting level of the current group: 0 at the drawer's top level. */
 const NavigationDrawerDepthContext = createContext(0);
 
-/** Read by the indent rule in `chrome.css`. */
+/** Read by the indent rule in `css/chrome/navigation-drawer-group.css`. */
 function depthStyle(depth: number): CSSProperties {
   return { "--fynns-navdrawer-depth": depth } as CSSProperties;
 }

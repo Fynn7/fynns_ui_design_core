@@ -1,0 +1,372 @@
+/* Domain: chrome — NavigationDrawerItem, trailing actions */
+
+.fynns-nav-drawer-item {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-navdrawer-item-gap);
+  width: 100%;
+  min-height: var(--fynns-navdrawer-item-height);
+  height: var(--fynns-navdrawer-item-height);
+  margin: 0;
+  padding-inline-start: var(--fynns-navdrawer-item-pad-inline-start);
+  padding-inline-end: var(--fynns-navdrawer-item-pad-inline-end);
+  /* Effective start inset, mirrored by the running ring's end inset. */
+  --fynns-navdrawer-item-start-inset: var(--fynns-navdrawer-item-pad-inline-start);
+  border: 0;
+  border-radius: var(--fynns-radius-3xl);
+  background: transparent;
+  color: var(--fynns-color-text-muted);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background var(--fynns-duration-fast) var(--fynns-ease-standard),
+    color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-nav-drawer-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fynns-nav-drawer-item--active {
+  background: var(--fynns-color-secondary-container);
+  color: var(--fynns-color-on-secondary-container);
+}
+
+.fynns-nav-drawer-item:hover:not(:disabled):not(.fynns-nav-drawer-item--active) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    transparent
+  );
+  color: var(--fynns-color-text);
+}
+
+.fynns-nav-drawer-item--active:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-hover),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-nav-drawer-item:active:not(:disabled):not(.fynns-nav-drawer-item--active) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-pressed),
+    transparent
+  );
+}
+
+.fynns-nav-drawer-item--active:active:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-pressed),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-nav-drawer-item:focus-visible {
+  outline: none;
+  /* Full-row ring is too loud; soft state-layer wash (active keeps container fill). */
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-focus),
+    transparent
+  );
+}
+
+.fynns-nav-drawer-item--active:focus-visible {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-focus),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-nav-drawer-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--fynns-navdrawer-icon-size);
+  height: var(--fynns-navdrawer-icon-size);
+  color: inherit;
+}
+
+.fynns-nav-drawer-icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fynns-nav-drawer-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fynns-navdrawer-label-size);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-navdrawer-label-line);
+  color: inherit;
+}
+
+.fynns-nav-drawer-badge {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  font-size: var(--fynns-navdrawer-label-size);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-navdrawer-label-line);
+  color: inherit;
+}
+
+.fynns-nav-drawer-badge--mark {
+  width: var(--fynns-navdrawer-badge-dot);
+  height: var(--fynns-navdrawer-badge-dot);
+  border-radius: var(--fynns-radius-round);
+  background: var(--fynns-color-danger);
+}
+
+/*
+ * Session / destination live-run state: one 16dp status ring at the row end.
+ * This is the explicit inline-row exception to the archived body-loader ring;
+ * never promote it to a pane banner, Card, busbar or extra chrome. The row
+ * carries `aria-busy`; the ring itself exposes the localized status name.
+ */
+.fynns-nav-drawer-running {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  /* Mirror the row's effective start inset so text-left and ring-right match. */
+  margin-inline-end: calc(
+    var(--fynns-navdrawer-item-start-inset, var(--fynns-navdrawer-item-pad-inline-start)) -
+      var(--fynns-navdrawer-item-pad-inline-end)
+  );
+  color: var(--fynns-color-accent);
+}
+
+/* `--with-end` rows idle with a 4dp end pad for the hover action disk; the
+ * ring keeps the full start inset by adding the difference. */
+.fynns-nav-drawer-item-host--with-end .fynns-nav-drawer-running {
+  margin-inline-end: calc(
+    var(--fynns-navdrawer-item-start-inset, var(--fynns-navdrawer-item-pad-inline-start)) -
+      var(--fynns-space-xs)
+  );
+}
+
+.fynns-nav-drawer-running + .fynns-nav-drawer-badge {
+  margin-inline-start: var(--fynns-space-xs);
+}
+
+/*
+ * Mode / session row actions (`trailing` IconButton) — List `--with-end`
+ * overlay reveal parity (≥ **0.5.221**). Idle: full-bleed label. Fine
+ * pointer: reveal on host hover / focus-within. Coarse / no-hover: always
+ * visible. Host owns the row so actions never nest inside the destination
+ * `<button>`.
+ *
+ * Disk size hard gate (≥ **0.5.225**): destination pill is
+ * `--fynns-navdrawer-item-height` (**40dp**). Default IconButton md is also
+ * 40dp — hover wash would kiss the pill block edges. Trailing actions are
+ * always **sm** (**32dp**) so the state layer stays one t-shirt step inside
+ * the parent (`space-xs` / 4dp clear top + bottom). Inline-end clear (≥
+ * **0.5.234**): same `space-xs` so the hover circle never tangents the
+ * stadium end curve (pill outer still aligns with `--toolbar-end` Plus).
+ * Live: `#layouts-demo-navigation-drawer` mode entries.
+ */
+.fynns-nav-drawer-item-host {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.fynns-nav-drawer-item-host--with-end {
+  /* Always sm (32dp) — never md 40dp inside a 40dp pill. */
+  --fynns-navdrawer-end-action-disk: 2rem;
+  --fynns-navdrawer-end-action-count: 1;
+  /*
+   * End clear (≥ **0.5.234**): hover disk must **not** share the pill outer
+   * edge — a 32dp circle flush to a stadium end is tangent (forbidden).
+   * Pill outer still aligns with `--toolbar-end` Plus / Switch (≥ **0.5.228**);
+   * only the IconButton state layer insets by `space-xs` (4dp).
+   */
+  --fynns-navdrawer-end-action-clear: var(--fynns-space-xs);
+  /* Reserve scales with 1/2/3 disks (List `--with-end` parity ≥ **0.5.245**). */
+  --fynns-navdrawer-end-actions-reserve: calc(
+    var(--fynns-layout-control-cluster-gap) +
+      (
+        var(--fynns-navdrawer-end-action-disk) *
+        var(--fynns-navdrawer-end-action-count)
+      ) +
+      (
+        var(--fynns-layout-control-cluster-gap) *
+        max(0, var(--fynns-navdrawer-end-action-count) - 1)
+      ) +
+      var(--fynns-navdrawer-end-action-clear)
+  );
+}
+
+/* Multi-disk trailing clusters (Rename + More, Pin + Rename + More, …). */
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end .fynns-control-cluster > :nth-child(2)
+  ),
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end > .fynns-btn--icon + .fynns-btn--icon
+  ),
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end
+      > .fynns-tooltip-trigger
+      + .fynns-tooltip-trigger
+  ),
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end
+      > .fynns-tooltip-trigger
+      + .fynns-menu-root
+  ),
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end > .fynns-btn--icon + .fynns-menu-root
+  ) {
+  --fynns-navdrawer-end-action-count: 2;
+}
+
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end .fynns-control-cluster > :nth-child(3)
+  ),
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end
+      > .fynns-tooltip-trigger
+      + .fynns-tooltip-trigger
+      + .fynns-tooltip-trigger
+  ),
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end
+      > .fynns-tooltip-trigger
+      + .fynns-tooltip-trigger
+      + .fynns-menu-root
+  ),
+.fynns-nav-drawer-item-host--with-end:has(
+    .fynns-nav-drawer-item-trailing--end
+      > .fynns-btn--icon
+      + .fynns-btn--icon
+      + .fynns-menu-root
+  ) {
+  --fynns-navdrawer-end-action-count: 3;
+}
+
+.fynns-nav-drawer-item-host--with-end > .fynns-nav-drawer-item-trailing--end {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fynns-layout-control-cluster-gap);
+  /* Clear pill outer so hover wash ≠ stadium end curve (≥ **0.5.234**). */
+  padding-inline-end: var(--fynns-navdrawer-end-action-clear);
+  opacity: 0;
+  pointer-events: none;
+  /* Perceptible ChatGPT-style fade (≥ **0.5.245** — not duration-fast snap). */
+  transition: opacity var(--fynns-navdrawer-actions-reveal) var(--fynns-ease-out);
+}
+
+/* Clamp any IconButton (incl. default md) to sm disk — consumer size prop
+ * cannot reintroduce a tangent hover circle on the 40dp destination pill. */
+.fynns-nav-drawer-item-trailing--end .fynns-btn--icon {
+  width: var(--fynns-navdrawer-end-action-disk);
+  height: var(--fynns-navdrawer-end-action-disk);
+  min-width: var(--fynns-navdrawer-end-action-disk);
+  min-height: var(--fynns-navdrawer-end-action-disk);
+  padding: 0;
+}
+
+.fynns-nav-drawer-item-trailing--end .fynns-btn--icon svg {
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+}
+
+.fynns-nav-drawer-item-host--with-end:hover > .fynns-nav-drawer-item-trailing--end,
+.fynns-nav-drawer-item-host--with-end:focus-within
+  > .fynns-nav-drawer-item-trailing--end,
+/* Portaled DropdownMenu moves focus out of host — keep trailing while open. */
+.fynns-nav-drawer-item-host--with-end:has([aria-expanded="true"])
+  > .fynns-nav-drawer-item-trailing--end {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fynns-nav-drawer-item-host--with-end > .fynns-nav-drawer-item {
+  padding-inline-end: var(--fynns-space-xs);
+  transition:
+    background var(--fynns-duration-fast) var(--fynns-ease-standard),
+    color var(--fynns-duration-fast) var(--fynns-ease-standard),
+    padding-inline-end var(--fynns-navdrawer-actions-reveal) var(--fynns-ease-out);
+}
+
+.fynns-nav-drawer-item-host--with-end:hover > .fynns-nav-drawer-item,
+.fynns-nav-drawer-item-host--with-end:focus-within > .fynns-nav-drawer-item,
+.fynns-nav-drawer-item-host--with-end:has([aria-expanded="true"])
+  > .fynns-nav-drawer-item {
+  padding-inline-end: var(--fynns-navdrawer-end-actions-reserve);
+}
+
+/* Hovering the absolute trailing sibling must still light the destination pill. */
+.fynns-nav-drawer-item-host--with-end:hover
+  > .fynns-nav-drawer-item:not(:disabled):not(.fynns-nav-drawer-item--active),
+.fynns-nav-drawer-item-host--with-end:focus-within
+  > .fynns-nav-drawer-item:not(:disabled):not(.fynns-nav-drawer-item--active),
+.fynns-nav-drawer-item-host--with-end:has([aria-expanded="true"])
+  > .fynns-nav-drawer-item:not(:disabled):not(.fynns-nav-drawer-item--active) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    transparent
+  );
+  color: var(--fynns-color-text);
+}
+
+.fynns-nav-drawer-item-host--with-end:hover
+  > .fynns-nav-drawer-item--active:not(:disabled),
+.fynns-nav-drawer-item-host--with-end:focus-within
+  > .fynns-nav-drawer-item--active:not(:disabled),
+.fynns-nav-drawer-item-host--with-end:has([aria-expanded="true"])
+  > .fynns-nav-drawer-item--active:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-hover),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+@media (hover: none), (pointer: coarse) {
+  .fynns-nav-drawer-item-host--with-end > .fynns-nav-drawer-item-trailing--end {
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+  }
+
+  .fynns-nav-drawer-item-host--with-end > .fynns-nav-drawer-item {
+    padding-inline-end: var(--fynns-navdrawer-end-actions-reserve);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-nav-drawer-item,
+  .fynns-nav-drawer-item-host--with-end > .fynns-nav-drawer-item,
+  .fynns-nav-drawer-item-host--with-end > .fynns-nav-drawer-item-trailing--end,
+  .fynns-nav-drawer-group-trigger,
+  .fynns-nav-drawer-group-chevron {
+    transition: none;
+  }
+}

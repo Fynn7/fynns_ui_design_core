@@ -74,7 +74,7 @@ export function trailingIsRowAction(node: ReactNode, depth = 0): boolean {
 
 /**
  * True when `--with-end` must pin in-flow (Select / labeled Button) instead of
- * IconButton overlay reveal. Mirrors content.css `:has(.fynns-select)` /
+ * IconButton overlay reveal. Mirrors list-item-trailing.css `:has(.fynns-select)` /
  * `.fynns-btn:not(.fynns-btn--icon)`. Used so gap meta
  * (`trailingSupportingText`) can co-locate in the end strip without hiding
  * under IconButton opacity:0 reveal.

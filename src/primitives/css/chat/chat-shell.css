@@ -1,0 +1,131 @@
+/* Domain: chat — Chat shell, thread, scroll button */
+
+/* ---------- Chat shell ---------- */
+.fynns-chat {
+  font-family: var(--fynns-font-ui);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "thread"
+    "composer";
+  flex: 1 0 auto;
+  min-width: min(var(--fynns-layout-chat-min-width), 100%);
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.fynns-chat:has(> .fynns-chat-session-menu) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "session-menu" "thread" "composer";
+}
+
+/* A reserved seat keeps long first turns clear of the fixed More control. */
+.fynns-chat > .fynns-chat-session-menu {
+  grid-area: session-menu;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  padding-block-start: var(--fynns-space-4);
+  padding-inline: var(--fynns-space-4);
+}
+
+/* Shell chrome belongs to the well edge, outside FillColumn's content inset. */
+.fynns-fill-column-main:has(> .fynns-chat-session-menu--chrome) {
+  position: relative;
+}
+
+.fynns-fill-column-main > .fynns-chat-session-menu--chrome {
+  position: absolute;
+  inset-block-start: calc((var(--fynns-appbar-row-height) - var(--fynns-size-icon-target)) / 2);
+  inset-inline-end: var(--fynns-appbar-pad-inline);
+  z-index: 1;
+}
+
+/* Narrow EndAside / fill hosts: allow shrink so inset pad is not clipped. */
+.fynns-end-aside .fynns-chat,
+.fynns-chat-host--fill > .fynns-chat {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.fynns-chat-thread {
+  grid-area: thread;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  /* Inline pad lives on `.fynns-chat-thread-inner` so the max-width box
+   * matches `.fynns-chat-composer` (pad inside the capped column). */
+  padding-inline: 0;
+  /* Start holds a full turn gap so the opening bubble is not pinned to the
+   * ceiling; the end keeps its own base plus the composer clearance below. */
+  padding-block: var(--fynns-chat-thread-pad-block-start)
+    var(--fynns-chat-thread-pad-block);
+  padding-bottom: calc(
+    var(--fynns-chat-thread-pad-block) + var(--fynns-chat-composer-scroll-pad)
+  );
+  box-sizing: border-box;
+}
+
+.fynns-chat-thread-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-chat-thread-gap);
+  width: 100%;
+  max-width: var(--fynns-layout-chat-max-width);
+  margin-inline: auto;
+  min-width: 0;
+  padding-inline: var(--fynns-chat-thread-pad-inline);
+  box-sizing: border-box;
+}
+
+.fynns-end-aside .fynns-chat-thread-inner,
+.fynns-chat-host--fill .fynns-chat-thread-inner,
+.fynns-end-aside .fynns-chat-composer,
+.fynns-chat-host--fill .fynns-chat-composer {
+  max-width: 100%;
+}
+
+.fynns-chat-scroll-fab {
+  /* Same grid area as the composer so `bottom: 100%` tracks the live
+   * shell (expanded / attachments). Collapsed `composer-min-height` would
+   * park the control inside a tall input. */
+  grid-area: composer;
+  position: absolute;
+  inset-inline: 0;
+  top: auto;
+  bottom: calc(100% + var(--fynns-chat-scroll-fab-inset));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fynns-chat-scroll-fab > * {
+  pointer-events: auto;
+}
+
+.fynns-chat > .fynns-chat-composer {
+  grid-area: composer;
+}
+
+/* A cold thread must keep the same resolved pane as the ready conversation. */
+.fynns-chat > .fynns-busy-region--fill {
+  grid-area: thread;
+  min-width: 0;
+}
+.fynns-chat-thread:has(> .fynns-chat-thread-inner > .fynns-busy-region--fill.fynns-busy-region--skeleton) {
+  display: flex;
+  flex-direction: column;
+}
+.fynns-chat-thread-inner:has(> .fynns-busy-region--fill.fynns-busy-region--skeleton) {
+  flex: 1 1 auto;
+  min-height: 0;
+}

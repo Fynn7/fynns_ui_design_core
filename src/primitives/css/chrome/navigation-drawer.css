@@ -1,0 +1,522 @@
+/* Domain: chrome — NavigationDrawer sheet, headlines, footer, New chat row */
+
+/* ---------- NavigationDrawer (M3 destination side sheet) ---------- */
+.fynns-dialog-panel--nav-drawer {
+  width: var(--fynns-navdrawer-width);
+  max-width: 100%;
+}
+
+.fynns-dialog-panel--nav-drawer .fynns-nav-drawer {
+  height: 100%;
+}
+
+.fynns-nav-drawer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: var(--fynns-navdrawer-width);
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding-block: var(--fynns-navdrawer-pad-block);
+  background: var(--fynns-color-surface-1);
+  color: var(--fynns-color-text);
+}
+
+.fynns-nav-drawer--standard {
+  border-inline-end: var(--fynns-border-hairline) solid var(--fynns-color-border);
+}
+
+.fynns-nav-drawer-headline {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  padding-block: var(--fynns-navdrawer-headline-pad-block);
+  /* Include the sheet block pad: the title clears chrome by 24dp. */
+  padding-block-start: max(0px, calc(
+    var(--fynns-navdrawer-title-edge-inset) - var(--fynns-navdrawer-pad-block)
+  ));
+  /*
+   * Match section-headline start: body pad-inline + headline-pad-inline.
+   * No scrollbar-gutter here — sheet title is outside the scrollport.
+   */
+  padding-inline: calc(
+    var(--fynns-navdrawer-pad-inline) + var(--fynns-navdrawer-headline-pad-inline)
+  );
+  font-size: var(--fynns-navdrawer-headline-size);
+  font-weight: var(--fynns-font-weight-semibold);
+  line-height: var(--fynns-navdrawer-headline-line);
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-nav-drawer-body {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  /*
+   * No flex gap: destination rhythm is adjacent-sibling
+   * `--fynns-navdrawer-section-gap` (4dp). SearchBar / tools use
+   * `--fynns-navdrawer-search-gap` (aliases layout `control-stack-gap` /
+   * 8dp) so Search↔Item matches Search↔Toggle in a tools column.
+   */
+  gap: 0;
+  align-items: stretch;
+  min-height: 0;
+  padding-block-start: var(--fynns-navdrawer-body-pad-block-start);
+  padding-block-end: var(--fynns-navdrawer-body-pad-block-start);
+  /*
+   * Outer inset = `--fynns-navdrawer-pad-inline` (10dp) only. No both-edges /
+   * scrollbar-size inflation (oversized); do not crush pad below ~8dp (flush).
+   */
+  padding-inline: var(--fynns-navdrawer-pad-inline);
+  /*
+   * Pin x: bare `overflow: auto` promotes both axes and can reserve *block*
+   * gutters that clip first/last pill radii. Vertical scroll only.
+   */
+  overflow-x: clip;
+  overflow-y: auto;
+  /* Native bar hidden; overlay thumb must not steal item width (see theme overlay). */
+  scrollbar-gutter: unset;
+}
+
+/*
+ * Cursor: when destinations overflow the scrollport, soft-fade the edge that
+ * still has more content (into the account footer / top) — not a hard clip
+ * + hairline. Attrs set by NavigationDrawer sync (scroll / ResizeObserver).
+ * Mask rules live in theme.css (gen-theme BASE) next to CodeBlock / Textarea
+ * edge fade (\--fynns-layout-scroll-edge-fade-length\).
+ */
+
+/*
+ * Cursor-style sheet footer under the destination scroll body — single account
+ * row + settings. **No** hairline / divider above the footer (Cursor separates
+ * with pad only). Recipe: `.fynns-nav-drawer-footer-account` with
+ * `.fynns-nav-drawer-footer-account-start` (Avatar + optional fade-truncated
+ * `.fynns-nav-drawer-footer-account-label`) + settings IconButton end. Omit
+ * label → avatar/initial only; identity may live in Tooltip. Standalone
+ * `NavigationRail` footer hides account-start and keeps the gear.
+ */
+.fynns-nav-drawer-footer {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--fynns-navdrawer-section-gap);
+  min-width: 0;
+  /*
+   * Equal chrome inset on all four sides of the account band
+   * (`--fynns-navdrawer-footer-account-inset` ≈ 16dp / Cursor ≥ 0.4.131):
+   * Avatar start, settings end, Avatar/settings bottom, and top breath above
+   * the row. Bottom lives here (not on the sheet) so L/R/B stay one token —
+   * ≥ 0.4.129; inset stepped 12→16 for Cursor Avatar edge breath.
+   */
+  padding: var(--fynns-navdrawer-footer-account-inset);
+  border-block-start: none;
+}
+
+/* Bottom inset is footer pad — do not double with sheet padding-block-end. */
+.fynns-nav-drawer:has(> .fynns-nav-drawer-footer) {
+  padding-block-end: 0;
+}
+
+/* Cursor: footer/account row pins to the sheet bottom; body scrolls above. */
+.fynns-nav-drawer:has(> .fynns-nav-drawer-footer) .fynns-nav-drawer-footer {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.fynns-nav-drawer:has(> .fynns-nav-drawer-footer) .fynns-nav-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fynns-nav-drawer-footer-account {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  /*
+   * Full sheet width: Avatar+label hug start, settings hug end, **free
+   * space in the middle** (Cursor account row). Gap floors min breath.
+   * Do **not** let account-start `flex-grow` — that ate the middle.
+   * Edge inset = parent footer `--fynns-navdrawer-footer-account-inset`
+   * (~16dp L/R/B/T equal, ≥ 0.4.131) — stacking Item `item-pad` (0.4.127)
+   * made L/R ~26dp. Keep settings `margin-inline-end: 0`. Live:
+   * `#layouts-demo-shell`.
+   */
+  width: 100%;
+  gap: var(--fynns-layout-control-stack-gap);
+  min-width: 0;
+  min-height: var(--fynns-avatar-size-sm);
+}
+
+.fynns-nav-drawer-footer-account-start {
+  box-sizing: border-box;
+  display: flex;
+  /* Hug content so space-between opens a real middle band; shrink when
+   * the label is long so the gear stays end-aligned. */
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  /*
+   * Avatar ↔ label = sheet inline inset (`--fynns-navdrawer-pad-inline`,
+   * ~10dp) — **tighter than** footer edge inset (16dp) so Cursor’s
+   * edge > gap rhythm holds. Do **not** use control-cluster-gap (4dp).
+   * Live: `#layouts-demo-shell`.
+   */
+  gap: var(--fynns-navdrawer-pad-inline);
+  min-width: 0;
+  /* Reserve gear + min middle band so long labels cannot kiss the disk. */
+  max-width: calc(
+    100% - var(--fynns-avatar-size-sm) - var(--fynns-layout-control-stack-gap) -
+      var(--fynns-layout-unit-stack-gap)
+  );
+  min-height: var(--fynns-avatar-size-sm);
+}
+
+.fynns-nav-drawer-footer-account-avatar-wrap {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.fynns-nav-drawer-footer-account-label {
+  /* Hug the string — do not grow inside start (that re-fills the middle). */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--fynns-navdrawer-label-size);
+  line-height: var(--fynns-navdrawer-label-line);
+  color: var(--fynns-color-text-muted);
+  /*
+   * Soft end fade only when DrawerSheet sets `data-fade` (scrollWidth >
+   * clientWidth). Always-on mask faded short content-hug names (≥ 0.4.130).
+   */
+}
+
+.fynns-nav-drawer-footer-account-label[data-fade] {
+  /* Cursor: soft end fade into the settings gap — not `…` ellipsis. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 1.25rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 1.25rem),
+    transparent 100%
+  );
+}
+
+/* Settings gear: sm (32dp) disk. Keep flex: 0 so space-between parks the
+ * gear at the account row end. `margin-inline-end: 0` — Dialog-close
+ * optical −8 left only ~2dp to the sheet edge; do not restore it.
+ * Disk inset = footer `pad-inline` (~10dp), same as Avatar start.
+ * ≥ 0.4.128 (0.4.127 item-pad stack was too wide). */
+.fynns-nav-drawer-footer-account > .fynns-tooltip-trigger {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+.fynns-nav-drawer-footer-account
+  > .fynns-tooltip-trigger
+  .fynns-btn--sm.fynns-btn--icon,
+.fynns-nav-drawer-footer-account > .fynns-btn--sm.fynns-btn--icon {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+.fynns-nav-rail-footer
+  .fynns-nav-drawer-footer-account
+  > .fynns-tooltip-trigger
+  .fynns-btn--sm.fynns-btn--icon,
+.fynns-nav-rail-footer
+  .fynns-nav-drawer-footer-account
+  > .fynns-btn--sm.fynns-btn--icon {
+  margin-inline-end: 0;
+}
+
+/*
+ * Destination rhythm: every direct body sibling opens
+ * `--fynns-navdrawer-section-gap` (4dp) before the next row — Item /
+ * Group / Headline / Divider / Tooltip-wrapped items. Same step as
+ * `.fynns-nav-drawer-group-body`. Do **not** wrap destinations in
+ * `.fynns-unit-stack` (16dp form/unit rhythm). Specificity must beat
+ * `.fynns-nav-drawer-item { margin: 0 }`. SearchBar / tools / SyncSideFilter
+ * chrome ↔ neighbors use `--fynns-navdrawer-search-gap` (8dp) below.
+ */
+.fynns-nav-drawer-body
+  > *
+  + :is(
+    .fynns-nav-drawer-item,
+    .fynns-nav-drawer-item-host,
+    .fynns-nav-drawer-group,
+    .fynns-nav-drawer-section-headline,
+    .fynns-divider,
+    .fynns-tooltip-trigger,
+    .fynns-search-bar
+  ) {
+  margin-block-start: var(--fynns-navdrawer-section-gap);
+}
+
+/* Tools wrappers (e.g. app SearchBar host) ↔ next sibling when the next
+ * node is not in the :is() list above — still use section-gap. */
+.fynns-nav-drawer-body > * + * {
+  margin-block-start: var(--fynns-navdrawer-section-gap);
+}
+
+/* The drawer's 4dp sibling rule otherwise replaces RevealMore's own start
+ * margin (content.css loads before chrome.css). Compose both steps so a
+ * progressive action does not read as another destination row. */
+.fynns-nav-drawer-body > * + .fynns-reveal-more {
+  margin-block-start: calc(
+    var(--fynns-navdrawer-section-gap) +
+      var(--fynns-layout-reveal-more-clearance)
+  );
+}
+
+/*
+ * Mode / destination **chrome band** ↔ adjacent body sibling. Uses
+ * `--fynns-navdrawer-search-gap` (= layout `control-stack-gap` / 8dp) so
+ * Search ↔ Item, tools column ↔ SyncSideFilter `ToggleGroup`, and
+ * toolbar-end host ↔ filter / destinations share one step — wider than
+ * Item↔Item `section-gap` (4dp), never the old 16dp kind-jump. Covers
+ * bare SearchBar / ToggleGroup, a **direct** `.fynns-control-cluster--toolbar-end`
+ * (chat session tools — ≥ **0.5.222**), or a tools wrapper that hosts
+ * SearchBar / `--toolbar-end` / preference `ControlRow`.
+ * `:has(.fynns-control-cluster--toolbar-end)` only matches **ancestors** of
+ * the cluster — bare toolbar-end as a body child needs the explicit class
+ * selectors or tools↔Item collapses to section-gap 4dp.
+ */
+.fynns-nav-drawer-body > .fynns-search-bar + *,
+.fynns-nav-drawer-body > *:has(.fynns-search-bar) + *,
+.fynns-nav-drawer-body > * + .fynns-search-bar,
+.fynns-nav-drawer-body > * + *:has(.fynns-search-bar),
+.fynns-nav-drawer-body > .fynns-toggle-group + *,
+.fynns-nav-drawer-body > * + .fynns-toggle-group,
+.fynns-nav-drawer-body > .fynns-control-cluster--toolbar-end + *,
+.fynns-nav-drawer-body > * + .fynns-control-cluster--toolbar-end,
+.fynns-nav-drawer-body > *:has(.fynns-control-cluster--toolbar-end) + *,
+.fynns-nav-drawer-body > * + *:has(.fynns-control-cluster--toolbar-end),
+.fynns-nav-drawer-body > .fynns-nav-drawer-new-chat + *,
+.fynns-nav-drawer-body > * + .fynns-nav-drawer-new-chat,
+.fynns-nav-drawer-body > .fynns-control-row + *,
+.fynns-nav-drawer-body > * + .fynns-control-row,
+.fynns-nav-drawer-body > *:has(> .fynns-control-row) + *,
+.fynns-nav-drawer-body > * + *:has(> .fynns-control-row) {
+  margin-block-start: var(--fynns-navdrawer-search-gap);
+}
+
+/* Content after drawer search/tools is a different section from destination
+ * row-to-row rhythm. The same first-item marker stays on skeleton, ready,
+ * empty and error surfaces, avoiding a vertical jump when a request settles. */
+.fynns-nav-drawer-body > * + .fynns-content-boundary {
+  margin-block-start: var(--fynns-layout-content-boundary-gap);
+}
+
+/* Destination SearchBar / chrome peers are 40dp / content-sized — never
+ * flex-shrink under a height-capped drawer body. */
+.fynns-nav-drawer-body > .fynns-search-bar,
+.fynns-nav-drawer-body > *:has(.fynns-search-bar),
+.fynns-nav-drawer-body > .fynns-toggle-group,
+.fynns-nav-drawer-body > .fynns-control-cluster--toolbar-end,
+.fynns-nav-drawer-body > *:has(.fynns-control-cluster--toolbar-end),
+.fynns-nav-drawer-body > .fynns-nav-drawer-new-chat,
+.fynns-nav-drawer-body > .fynns-control-row,
+.fynns-nav-drawer-body > *:has(> .fynns-control-row) {
+  flex-shrink: 0;
+}
+
+/*
+ * Mode preference ControlRow (≥ 0.5.137 start; **end flush ≥ 0.5.228**):
+ * label uses Item `item-pad-inline-start` so “Hide built-in” matches
+ * destination glyphs — not flush on body `pad-inline` (10dp) alone.
+ * **Trailing** pad is **0** so the Switch track shares the destination
+ * **pill outer** edge with `--toolbar-end` Plus (0.5.143 wrongly used
+ * item-pad-end and inset both ~16dp inside the pill). Tools wrappers that
+ * host a direct ControlRow get the same pad; Card / Collapsible form hosts
+ * keep their own content-inset. Live: `#layouts-demo-navigation-drawer`.
+ */
+.fynns-nav-drawer-body > .fynns-control-row,
+.fynns-nav-drawer-body > *:has(> .fynns-control-row) > .fynns-control-row {
+  box-sizing: border-box;
+  padding-inline-start: var(--fynns-navdrawer-item-pad-inline-start);
+  padding-inline-end: 0;
+}
+
+/*
+ * Mode `--toolbar-end` strip (≥ **0.5.143** start; **end flush ≥ 0.5.228**;
+ * IconButton **sm** clamp ≥ **0.5.235**): start inset matches Item labels;
+ * **trailing** edge is the destination **pill outer** (body content edge) —
+ * same as primary Plus, preference Switch, and Item pill outer. Do **not**
+ * re-apply `item-pad-inline-end` here (that inset Plus ~16dp short of the
+ * pill). Cluster stays full-width + `justify-content: flex-end`.
+ *
+ * Density: drawer chrome tools are **sm** (**32dp**) — never default **md**
+ * (**40dp**). Matches destination Item height band without loud 40dp disks
+ * beside 40dp pills; consumer `size` prop cannot reintroduce md. Live:
+ * `#layouts-demo-navigation-drawer`.
+ */
+.fynns-nav-drawer-body > .fynns-control-cluster--toolbar-end,
+.fynns-nav-drawer-body
+  > *:has(> .fynns-control-cluster--toolbar-end)
+  > .fynns-control-cluster--toolbar-end {
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline-start: var(--fynns-navdrawer-item-pad-inline-start);
+  padding-inline-end: 0;
+}
+
+.fynns-nav-drawer-body .fynns-control-cluster--toolbar-end .fynns-btn--icon {
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+}
+
+.fynns-nav-drawer-body .fynns-control-cluster--toolbar-end .fynns-btn--icon svg {
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+}
+
+/*
+ * Session / history **New chat** (≥ **0.5.256**; ghost / no border ≥ **0.5.257**):
+ * ChatGPT-style full-width labeled create row. Direct drawer-body child;
+ * search-gap peer (not Item section-gap). Leading Plus + label; optional
+ * trailing More (sm). Idle = transparent (no stroke); hover/press/focus =
+ * Item-like state-layer wash. Do **not** restyle in consumers — use
+ * `NavigationDrawerNewChat`. Live: `#sandbox-navdrawer-session-chrome`.
+ */
+.fynns-nav-drawer-new-chat {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-layout-control-cluster-gap);
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+  /* Same sm disk as Item trailing / --toolbar-end (≥ 0.5.235). */
+  --fynns-navdrawer-end-action-disk: 2rem;
+}
+
+.fynns-nav-drawer-new-chat-trigger {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-navdrawer-item-gap);
+  min-width: 0;
+  min-height: var(--fynns-navdrawer-item-height);
+  height: var(--fynns-navdrawer-item-height);
+  margin: 0;
+  padding-inline-start: var(--fynns-navdrawer-item-pad-inline-start);
+  padding-inline-end: var(--fynns-navdrawer-item-pad-inline-end);
+  border: 0;
+  border-radius: var(--fynns-radius-3xl);
+  background: transparent;
+  color: var(--fynns-color-text);
+  font: inherit;
+  font-weight: var(--fynns-font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background var(--fynns-duration-fast) var(--fynns-ease-standard),
+    color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-nav-drawer-new-chat-trigger:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    transparent
+  );
+}
+
+.fynns-nav-drawer-new-chat-trigger:active:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-pressed),
+    transparent
+  );
+}
+
+.fynns-nav-drawer-new-chat-trigger:focus-visible {
+  outline: none;
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-focus),
+    transparent
+  );
+}
+
+.fynns-nav-drawer-new-chat-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fynns-nav-drawer-new-chat-trailing {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.fynns-nav-drawer-new-chat-trailing .fynns-btn--icon {
+  width: var(--fynns-navdrawer-end-action-disk);
+  height: var(--fynns-navdrawer-end-action-disk);
+  min-width: var(--fynns-navdrawer-end-action-disk);
+  min-height: var(--fynns-navdrawer-end-action-disk);
+  padding: 0;
+}
+
+.fynns-nav-drawer-new-chat-trailing .fynns-btn--icon svg {
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+}
+
+/*
+ * Mistaken **top-level** destination wrap only — Card / Collapsible / Dialog
+ * form hosts inside the drawer keep `--fynns-layout-unit-stack-gap` (16dp).
+ * Descendant remap (pre-0.5.125) kissed stacked Collapsible shells (~4dp).
+ */
+.fynns-nav-drawer-body > .fynns-unit-stack {
+  gap: var(--fynns-navdrawer-section-gap);
+}
+
+.fynns-nav-drawer-section-headline {
+  box-sizing: border-box;
+  padding-block: var(--fynns-navdrawer-headline-pad-block);
+  padding-inline: var(--fynns-navdrawer-headline-pad-inline);
+  font-size: var(--fynns-navdrawer-headline-size);
+  font-weight: var(--fynns-font-weight-semibold);
+  line-height: var(--fynns-navdrawer-headline-line);
+  color: var(--fynns-color-text-muted);
+}
+
+/* First body section titles share the sheet title's 24dp edge clearance.
+ * Count sheet and scrollport pads exactly once. */
+.fynns-nav-drawer-body > .fynns-nav-drawer-section-headline:first-child {
+  padding-block-start: max(0px, calc(
+    var(--fynns-navdrawer-title-edge-inset) - var(--fynns-navdrawer-pad-block) -
+      var(--fynns-navdrawer-body-pad-block-start)
+  ));
+}
+
+/* Divider -> title is a section boundary, not a 4dp destination gap.
+ * Headline padding participates in the total 16dp line-box clearance. */
+.fynns-nav-drawer-body > .fynns-divider + .fynns-nav-drawer-section-headline {
+  margin-block-start: max(0px, calc(
+    var(--fynns-navdrawer-title-divider-gap) - var(--fynns-navdrawer-headline-pad-block)
+  ));
+}

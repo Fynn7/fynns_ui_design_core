@@ -7,7 +7,7 @@
 | 路径 | 用途 |
 |------|------|
 | `src/index.ts` | 公开 barrel（只导出 sandbox 演示过的符号） |
-| `src/primitives/` | 组件实现；样式在 `src/primitives/css/<domain>.css` |
+| `src/primitives/` | 组件实现；样式在 `src/primitives/css/<domain>.css`，chrome / content / chat 三域在 `css/<domain>/<组件>.css`；新文件须加进 `primitives.css`（顺序即层叠） |
 | `src/theme/tokens.ts` → `theme.css` | token 源 → `npm run gen:theme` 生成 |
 | `examples/sandbox/` | 活示例 = 公开表面（`GlobalsPage.tsx` 300 KB，**勿整读**） |
 | `llm/`、`docs/design-system/` | 消费契约、条约索引、设计 SoT 子页 |

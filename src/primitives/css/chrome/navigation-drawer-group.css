@@ -1,0 +1,194 @@
+/* Domain: chrome — NavigationDrawerGroup, nested indent */
+
+/*
+ * Collapsible Cursor-style group: trigger matches item geometry; nested group
+ * titles and items step in by `--fynns-navdrawer-group-indent` per level.
+ * NavigationDrawerGroup sets `--fynns-navdrawer-depth` inline (0 = top level).
+ * Live: `#layouts-demo-nav-drawer-nested-groups`.
+ */
+.fynns-nav-drawer-group {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* Open group: same 4dp between trigger ↔ body as Item↔Item inside the body. */
+.fynns-nav-drawer-group--open {
+  gap: var(--fynns-navdrawer-section-gap);
+}
+
+.fynns-nav-drawer-group-trigger {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-navdrawer-item-gap);
+  width: 100%;
+  min-height: var(--fynns-navdrawer-item-height);
+  height: var(--fynns-navdrawer-item-height);
+  margin: 0;
+  /* padding-inline-start: nesting indent rule below. */
+  padding-inline-end: var(--fynns-navdrawer-item-pad-inline-end);
+  border: 0;
+  border-radius: var(--fynns-radius-3xl);
+  background: transparent;
+  color: var(--fynns-color-text-muted);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background var(--fynns-duration-fast) var(--fynns-ease-standard),
+    color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-nav-drawer-group-trigger:hover:not(.fynns-nav-drawer-group-trigger--active) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    transparent
+  );
+  color: var(--fynns-color-text);
+}
+
+.fynns-nav-drawer-group-trigger:active:not(.fynns-nav-drawer-group-trigger--active) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-pressed),
+    transparent
+  );
+}
+
+.fynns-nav-drawer-group-trigger:focus-visible:not(.fynns-nav-drawer-group-trigger--active) {
+  outline: none;
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-focus),
+    transparent
+  );
+  color: var(--fynns-color-text);
+}
+
+/* Collapsed group with an active leaf — same pill as NavigationDrawerItem. */
+.fynns-nav-drawer-group-trigger--active {
+  background: var(--fynns-color-secondary-container);
+  color: var(--fynns-color-on-secondary-container);
+}
+
+.fynns-nav-drawer-group-trigger--active:hover {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-hover),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-nav-drawer-group-trigger--active:active {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-pressed),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-nav-drawer-group-trigger--active:focus-visible {
+  outline: none;
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-focus),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-nav-drawer-group-chevron {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--fynns-navdrawer-icon-size);
+  height: var(--fynns-navdrawer-icon-size);
+  margin-inline-start: auto;
+  color: inherit;
+  transition: transform var(--fynns-duration-base) var(--fynns-ease-emphasized);
+}
+
+.fynns-nav-drawer-group-chevron > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Collapsed = `>`; open rotates to point down. */
+.fynns-nav-drawer-group--open > .fynns-nav-drawer-group-trigger .fynns-nav-drawer-group-chevron {
+  transform: rotate(90deg);
+}
+
+.fynns-nav-drawer-group-body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-navdrawer-section-gap);
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* Slots the nested rows of this drawer share; reserved for every row so that
+ * siblings with and without them stop indenting at the same level. The end
+ * slot holds either the group chevron or a badge / ring / action, never both. */
+.fynns-nav-drawer-body:has(.fynns-nav-drawer-group-body .fynns-nav-drawer-icon) {
+  --fynns-navdrawer-nested-icon-slot: calc(
+    var(--fynns-navdrawer-icon-size) + var(--fynns-navdrawer-item-gap)
+  );
+}
+
+.fynns-nav-drawer-body:has(
+    .fynns-nav-drawer-group-body
+      :is(.fynns-nav-drawer-badge, .fynns-nav-drawer-running, .fynns-nav-drawer-item-trailing)
+  ) {
+  --fynns-navdrawer-nested-end-slot: calc(
+    var(--fynns-navdrawer-item-height) + var(--fynns-navdrawer-item-gap)
+  );
+}
+
+/*
+ * Indent = one step per level, capped at the last whole step that still leaves
+ * `group-label-min` for the label. Deeper rows stay on that step (their
+ * parent's indent). `100%` is the row width: rows stay full-bleed, only their
+ * start padding moves.
+ */
+.fynns-nav-drawer-group-trigger,
+.fynns-nav-drawer-group-body .fynns-nav-drawer-item {
+  --fynns-navdrawer-indent-reserve: calc(
+    var(--fynns-navdrawer-item-pad-inline-start) +
+      var(--fynns-navdrawer-item-pad-inline-end) +
+      var(--fynns-navdrawer-group-label-min) +
+      var(--fynns-navdrawer-nested-icon-slot, 0px) +
+      var(
+        --fynns-navdrawer-nested-end-slot,
+        var(--fynns-navdrawer-icon-size) + var(--fynns-navdrawer-item-gap)
+      )
+  );
+  padding-inline-start: calc(
+    var(--fynns-navdrawer-item-pad-inline-start) +
+      max(
+        0px,
+        min(
+          var(--fynns-navdrawer-depth, 0) * var(--fynns-navdrawer-group-indent),
+          round(
+            down,
+            100% - var(--fynns-navdrawer-indent-reserve),
+            var(--fynns-navdrawer-group-indent)
+          )
+        )
+      )
+  );
+}
+
+/* The running ring mirrors one step at any depth, so deep rows keep label room. */
+.fynns-nav-drawer-group-body .fynns-nav-drawer-item {
+  --fynns-navdrawer-item-start-inset: calc(
+    var(--fynns-navdrawer-item-pad-inline-start) + var(--fynns-navdrawer-group-indent)
+  );
+}

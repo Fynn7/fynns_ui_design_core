@@ -1,0 +1,124 @@
+/* Domain: chat — ChatComposer labeled menus, collapsed order and spacing */
+
+/*
+ * Labeled Menu triggers — never mid-glyph spill past the capsule
+ * (≥ **0.5.288**). OverflowTip still owns the full label. Icon-only menus /
+ * IconButtons stay fixed.
+ *
+ * Labeled Menus are **content-first** (`0 1 auto` + `fit-content`) so short
+ * volume / model ids hug the chevron — no empty pad between glyphs and
+ * trailing caret (≥ **0.5.300**). Soft floor is
+ * `min(menu-min, max-content)` so short labels stay content-sized while long
+ * ones still refuse to crush below the min when flex-shrinking. Caps stay
+ * `--fynns-chat-composer-leading-menu-max` (+ narrow). Triggers are
+ * `width: auto; max-width: 100%` (not `width: 100%`) so a grown flex parent
+ * cannot invent mid-capsule whitespace.
+ */
+.fynns-chat-composer-leading .fynns-menu-root:has(.fynns-menu-trigger-label) {
+  flex: 0 1 auto;
+  width: fit-content;
+  min-width: min(
+    var(--fynns-chat-composer-leading-menu-min),
+    max-content
+  );
+  max-width: var(--fynns-chat-composer-leading-menu-max);
+  overflow: hidden;
+}
+
+.fynns-chat-composer-primary-slot
+  .fynns-menu-root:has(.fynns-menu-trigger-label) {
+  flex: 0 1 auto;
+  width: fit-content;
+  min-width: min(
+    var(--fynns-chat-composer-leading-menu-min),
+    max-content
+  );
+  max-width: var(--fynns-chat-composer-leading-menu-max);
+  overflow: hidden;
+}
+
+/* ~365px landing hosts: tighter menu ceiling + floor so draft stays readable. */
+@container fynns-chat-composer (max-width: 26rem) {
+  .fynns-chat-composer-leading .fynns-menu-root:has(.fynns-menu-trigger-label),
+  .fynns-chat-composer-primary-slot
+    .fynns-menu-root:has(.fynns-menu-trigger-label) {
+    min-width: min(
+      var(--fynns-chat-composer-leading-menu-min-narrow),
+      max-content
+    );
+    max-width: var(--fynns-chat-composer-leading-menu-max-narrow);
+  }
+}
+
+.fynns-chat-composer-leading
+  .fynns-menu-root:has(.fynns-menu-trigger-label)
+  > .fynns-menu-trigger-btn,
+.fynns-chat-composer-primary-slot
+  .fynns-menu-root:has(.fynns-menu-trigger-label)
+  > .fynns-menu-trigger-btn {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  justify-content: flex-start;
+}
+
+/* Label hugs glyphs — do not flex-grow into empty space before the chevron. */
+.fynns-chat-composer-leading
+  .fynns-menu-root:has(.fynns-menu-trigger-label)
+  .fynns-menu-trigger-label,
+.fynns-chat-composer-primary-slot
+  .fynns-menu-root:has(.fynns-menu-trigger-label)
+  .fynns-menu-trigger-label {
+  flex: 0 1 auto;
+}
+
+.fynns-chat-composer-leading .fynns-menu-root:has(.fynns-btn--icon),
+.fynns-chat-composer-leading > .fynns-btn--icon,
+.fynns-chat-composer-leading > .fynns-tooltip-trigger,
+.fynns-chat-composer-primary-slot .fynns-menu-root:has(.fynns-btn--icon),
+.fynns-chat-composer-primary-slot > .fynns-btn--icon,
+.fynns-chat-composer-primary-slot > .fynns-tooltip-trigger {
+  flex: 0 0 auto;
+  min-width: auto;
+  max-width: none;
+}
+
+/* Collapsed display:contents order — leading | text | primary. */
+.fynns-chat-composer-leading {
+  order: 1;
+}
+
+.fynns-chat-composer-primary-slot {
+  order: 3;
+  /* Keep Send at the end, including expanded toolbars with no leading item. */
+  margin-inline-start: auto;
+}
+
+/*
+ * Collapsed optical rhythm (hard): leading visual mass is the **glyph**, not
+ * the 32dp hit box. Body `composer-gap` alone makes field→filled Send disk
+ * match IconButton→field (too tight vs glyph→field). Add `glyph-inset` so
+ * field→primary disk == leading glyph→field. Expanded toolbar is
+ * space-between — do not apply. Spec: llm/CHAT_COMPOSER_LAYOUT.md.
+ */
+.fynns-chat-composer-shell:not([data-expanded]) .fynns-chat-composer-primary-slot {
+  padding-inline-start: var(--fynns-chat-composer-glyph-inset);
+}
+
+.fynns-chat-composer-shell[data-expanded] .fynns-chat-composer-leading,
+.fynns-chat-composer-shell[data-expanded] .fynns-chat-composer-primary-slot {
+  order: unset;
+}
+
+/* Expanded: leading takes free start space; labeled menus still cap+ellipsis. */
+.fynns-chat-composer-shell[data-expanded] .fynns-chat-composer-leading {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-chat-composer-shell {
+    transition: none;
+  }
+}

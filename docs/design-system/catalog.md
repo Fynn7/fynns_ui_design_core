@@ -459,5 +459,6 @@ Theme exports (`applyFynnsThemeMode`, tokens, scrollbar helpers) remain public.
 (`src/primitives/statusTreeOpen.ts` / `useStatusTreeOpen.ts`), and ChatActivity
 stream timing (`src/primitives/chatActivityPolicy.ts`) are **internal**. Domain
 CSS lives
-under `src/primitives/css/` — `primitives.css` only `@import`s (see CONTEXT.md
+under `src/primitives/css/` (`chrome/`, `content/` and `chat/` hold one file per
+component) — `primitives.css` only `@import`s (see CONTEXT.md
 **Architecture seams**).

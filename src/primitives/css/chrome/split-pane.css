@@ -1,0 +1,90 @@
+/* Domain: chrome — SplitPane */
+/* ---------- SplitPane (in-content resizable two panes) ---------- */
+.fynns-split {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+}
+
+.fynns-split--vertical {
+  flex-direction: column;
+}
+
+.fynns-split-pane {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.fynns-split-pane--start {
+  flex: 0 0 var(--fynns-split-size, 50%);
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.fynns-split--vertical > .fynns-split-pane--start {
+  max-width: none;
+}
+
+.fynns-split-pane--end {
+  flex: 1 1 0;
+  min-width: var(--fynns-split-min-end);
+}
+
+.fynns-split--vertical > .fynns-split-pane--end {
+  min-width: 0;
+  min-height: var(--fynns-split-min-end);
+}
+
+.fynns-split-handle {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 var(--fynns-split-handle-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.fynns-split--vertical > .fynns-split-handle {
+  cursor: row-resize;
+}
+
+.fynns-split-handle::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: transparent;
+}
+
+.fynns-split--horizontal > .fynns-split-handle::before {
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: calc(3 * var(--fynns-border-hairline));
+  transform: translateX(-50%);
+}
+
+.fynns-split--vertical > .fynns-split-handle::before {
+  inset-inline: 0;
+  inset-block-start: 50%;
+  height: calc(3 * var(--fynns-border-hairline));
+  transform: translateY(-50%);
+}
+
+.fynns-split-handle:hover::before,
+.fynns-split[data-resizing="true"] > .fynns-split-handle::before {
+  background: var(--fynns-color-border);
+}
+
+.fynns-split-handle:focus-visible {
+  outline: var(--fynns-focus-ring-width) solid var(--fynns-color-focus);
+  outline-offset: calc(-1 * var(--fynns-focus-ring-width));
+}

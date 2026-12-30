@@ -303,13 +303,10 @@ export function scanConsumerImports(pkgRoot) {
  * Verify a single name with: node scripts/api.mjs --tokens "<name>". */
 export function collectCoreTokenNames(coreRoot) {
   const names = new Set();
-  const files = [path.join(coreRoot, "src", "theme", "theme.css")];
-  const cssDir = path.join(coreRoot, "src", "primitives", "css");
-  let entries = [];
-  try { entries = fs.readdirSync(cssDir, { withFileTypes: true }); } catch { /* optional */ }
-  for (const ent of entries) {
-    if (ent.isFile() && ent.name.endsWith(".css")) files.push(path.join(cssDir, ent.name));
-  }
+  const files = [
+    path.join(coreRoot, "src", "theme", "theme.css"),
+    ...walkFiles(path.join(coreRoot, "src", "primitives", "css"), (p) => p.endsWith(".css")),
+  ];
   for (const file of files) {
     let text = "";
     try { text = fs.readFileSync(file, "utf8"); } catch { continue; }

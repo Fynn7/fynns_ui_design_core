@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readPrimitivesCss } from "./primitives-css.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cssPath = path.join(root, "src/primitives/css/overlays.css");
@@ -104,11 +105,13 @@ if (/fynns-menu-trigger-leading/.test(iconOnlyBranch[0].split(") : (")[0] ?? "")
   fail("iconOnly branch must not render .fynns-menu-trigger-leading.");
 }
 
-const chromePath = path.join(root, "src/primitives/css/chrome.css");
-const chrome = fs.readFileSync(chromePath, "utf8");
+const allCss = readPrimitivesCss(root);
+if (!/\.fynns-menu-trigger-label\s*>\s*\.fynns-overflow-tip[^{}]*\{/.test(allCss)) {
+  fail("missing .fynns-menu-trigger-label > .fynns-overflow-tip rule in src/primitives/css.");
+}
 if (
   /\.fynns-menu-trigger-label\s*>\s*\.fynns-overflow-tip[^{]*\{[^}]*(?<![-\w])width:\s*0/s.test(
-    chrome,
+    allCss,
   )
 ) {
   fail(

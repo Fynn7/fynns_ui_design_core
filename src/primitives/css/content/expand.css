@@ -1,0 +1,56 @@
+/* Domain: content — Shared disclosure motion (.fynns-expand) */
+
+/*
+ * Shared disclosure motion: reveal ink with a true fade, never by dragging
+ * an overflow edge through visible copy. Opening snaps the layout row
+ * open immediately and fades content in over base — morphing 0fr→1fr
+ * under an overflow clip would wipe top-to-bottom and read as a bounce.
+ * Closing runs shorter than opening (M3 exit < enter): the row shrinks
+ * 1fr→0fr while the ink fades out, both over fast, so collapse glides
+ * shut instead of fading in place and snapping at the end.
+ * Keeping this on the direct inner makes Collapsible, chat disclosures,
+ * List detail, Tree, SearchBar/Autocomplete, and NavigationDrawer agree.
+ */
+.fynns-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  max-width: 100%;
+  transition: grid-template-rows var(--fynns-duration-fast) var(--fynns-ease-out);
+}
+
+.fynns-expand[data-state="open"] {
+  grid-template-rows: 1fr;
+  transition: none;
+}
+
+.fynns-expand-inner {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fynns-expand > .fynns-expand-inner {
+  opacity: 0;
+  transition: opacity var(--fynns-duration-base) var(--fynns-ease-out);
+}
+
+.fynns-expand[data-state="open"] > .fynns-expand-inner {
+  opacity: 1;
+}
+
+/* Exit fade matches the fast close settle above. */
+.fynns-expand:not([data-state="open"]) > .fynns-expand-inner {
+  transition: opacity var(--fynns-duration-fast) var(--fynns-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-expand,
+  .fynns-expand > .fynns-expand-inner,
+  .fynns-expand:not([data-state="open"]) > .fynns-expand-inner,
+  .fynns-collapsible-chevron,
+  .fynns-collapsible-icon,
+  .fynns-collapsible-head::before {
+    transition: none;
+  }
+}

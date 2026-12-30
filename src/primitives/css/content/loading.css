@@ -1,0 +1,106 @@
+/* Domain: content — LoadingSpinner, LoadingSkeleton */
+
+/* ---------- Loading ---------- */
+.fynns-loading-spinner {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Permanently archived / deprecated: legacy Button and text-based waits only. */
+.fynns-loading-spinner--sm { width: var(--fynns-layout-loading-ring-sm); height: var(--fynns-layout-loading-ring-sm); }
+.fynns-loading-spinner--md { width: var(--fynns-layout-loading-ring-md); height: var(--fynns-layout-loading-ring-md); }
+.fynns-loading-spinner--lg { width: var(--fynns-layout-loading-ring-lg); height: var(--fynns-layout-loading-ring-lg); }
+.fynns-loading-spinner-ring {
+  width: 100%;
+  height: 100%;
+  border: var(--fynns-layout-loading-ring-stroke) solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--fynns-radius-round);
+  animation: fynns-spin var(--fynns-duration-loading-spin) linear infinite;
+}
+
+.fynns-loading-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-layout-skeleton-row-gap);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  --fynns-skeleton-height: var(--fynns-layout-skeleton-line-md);
+  --fynns-skeleton-fill: var(--fynns-color-skeleton-base);
+  --fynns-skeleton-peak: var(--fynns-color-skeleton-highlight);
+}
+
+.fynns-loading-skeleton--sm { --fynns-skeleton-height: var(--fynns-layout-skeleton-line-sm); }
+.fynns-loading-skeleton--lg { --fynns-skeleton-height: var(--fynns-layout-skeleton-line-lg); }
+
+.fynns-loading-skeleton-bar {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--fynns-skeleton-height);
+  border-radius: var(--fynns-radius-pill);
+  background-color: var(--fynns-skeleton-fill);
+  background-image: linear-gradient(90deg,
+    var(--fynns-skeleton-fill) 0%, var(--fynns-skeleton-fill) 30%,
+    var(--fynns-skeleton-peak) 50%,
+    var(--fynns-skeleton-fill) 70%, var(--fynns-skeleton-fill) 100%);
+  background-size: 400% 100%;
+  animation: fynns-chat-thinking-shimmer var(--fynns-duration-thinking-shimmer) linear infinite;
+}
+
+.fynns-loading-skeleton--text > .fynns-loading-skeleton-bar:nth-child(3n + 1) {
+  width: 58%;
+}
+.fynns-loading-skeleton--text > .fynns-loading-skeleton-bar:nth-child(3n + 2) {
+  width: 82%;
+}
+
+.fynns-loading-skeleton--block {
+  height: var(--fynns-layout-skeleton-block-height);
+}
+.fynns-loading-skeleton--block > .fynns-loading-skeleton-bar {
+  height: 100%;
+  border-radius: var(--fynns-radius-sm);
+}
+.fynns-loading-skeleton--fill {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.fynns-loading-skeleton--text.fynns-loading-skeleton--fill {
+  justify-content: space-between;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-loading-spinner-ring { animation: none; }
+  .fynns-loading-skeleton-bar {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/*
+ * Same trap for nested CircularProgress (consumer anti-pattern: swap IconButton
+ * children instead of `loading`). Prefer `loading` — the archived ring is retained only for compatibility.
+ * ≥ **0.5.217**: on-accent / on-danger stroke so the ring is not accent-on-accent.
+ */
+.fynns-btn--primary .fynns-circular-progress,
+.fynns-btn--danger /* Permanently archived / deprecated loading ring. Compatibility only;
+ * strongly discouraged for consumers. New UI reserves content-position skeletons. */
+.fynns-circular-progress {
+  color: currentColor;
+}
+
+.fynns-btn--primary .fynns-circular-progress-track,
+.fynns-btn--danger .fynns-circular-progress-track {
+  stroke: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+@keyframes fynns-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

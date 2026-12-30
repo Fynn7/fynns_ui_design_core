@@ -1,0 +1,557 @@
+/* Domain: content — DatePicker, DateRangePicker */
+
+/* —— DatePicker (M3 calendar) ———————————————————————————————— */
+
+.fynns-datepicker {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* Preferred 7×day + gaps + pads; shrink with the parent instead of clipping. */
+  width: min(
+    100%,
+    calc(
+      7 * var(--fynns-datepicker-day-size) + 6 * var(--fynns-datepicker-gap) +
+        2 * var(--fynns-datepicker-pad-inline)
+    )
+  );
+  min-width: 0;
+  padding-block: var(--fynns-datepicker-pad-block);
+  padding-inline: var(--fynns-datepicker-pad-inline);
+  border-radius: var(--fynns-radius-lg);
+  background: var(--fynns-color-surface-2);
+  color: var(--fynns-color-text);
+  box-shadow: var(--fynns-shadow-md);
+}
+
+.fynns-datepicker--disabled {
+  opacity: var(--fynns-opacity-muted);
+  pointer-events: none;
+}
+
+.fynns-datepicker-header {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--fynns-datepicker-gap);
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--fynns-datepicker-header-min-height);
+  margin-block-end: var(--fynns-space-xs);
+}
+
+.fynns-datepicker-title {
+  grid-column: 1 / span 5;
+  margin: 0;
+  min-width: 0;
+  /* Optical align with centered weekday/day glyphs in column 1. */
+  padding-inline-start: calc(
+    (var(--fynns-datepicker-day-size) - 1em) / 2
+  );
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fynns-font-size-md);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-line-height-snug);
+  color: var(--fynns-color-text);
+}
+
+/* Children (tooltip triggers) occupy day columns 6–7 via the header grid. */
+.fynns-datepicker-nav {
+  display: contents;
+}
+
+/*
+ * Nav sits in day columns 6–7: button box = day cell (40dp). Hover/pressed
+ * disc uses `--fynns-appbar-action-hover-size` (36dp) — slightly under the
+ * 40dp day cell, 20dp glyph, not glued to the icon.
+ */
+.fynns-datepicker-nav .fynns-tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  height: auto;
+}
+
+.fynns-datepicker-nav .fynns-btn.fynns-btn--icon {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border-radius: var(--fynns-radius-round);
+}
+
+.fynns-datepicker-nav .fynns-btn.fynns-btn--icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--fynns-appbar-action-hover-size);
+  height: var(--fynns-appbar-action-hover-size);
+  transform: translate(-50%, -50%);
+  border-radius: var(--fynns-radius-round);
+  background: transparent;
+  pointer-events: none;
+  z-index: -1;
+  transition: background var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-datepicker-nav .fynns-btn.fynns-btn--icon:hover:not(:disabled),
+.fynns-datepicker-nav .fynns-btn.fynns-btn--icon:active:not(:disabled) {
+  background: transparent;
+}
+
+.fynns-datepicker-nav .fynns-btn.fynns-btn--icon:hover:not(:disabled)::before {
+  background: var(--fynns-color-surface-hover);
+}
+
+.fynns-datepicker-nav .fynns-btn.fynns-btn--icon:active:not(:disabled)::before {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-pressed),
+    transparent
+  );
+}
+
+.fynns-datepicker-weekdays,
+.fynns-datepicker-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--fynns-datepicker-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+.fynns-datepicker-weekday {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  height: auto;
+  font-size: var(--fynns-datepicker-weekday-font);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: 1;
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-datepicker-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-datepicker-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+.fynns-datepicker-day {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: var(--fynns-border-hairline) solid transparent;
+  border-radius: var(--fynns-radius-round);
+  background: transparent;
+  color: var(--fynns-color-text);
+  font: inherit;
+  font-size: var(--fynns-font-size-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fynns-datepicker-day-label {
+  position: relative;
+  z-index: 1;
+}
+
+.fynns-datepicker-day--outside {
+  color: var(--fynns-color-text-muted);
+}
+
+/* Mute only the numeral by default. In-range outside cells additionally use a
+   quieter strip fill (see range rules below). */
+.fynns-datepicker-day--outside .fynns-datepicker-day-label {
+  opacity: 0.55;
+}
+
+.fynns-datepicker-day:hover:not(:disabled):not(.fynns-datepicker-day--selected):not(
+  .fynns-datepicker-day--range-start
+):not(.fynns-datepicker-day--range-end):not(.fynns-datepicker-day--in-range):not(
+  .fynns-datepicker-day--range-preview
+) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    transparent
+  );
+}
+
+.fynns-datepicker-day:active:not(:disabled):not(.fynns-datepicker-day--selected):not(
+  .fynns-datepicker-day--range-start
+):not(.fynns-datepicker-day--range-end):not(.fynns-datepicker-day--in-range):not(
+  .fynns-datepicker-day--range-preview
+) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-pressed),
+    transparent
+  );
+}
+
+.fynns-datepicker-day:focus-visible {
+  outline: var(--fynns-focus-ring-width) solid var(--fynns-color-focus);
+  outline-offset: var(--fynns-focus-ring-offset-control);
+}
+
+.fynns-datepicker-day--today:not(.fynns-datepicker-day--selected):not(
+  .fynns-datepicker-day--range-start
+):not(.fynns-datepicker-day--range-end) {
+  border-color: var(--fynns-color-accent);
+  color: var(--fynns-color-accent);
+}
+
+.fynns-datepicker-day--selected {
+  background: var(--fynns-color-accent);
+  color: var(--fynns-color-on-accent);
+  border-color: transparent;
+}
+
+.fynns-datepicker-day--selected:hover:not(:disabled) {
+  background: var(--fynns-color-accent-hover);
+}
+
+.fynns-datepicker-day--selected:active:not(:disabled) {
+  background: var(--fynns-color-accent-active);
+}
+
+/*
+ * Date range: continuous horizontal strip (M3). Column tracks absorb the
+ * usual day-gap into equal 1fr cells (gap: 0). Day hairline borders are zeroed
+ * in range mode — otherwise ::before (padding-box) leaves a visible seam
+ * between adjacent cells. Bars also overlap 1px trailing to kill subpixel
+ * cracks. Start/end keep a day-size accent disc centered in the wider cell.
+ * Row wraps stay separate strips (round on first/last cell of the row).
+ */
+.fynns-datepicker--range .fynns-datepicker-header,
+.fynns-datepicker--range .fynns-datepicker-weekdays,
+.fynns-datepicker--range .fynns-datepicker-row {
+  gap: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.fynns-datepicker--range .fynns-datepicker-day,
+.fynns-datepicker--range .fynns-datepicker-weekday {
+  width: 100%;
+}
+
+/* Hairline borders would show as cracks between abutting range bars. */
+.fynns-datepicker--range .fynns-datepicker-day {
+  border-width: 0;
+}
+
+/* Today cue without reintroducing a layout border. */
+.fynns-datepicker--range
+  .fynns-datepicker-day--today:not(.fynns-datepicker-day--selected):not(
+    .fynns-datepicker-day--range-start
+  ):not(.fynns-datepicker-day--range-end) {
+  box-shadow: inset 0 0 0 var(--fynns-border-hairline) var(--fynns-color-accent);
+}
+
+.fynns-datepicker--range .fynns-datepicker-day--range-start,
+.fynns-datepicker--range .fynns-datepicker-day--range-end,
+.fynns-datepicker--range .fynns-datepicker-day--in-range,
+.fynns-datepicker--range .fynns-datepicker-day--range-preview {
+  background: transparent;
+  border-radius: 0;
+  z-index: 0;
+  overflow: visible;
+}
+
+.fynns-datepicker--range .fynns-datepicker-day--range-start,
+.fynns-datepicker--range .fynns-datepicker-day--range-end {
+  color: var(--fynns-color-on-accent);
+  z-index: 1;
+}
+
+.fynns-datepicker--range .fynns-datepicker-day--in-range,
+.fynns-datepicker--range .fynns-datepicker-day--range-preview {
+  color: var(--fynns-color-on-secondary-container);
+}
+
+/*
+ * Outside days in a range stay visually “other month”: muted numerals and a
+ * quieter strip fill — not the same ink/bar as in-month in-range cells.
+ */
+.fynns-datepicker--range
+  .fynns-datepicker-day--outside.fynns-datepicker-day--in-range
+  .fynns-datepicker-day-label,
+.fynns-datepicker--range
+  .fynns-datepicker-day--outside.fynns-datepicker-day--range-preview
+  .fynns-datepicker-day-label {
+  opacity: 0.55;
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-datepicker--range
+  .fynns-datepicker-day--outside.fynns-datepicker-day--range-start
+  .fynns-datepicker-day-label,
+.fynns-datepicker--range
+  .fynns-datepicker-day--outside.fynns-datepicker-day--range-end
+  .fynns-datepicker-day-label {
+  opacity: 0.78;
+  color: var(--fynns-color-on-accent);
+}
+
+.fynns-datepicker--range
+  .fynns-datepicker-day--outside.fynns-datepicker-day--in-range::before,
+.fynns-datepicker--range
+  .fynns-datepicker-day--outside.fynns-datepicker-day--range-preview::before,
+.fynns-datepicker--range
+  .fynns-datepicker-day--outside.fynns-datepicker-day--range-start:not(
+    .fynns-datepicker-day--range-end
+  )::before,
+.fynns-datepicker--range
+  .fynns-datepicker-day--outside.fynns-datepicker-day--range-end:not(
+    .fynns-datepicker-day--range-start
+  )::before {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-secondary-container) 40%,
+    var(--fynns-color-surface-1)
+  );
+}
+
+.fynns-datepicker--range .fynns-datepicker-day--in-range::before,
+.fynns-datepicker--range .fynns-datepicker-day--range-preview::before,
+.fynns-datepicker--range
+  .fynns-datepicker-day--range-start:not(.fynns-datepicker-day--range-end)::before,
+.fynns-datepicker--range
+  .fynns-datepicker-day--range-end:not(.fynns-datepicker-day--range-start)::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset-block: 0;
+  background: var(--fynns-color-secondary-container);
+  pointer-events: none;
+}
+
+/*
+ * Middle / start bars: full width + 1px trailing overlap so fractional track
+ * widths never leave a hairline of the surface between cells.
+ */
+.fynns-datepicker--range .fynns-datepicker-day--in-range::before,
+.fynns-datepicker--range .fynns-datepicker-day--range-preview::before {
+  inset-inline-start: 0;
+  inset-inline-end: -1px;
+}
+
+.fynns-datepicker--range
+  .fynns-datepicker-day--range-start:not(.fynns-datepicker-day--range-end)::before {
+  inset-inline-start: 50%;
+  inset-inline-end: -1px;
+}
+
+/*
+ * End bar: from cell start through disc center. Overlap 1px past center so the
+ * opaque accent disc does not leave a dark crack against the previous cell.
+ */
+.fynns-datepicker--range
+  .fynns-datepicker-day--range-end:not(.fynns-datepicker-day--range-start)::before {
+  inset-inline-start: 0;
+  inset-inline-end: calc(50% - 1px);
+}
+
+/* Do not spill past the row's trailing edge. */
+.fynns-datepicker-row
+  > .fynns-datepicker-day--in-range:last-child::before,
+.fynns-datepicker-row
+  > .fynns-datepicker-day--range-preview:last-child::before,
+.fynns-datepicker-row
+  > .fynns-datepicker-day--range-start:last-child:not(
+    .fynns-datepicker-day--range-end
+  )::before {
+  inset-inline-end: 0;
+}
+
+/* Keep the strip flush into a same-row range-end (no rounded “pill end”). */
+.fynns-datepicker--range
+  .fynns-datepicker-day--in-range:has(+ .fynns-datepicker-day--range-end)::before,
+.fynns-datepicker--range
+  .fynns-datepicker-day--range-preview:has(+ .fynns-datepicker-day--range-end)::before {
+  inset-inline-end: -1px;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.fynns-datepicker--range
+  .fynns-datepicker-day--range-start:has(+ .fynns-datepicker-day--range-end)::before {
+  inset-inline-end: -1px;
+}
+
+/* Accent discs: never exceed the cell (narrow dialog hosts used to keep a
+ * fixed day-size disc → overflow + body scrollbar). */
+.fynns-datepicker--range .fynns-datepicker-day--range-start::after,
+.fynns-datepicker--range .fynns-datepicker-day--range-end::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(100%, var(--fynns-datepicker-day-size));
+  height: min(100%, var(--fynns-datepicker-day-size));
+  translate: -50% -50%;
+  border-radius: var(--fynns-radius-round);
+  background: var(--fynns-color-accent);
+  pointer-events: none;
+}
+
+.fynns-datepicker--range .fynns-datepicker-day--range-start:hover:not(:disabled)::after,
+.fynns-datepicker--range .fynns-datepicker-day--range-end:hover:not(:disabled)::after {
+  background: var(--fynns-color-accent-hover);
+}
+
+.fynns-datepicker--range .fynns-datepicker-day--range-start:active:not(:disabled)::after,
+.fynns-datepicker--range .fynns-datepicker-day--range-end:active:not(:disabled)::after {
+  background: var(--fynns-color-accent-active);
+}
+
+/* Soften row-wrap ends (not the true range start/end). */
+.fynns-datepicker-row
+  > .fynns-datepicker-day--in-range:first-child::before,
+.fynns-datepicker-row
+  > .fynns-datepicker-day--range-preview:first-child::before {
+  border-start-start-radius: var(--fynns-radius-round);
+  border-end-start-radius: var(--fynns-radius-round);
+}
+
+.fynns-datepicker-row
+  > .fynns-datepicker-day--in-range:last-child::before,
+.fynns-datepicker-row
+  > .fynns-datepicker-day--range-preview:last-child::before {
+  border-start-end-radius: var(--fynns-radius-round);
+  border-end-end-radius: var(--fynns-radius-round);
+}
+
+.fynns-datepicker-row
+  > .fynns-datepicker-day--range-end:first-child:not(
+    .fynns-datepicker-day--range-start
+  )::before {
+  border-start-start-radius: var(--fynns-radius-round);
+  border-end-start-radius: var(--fynns-radius-round);
+}
+
+.fynns-datepicker-row
+  > .fynns-datepicker-day--range-start:last-child:not(
+    .fynns-datepicker-day--range-end
+  )::before {
+  border-start-end-radius: var(--fynns-radius-round);
+  border-end-end-radius: var(--fynns-radius-round);
+}
+
+.fynns-datepicker--range .fynns-datepicker-day-label {
+  z-index: 2;
+}
+
+.fynns-datepicker-day:disabled {
+  cursor: not-allowed;
+  color: color-mix(in srgb, var(--fynns-color-text) 38%, transparent);
+  border-color: transparent;
+  background: transparent;
+}
+
+/*
+ * Modal DatePicker / DateRangePicker: same calendar metrics as the docked
+ * control. Do not strip pad-inline (that + dialog-inset squeezed day cells
+ * below day-size and made range discs overflow into a scrollbar).
+ */
+.fynns-dialog-panel.fynns-datepicker-dialog {
+  /* Fit the calendar; ignore the generic centered min 280dp squeeze. */
+  min-width: max-content;
+  width: max-content;
+  max-width: min(100%, var(--fynns-layout-dialog-max-width-sm));
+  border-radius: var(--fynns-radius-3xl);
+  border-color: transparent;
+  background: var(--fynns-color-surface-2);
+  box-shadow: var(--fynns-shadow-xl);
+}
+
+.fynns-dialog-panel.fynns-datepicker-dialog > .fynns-datepicker-dialog-body {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  /* Equal outer breath (≥ **0.5.281** — was sm top / md bottom). */
+  padding: var(--fynns-space-md);
+  overflow: hidden;
+}
+
+.fynns-datepicker-dialog-body .fynns-datepicker {
+  box-shadow: none;
+  background: transparent;
+  /* Keep --fynns-datepicker-pad-* so metrics match the docked picker. */
+  flex: 0 0 auto;
+  width: calc(
+    7 * var(--fynns-datepicker-day-size) + 6 * var(--fynns-datepicker-gap) +
+      2 * var(--fynns-datepicker-pad-inline)
+  );
+  max-width: 100%;
+}
+
+.fynns-datepicker-dialog .fynns-datepicker-dialog-head {
+  /* Centered Dialog head already has no divider; do not reintroduce one. */
+  border-bottom: none;
+  background: transparent;
+  /* Equal block pad + center: titles column + close share one vertical mid
+   * (was flex-start + lg/md asymmetry — optically low / X top-aligned). */
+  align-items: center;
+  padding: var(--fynns-space-lg);
+}
+
+.fynns-datepicker-dialog-titles {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fynns-space-2xs);
+  min-width: 0;
+}
+
+.fynns-datepicker-dialog .fynns-datepicker-dialog-head .fynns-dialog-title {
+  grid-column: auto;
+  font-size: var(--fynns-font-size-sm);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-datepicker-dialog-supporting {
+  margin: 0;
+  font-size: var(--fynns-font-size-xl);
+  font-weight: var(--fynns-font-weight-regular);
+  line-height: var(--fynns-line-height-snug);
+  color: var(--fynns-color-text);
+  white-space: nowrap;
+}
+
+.fynns-dialog-panel.fynns-datepicker-dialog > .fynns-dialog-foot {
+  border-top: var(--fynns-border-hairline) solid var(--fynns-color-outline-subtle);
+  padding: var(--fynns-space-md) var(--fynns-space-lg) var(--fynns-space-lg);
+}

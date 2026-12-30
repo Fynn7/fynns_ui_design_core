@@ -1,0 +1,160 @@
+/* Domain: content — Stepper */
+
+/* ---------- Stepper ---------- */
+.fynns-stepper-list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fynns-stepper--horizontal .fynns-stepper-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--fynns-space-sm);
+}
+
+.fynns-stepper--vertical .fynns-stepper-list {
+  flex-direction: column;
+  gap: var(--fynns-space-md);
+}
+
+.fynns-stepper-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fynns-space-sm);
+  min-width: 0;
+}
+
+.fynns-stepper--horizontal .fynns-stepper-item {
+  flex: 1 1 0;
+  position: relative;
+  justify-content: center;
+}
+
+.fynns-stepper-circle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--fynns-radius-round);
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border-strong);
+  background: transparent;
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-xs);
+  font-weight: var(--fynns-font-weight-medium);
+  transform: scale(1);
+  transition:
+    background var(--fynns-duration-base) var(--fynns-ease-emphasized),
+    border-color var(--fynns-duration-base) var(--fynns-ease-emphasized),
+    color var(--fynns-duration-fast) var(--fynns-ease-standard),
+    transform var(--fynns-duration-fast) var(--fynns-ease-spring),
+    box-shadow var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-stepper-number,
+.fynns-stepper-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: fynns-stepper-glyph-enter
+    var(--fynns-duration-fast) var(--fynns-ease-emphasized);
+}
+
+.fynns-stepper-item--active .fynns-stepper-circle {
+  border-color: transparent;
+  background: var(--fynns-color-accent);
+  color: var(--fynns-color-on-accent);
+  box-shadow: 0 0 0 3px var(--fynns-color-accent-soft);
+  animation: fynns-stepper-circle-activate
+    var(--fynns-duration-base) var(--fynns-ease-emphasized);
+}
+
+.fynns-stepper-item--completed .fynns-stepper-circle {
+  border-color: transparent;
+  background: var(--fynns-color-secondary-container);
+  color: var(--fynns-color-on-secondary-container);
+  box-shadow: none;
+}
+
+.fynns-stepper-label {
+  font-size: var(--fynns-font-size-sm);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text-muted);
+  transition: color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-stepper-item--active .fynns-stepper-label,
+.fynns-stepper-item--completed .fynns-stepper-label {
+  color: var(--fynns-color-text);
+}
+
+/*
+ * Completed clickable labels reuse Button ghost sm, but must keep the same
+ * box as the plain `<span>` or “Next” shifts every label right (btn pad + border).
+ */
+.fynns-stepper-item .fynns-btn.fynns-stepper-label {
+  min-height: auto;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--fynns-radius-sm);
+  justify-content: flex-start;
+  font-size: var(--fynns-font-size-sm);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text);
+  white-space: normal;
+}
+
+/*
+ * A label-only step centers its text on the 2rem circle; a step with a
+ * description keeps the label at the top so the circle never drifts into the
+ * second line. Horizontal items also center this block in their equal column.
+ */
+.fynns-stepper-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2rem;
+}
+
+.fynns-stepper-description {
+  font-size: var(--fynns-font-size-xs);
+  color: var(--fynns-color-text-muted);
+  transition: opacity var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-stepper-item:not(.fynns-stepper-item--active):not(
+    .fynns-stepper-item--completed
+  )
+  .fynns-stepper-description {
+  opacity: 0.72;
+}
+
+.fynns-stepper-optional {
+  font-size: var(--fynns-font-size-xs);
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-stepper--disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-stepper-circle,
+  .fynns-stepper-label,
+  .fynns-stepper-description {
+    transition: none;
+  }
+
+  .fynns-stepper-circle,
+  .fynns-stepper-number,
+  .fynns-stepper-check {
+    animation: none;
+  }
+}

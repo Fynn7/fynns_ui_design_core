@@ -104,7 +104,7 @@ describe("NavigationDrawerItem trailing overlay", () => {
       ".fynns-nav-drawer-item-trailing--end .fynns-btn--icon",
     );
     expect(deleteBtn).not.toBeNull();
-    // Recipe prefers size="sm"; bare md still mounts — chrome.css clamps the
+    // Recipe prefers size="sm"; bare md still mounts — navigation-drawer-item.css clamps the
     // disk to 32dp so it cannot kiss the 40dp destination pill (≥ 0.5.225).
     expect(deleteBtn?.classList.contains("fynns-btn--sm")).toBe(false);
     expect(deleteBtn?.classList.contains("fynns-btn--icon")).toBe(true);

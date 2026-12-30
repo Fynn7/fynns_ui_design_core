@@ -5,7 +5,8 @@
 1. New token → edit `tokens.ts` / `motionTokens.ts`, run `npm run gen:theme`,
    reference it as `var(--fynns-...)`.
 2. New component → add `src/primitives/X.tsx` (+ styles in the matching
-   `src/primitives/css/<domain>.css` — form Field cluster → `form-rhythm.css`;
+   `src/primitives/css/<domain>.css`, or `css/<domain>/<component>.css` for
+   chrome / content / chat — form Field cluster → `form-rhythm.css`;
    do **not** invent empty TSX for CSS-only hosts; barrel
    `src/primitives/primitives.css` keeps `@import` order),    export from
 `src/index.ts`, document it in this file, **and add a live sample to sandbox

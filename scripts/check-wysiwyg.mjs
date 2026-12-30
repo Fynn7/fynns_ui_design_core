@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readPrimitivesCss } from "./primitives-css.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -424,20 +425,20 @@ assertRadiusMdThemeSynced();
  * (PromptEditDialog / skill bodies) — not only FieldStack / Textarea.
  */
 function assertDialogFormHostStretchIncludesCodeBlock() {
-  const chromeCss = read("src/primitives/css/chrome.css");
+  const css = readPrimitivesCss(ROOT);
   const marker =
     ".fynns-dialog-panel--centered.fynns-dialog-panel--size-lg:has(";
-  const idx = chromeCss.indexOf(marker);
+  const idx = css.indexOf(marker);
   if (idx < 0) {
-    fail("[check-wysiwyg] dialog form-host stretch rule not found in chrome.css");
+    fail("[check-wysiwyg] dialog form-host stretch rule not found in src/primitives/css");
     return;
   }
-  const slice = chromeCss.slice(idx, idx + 600);
+  const slice = css.slice(idx, idx + 600);
   if (!slice.includes(".fynns-code-block")) {
     fail(
       "[check-wysiwyg] centered Dialog form-host :has() must include .fynns-code-block\n" +
         "  so size=\"lg\" file-editor dialogs fill to the size ceiling (not ~280px skinny).\n" +
-        "  See chrome.css Form-host centered Dialog stretch rules.",
+        "  See css/chrome/dialog-size.css, form-host centered Dialog stretch rules.",
     );
   }
 }

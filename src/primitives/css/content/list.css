@@ -1,0 +1,507 @@
+/* Domain: content — List, ListItem leading and copy */
+
+/* ---------- List / ListItem (M3 content list) ---------- */
+.fynns-list {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-list-item-gap);
+  margin: 0;
+  padding-block: var(--fynns-list-inset-block);
+  padding-inline: var(--fynns-list-inset-inline);
+  list-style: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  background: transparent;
+}
+
+/*
+ * Cap + `fynns-scroll` catalog wells (Card body / hub list-well): overlay Y
+ * rail paints at `host.rect.right − scrollbar-size`. Reserve that band on the
+ * list end so idle `trailingSupportingText` / `.fynns-table-meta` never kiss
+ * the thumb — same gut as `.fynns-page-scroll`. Do **not** use
+ * `scrollbar-gutter`.
+ *
+ * Base `.fynns-list` sets `overflow-x: clip` only — CSS leaves `overflow-y`
+ * as `visible`, so `max-height: list-well-max-height*` still **paints** tall
+ * rows over the next SandboxHelp / List (layout box stays capped). Force
+ * `overflow-y: auto` on scroll wells (≥ **0.5.224**) so overflow scrolls
+ * inside the well. Live: `#sandbox-list-repo-path-actions`.
+ */
+.fynns-list.fynns-scroll {
+  overflow-x: clip;
+  overflow-y: auto;
+  padding-inline-end: calc(
+    var(--fynns-list-inset-inline) + var(--fynns-scrollbar-size)
+  );
+}
+
+/*
+ * Rows must not flex-shrink inside a height-capped / scrolling List.
+ * Mistaken non-`li` children (e.g. Collapsible — illegal `ul > div`) also
+ * keep intrinsic height so overflow:hidden shells do not paint ~19px
+ * “skeleton” pills. Prefer `ListItem` (+ `detail`) — never Collapsible/Card
+ * as a List child.
+ */
+.fynns-list > * {
+  flex-shrink: 0;
+}
+
+.fynns-list-item-host {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-layout-control-cluster-gap);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  /*
+   * Clip any host background to radius-3xl. Overflow-x-only left overflow-y
+   * visible → leftover washes paint a square bar. Kind chrome stays leading
+   * icon + trailing meta — not a start tick.
+   */
+  overflow: clip;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--fynns-radius-3xl);
+}
+
+.fynns-list-item-host > .fynns-list-item {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.fynns-list-item {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-list-gap);
+  width: 100%;
+  min-height: var(--fynns-list-height-1);
+  padding-block: var(--fynns-list-pad-block);
+  /* Longhands (not `padding-inline` shorthand) so `--with-end` can override
+   * only the end edge without a later shorthand reset wiping reserve. */
+  padding-inline-start: var(--fynns-list-pad-inline);
+  padding-inline-end: var(--fynns-list-pad-inline);
+  border: 0;
+  /* Long-strip row highlight (NavigationDrawerItem / Select / menu). */
+  border-radius: var(--fynns-radius-3xl);
+  background: transparent;
+  color: var(--fynns-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: default;
+  transition:
+    background var(--fynns-duration-fast) var(--fynns-ease-standard),
+    color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-list-item--2 {
+  min-height: var(--fynns-list-height-2);
+}
+
+.fynns-list-item--3 {
+  min-height: var(--fynns-list-height-3);
+}
+
+.fynns-list-item--interactive {
+  cursor: pointer;
+}
+
+.fynns-list-item--interactive:focus-visible {
+  /* Ring lives on the host / row — see `:has(:focus-visible)` below. */
+  outline: none;
+}
+
+/*
+ * Keyboard focus on the row button. Host (flat) / row (`detail`) already use
+ * `overflow: clip` + `radius-3xl` for the selected/hover wash; a child
+ * `outline` is clipped at the corners and visually cracked when absolute
+ * `--with-end` IconButtons (z-index above the button) reveal on
+ * `:focus-within`. Inset box-shadow matches Surface / Timeline.
+ * Flat → host; with-detail → `.fynns-list-item-row` only (never wrap the
+ * nested detail). Live `#sandbox-list-recipe-catalog` /
+ * `#sandbox-list-status-action` / `#list` expandable.
+ */
+.fynns-list-item-host:has(> .fynns-list-item--interactive:focus-visible),
+.fynns-list-item-row:has(> .fynns-list-item--interactive:focus-visible) {
+  box-shadow: inset 0 0 0 var(--fynns-focus-ring-width) var(--fynns-color-focus);
+}
+
+.fynns-list-item--selected {
+  color: var(--fynns-color-on-secondary-container);
+}
+
+/*
+ * Hover / selected wash lives on the host (or the row shell when `detail`
+ * is open) so trailing chevrons / IconButtons share one radius-3xl pill.
+ * Static / disabled rows never get a hover layer.
+ */
+.fynns-list-item-host--interactive:not(.fynns-list-item-host--with-detail):hover {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    transparent
+  );
+}
+
+.fynns-list-item-host--interactive:not(.fynns-list-item-host--with-detail):active {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-pressed),
+    transparent
+  );
+}
+
+.fynns-list-item-host--selected:not(.fynns-list-item-host--with-detail) {
+  background: var(--fynns-color-secondary-container);
+  color: var(--fynns-color-on-secondary-container);
+}
+
+.fynns-list-item-host--selected.fynns-list-item-host--interactive:not(
+    .fynns-list-item-host--with-detail
+  ):hover {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-hover),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-list-item-host--selected.fynns-list-item-host--interactive:not(
+    .fynns-list-item-host--with-detail
+  ):active {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-pressed),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-list-item-row--interactive:hover {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    transparent
+  );
+}
+
+.fynns-list-item-row--interactive:active {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-pressed),
+    transparent
+  );
+}
+
+.fynns-list-item-row--selected {
+  background: var(--fynns-color-secondary-container);
+  color: var(--fynns-color-on-secondary-container);
+}
+
+.fynns-list-item-row--selected.fynns-list-item-row--interactive:hover {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-hover),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-list-item-row--selected.fynns-list-item-row--interactive:active {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-on-secondary-container) var(--fynns-state-pressed),
+    var(--fynns-color-secondary-container)
+  );
+}
+
+.fynns-list-item:disabled,
+.fynns-list-item--disabled {
+  cursor: not-allowed;
+  color: color-mix(in srgb, var(--fynns-color-text) 38%, transparent);
+}
+
+.fynns-list-item:disabled .fynns-list-item-leading,
+.fynns-list-item:disabled .fynns-list-item-trailing-icon,
+.fynns-list-item--disabled .fynns-list-item-leading,
+.fynns-list-item--disabled .fynns-list-item-trailing-icon {
+  opacity: 0.38;
+}
+
+.fynns-list-item:disabled .fynns-list-item-headline,
+.fynns-list-item--disabled .fynns-list-item-headline {
+  opacity: 0.38;
+}
+
+.fynns-list-item-leading {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: auto;
+  min-width: var(--fynns-list-leading-width);
+  min-height: var(--fynns-list-icon-size);
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-list-item-leading > svg {
+  width: var(--fynns-list-icon-size);
+  height: var(--fynns-list-icon-size);
+  flex: 0 0 auto;
+  transition: transform var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-list-item[aria-expanded="true"] .fynns-list-item-leading > svg {
+  transform: rotate(90deg);
+}
+
+.fynns-list-item--selected .fynns-list-item-leading {
+  color: inherit;
+}
+
+.fynns-list-item-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--fynns-list-content-gap);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fynns-list-item--3 .fynns-list-item-content {
+  gap: var(--fynns-list-content-gap-3);
+}
+
+.fynns-list-item-overline {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--fynns-font-size-xs);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-line-height-snug);
+  color: var(--fynns-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-list-item-headline {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--fynns-font-size-md);
+  font-weight: var(--fynns-font-weight-regular);
+  line-height: var(--fynns-line-height-snug);
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Single-line run / job summary: status mark + title + metrics in one
+ * `.fynns-control-cluster` as the sole headline child (not InlineAlert —
+ * that is width:100% panel chrome and forces wrap). **CSS grid** (not flex
+ * content-width) so status / identity / optional meta share column edges
+ * across sibling rows — same lesson as `.fynns-list-item-trailing-stats`.
+ * `__grow` sits in `minmax(0, 1fr)` and ellipsizes. Spec: Content density.
+ * ≥ **0.5.295**. Live: `#list` run-summary.
+ */
+.fynns-list-item-headline:has(> .fynns-control-cluster) {
+  display: flex;
+  align-items: center;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.fynns-list-item-headline > .fynns-control-cluster {
+  --fynns-list-headline-meta-width: calc(
+    var(--fynns-list-stats-col-elapse) + var(--fynns-size-icon) +
+      var(--fynns-layout-control-cluster-gap)
+  );
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns:
+    var(--fynns-list-stats-col-status)
+    minmax(0, 1fr);
+  column-gap: var(--fynns-layout-control-stack-gap);
+  align-items: center;
+  justify-items: start;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fynns-list-item-headline > .fynns-control-cluster:has(> .fynns-table-meta) {
+  grid-template-columns:
+    var(--fynns-list-stats-col-status)
+    minmax(0, 1fr)
+    var(--fynns-list-headline-meta-width);
+}
+
+.fynns-list-item-headline > .fynns-control-cluster > .fynns-list-item-status {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: start;
+  overflow: hidden;
+}
+
+.fynns-list-item-headline > .fynns-control-cluster > .fynns-control-cluster__grow {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Run-summary duration in the headline cluster (after `__grow`).
+ * **One metric per cell** (duration / count) + optional **one** leading
+ * icon — fixed track = elapse col + icon + cluster gap. Digit / glyph
+ * **starts** share a column (≥ 0.4.143). Do **not** jam latency+tokens /
+ * cost into the same cell (hard mid-glyph clip). Second metric → sibling
+ * `.fynns-table-meta` (tokens track below) or `.fynns-list-item-trailing-stats`.
+ * Overflow (≥ 0.4.145): wrap the label in a `<span>` so ellipsis paints;
+ * icons never shrink. Live: `#list` run-summary.
+ */
+.fynns-list-item-headline > .fynns-control-cluster > .fynns-table-meta {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--fynns-layout-control-cluster-gap);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: start;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Second headline metric (tokens / count) — sibling cell, not jammed. */
+.fynns-list-item-headline
+  > .fynns-control-cluster:has(> .fynns-table-meta + .fynns-table-meta) {
+  --fynns-list-headline-meta-width-2: calc(
+    var(--fynns-list-stats-col-tokens) + var(--fynns-size-icon) +
+      var(--fynns-layout-control-cluster-gap)
+  );
+  grid-template-columns:
+    var(--fynns-list-stats-col-status)
+    minmax(0, 1fr)
+    var(--fynns-list-headline-meta-width)
+    var(--fynns-list-headline-meta-width-2);
+}
+
+.fynns-list-item-headline > .fynns-control-cluster > .fynns-table-meta svg {
+  flex: 0 0 auto;
+}
+
+/*
+ * Label span inside the fixed track — required for text-overflow when an
+ * icon shares the cell (bare text nodes are anonymous flex items and only
+ * hard-clip). Prefer one short metric; long copy ellipsizes at the track.
+ */
+.fynns-list-item-headline > .fynns-control-cluster > .fynns-table-meta > span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Compact Success / Failed / OK / Fail outcome mark (List headline, ControlRow
+ * probe cluster, …). Not InlineAlert / Banner / Chip — consumers must not paint
+ * readiness with `Chip` `suggestion`/`assist` (CONSUMER_TREATY outcome Chip).
+ */
+.fynns-list-item-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fynns-layout-control-cluster-gap);
+  box-sizing: border-box;
+  padding-block: var(--fynns-space-2xs);
+  padding-inline: var(--fynns-space-sm);
+  border-radius: var(--fynns-radius-pill);
+  font-size: var(--fynns-font-size-xs);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-line-height-snug);
+  color: var(--fynns-color-success);
+  background: color-mix(in srgb, var(--fynns-color-success) 12%, transparent);
+}
+
+.fynns-list-item-status[data-tone="danger"] {
+  color: var(--fynns-color-danger);
+  background: color-mix(in srgb, var(--fynns-color-danger) 12%, transparent);
+}
+
+.fynns-list-item-status svg {
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+  flex: 0 0 auto;
+}
+
+/*
+ * Ellipsis is on the headline box; Tooltip wraps copy in `.fynns-tooltip-trigger`
+ * (`inline-flex` → min-content = full string). Constrain the trigger and its
+ * child so `…` still paints (do not restyle this in the consumer).
+ */
+.fynns-list-item-headline .fynns-tooltip-trigger,
+.fynns-list-item-headline .fynns-tooltip-trigger > * {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-list-item-supporting {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--fynns-font-size-sm);
+  line-height: var(--fynns-line-height-snug);
+  color: var(--fynns-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-list-item:not(.fynns-list-item--3) .fynns-list-item-supporting .fynns-tooltip-trigger,
+.fynns-list-item:not(.fynns-list-item--3) .fynns-list-item-supporting .fynns-tooltip-trigger > * {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-list-item--3 .fynns-list-item-supporting .fynns-tooltip-trigger,
+.fynns-list-item--3 .fynns-list-item-supporting .fynns-tooltip-trigger > * {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fynns-list-item--3 .fynns-list-item-supporting {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.fynns-list-item--selected .fynns-list-item-overline,
+.fynns-list-item--selected .fynns-list-item-supporting {
+  color: inherit;
+  opacity: 0.85;
+}
