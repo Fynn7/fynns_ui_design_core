@@ -7,6 +7,9 @@
  * Definitions: `--name:` in CSS, plus `"--name":` / `["--name"]:` style keys and
  * `setProperty("--name")` in TS. Names built at runtime (`--x-${id}`) are skipped.
  *
+ * Roots build on the ones before them: the library must define what it uses by
+ * itself, while the sandbox may also use what the library defines.
+ *
  * Usage: node scripts/check-css-vars.mjs [root ...]   (default: src, examples/sandbox/src)
  */
 import fs from "node:fs";
@@ -50,11 +53,20 @@ export function findUndefinedVars(files) {
   return uses.filter((use) => !defined.has(use.name));
 }
 
+/** @param {{ file: string, source: string }[][]} roots files per root, base first */
+export function findUndefinedByRoot(roots) {
+  return roots.flatMap((files, index) => {
+    const own = new Set(files.map(({ file }) => file));
+    return findUndefinedVars(roots.slice(0, index + 1).flat()).filter((use) => own.has(use.file));
+  });
+}
+
 function main(roots) {
-  const files = roots.flatMap((root) =>
+  const filesByRoot = roots.map((root) =>
     [...walk(root)].map((file) => ({ file, source: fs.readFileSync(file, "utf8") })),
   );
-  const missing = findUndefinedVars(files);
+  const files = filesByRoot.flat();
+  const missing = findUndefinedByRoot(filesByRoot);
   if (missing.length > 0) {
     console.error(`[check-css-vars] ${missing.length} use(s) of an undefined property without a fallback:`);
     for (const { name, file, line } of missing) {

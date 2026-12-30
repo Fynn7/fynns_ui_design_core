@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 // @ts-expect-error Node CLI module has no declaration file.
-import { findUndefinedVars } from "../scripts/check-css-vars.mjs";
+import { findUndefinedByRoot, findUndefinedVars } from "../scripts/check-css-vars.mjs";
 
 const names = (files: { file: string; source: string }[]) =>
   findUndefinedVars(files).map((use: { name: string; line: number }) => `${use.name}@${use.line}`);
@@ -37,4 +37,15 @@ it("counts custom properties that components set from TypeScript", () => {
       { file: "a.css", source: ".a { inset: var(--one) var(--two) var(--three); }" },
     ]),
   ).toEqual(["--four@4"]);
+});
+
+it("does not let the sandbox define a property the library lacks", () => {
+  const library = [{ file: "src/a.css", source: ".a { width: var(--x); --y: 1px; }" }];
+  const sandbox = [{ file: "sandbox/b.css", source: ":root { --x: 1px; } .b { width: var(--y); }" }];
+  expect(
+    findUndefinedByRoot([library, sandbox]).map((use: { file: string; name: string }) => [
+      use.file,
+      use.name,
+    ]),
+  ).toEqual([["src/a.css", "--x"]]);
 });
