@@ -24,15 +24,8 @@ import { Tooltip } from "./Tooltip";
 import { clearScrollEdgeFade, syncScrollEdgeFadeOnto } from "./scrollEdgeFade";
 import { ChatComposerTodoList, type ChatComposerTodoListProps } from "./ChatComposerTodoList";
 import { refreshOverlayScrollbars } from "../theme/overlayScrollbar";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+import { join } from "./internal/join";
+import { prefersReducedMotion } from "./internal/motion";
 
 type ChatContextValue = {
   threadRef: RefObject<HTMLDivElement | null>;

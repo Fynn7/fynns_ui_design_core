@@ -14,6 +14,8 @@ import { IconButton } from "./IconButton";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
 import { OverflowTip } from "./OverflowTip";
+import { join } from "./internal/join";
+import { pad2 } from "./internal/number";
 
 /** Calendar day as ISO `YYYY-MM-DD` (date-only, local). */
 export type DateValue = string;
@@ -43,14 +45,6 @@ const DEFAULT_MONTHS = [
   "November",
   "December",
 ] as const;
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
-function pad2(n: number): string {
-  return n < 10 ? `0${n}` : String(n);
-}
 
 /** Format local Y/M/D as `YYYY-MM-DD`. */
 export function formatDateValue(

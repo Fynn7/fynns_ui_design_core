@@ -4,10 +4,7 @@ import {
   type ReactNode,
 } from "react";
 import { BrainIcon } from "./icons";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 export type ChatComposerToggleProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,

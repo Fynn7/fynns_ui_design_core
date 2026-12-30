@@ -24,6 +24,8 @@ import {
   type ChatActivityStepStatus,
 } from "./chatActivityPolicy";
 import { useStatusTreeOpen } from "./useStatusTreeOpen";
+import { join } from "./internal/join";
+import { prefersReducedMotion } from "./internal/motion";
 
 export type { ChatActivityStepStatus };
 
@@ -104,10 +106,6 @@ export type ChatActivityArtifactProps = Omit<
   href?: string;
 };
 
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
 type ChatActivityStreamValue = {
   streaming: boolean;
   /** Increments each time `streaming` goes false → true so done steps replay the min-busy hold. */
@@ -169,13 +167,6 @@ function readTokenMs(
     return Math.max(0, (Number.parseFloat(raw) || fallback / 1000) * 1000);
   }
   return fallback;
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
 }
 
 /**

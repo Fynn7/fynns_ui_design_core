@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Button } from "./Button";
 import { LinearProgress } from "./Progress";
+import { join } from "./internal/join";
 
 export type DropzoneProps = Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -35,10 +36,6 @@ export type DropzoneProps = Omit<
    */
   actions?: ReactNode;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 function filesFromList(list: FileList | null | undefined): File[] {
   if (list == null || list.length === 0) return [];

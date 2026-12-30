@@ -28,6 +28,7 @@ import {
   type CodeSegment,
   type SimpleHighlightProfile,
 } from "./codeHighlight";
+import { join } from "./internal/join";
 
 export type CodeBlockVariant = "default" | "plain" | "editable";
 
@@ -143,10 +144,6 @@ const PLAIN_WITH_LABEL =
 
 const EMPTY_EDITABLE_LABEL =
   '[fynns] CodeBlock: `variant="editable"` with `label` requires a non-empty string. Omit `label` for reserved-column copy chrome, or pass a real filename/title.';
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 function omitKnownKeys<T extends object>(
   obj: T,

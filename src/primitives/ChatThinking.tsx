@@ -9,6 +9,7 @@ import { resolveThinkingLabel } from "./chatThinkingPolicy";
 import { useStatusTreeOpen } from "./useStatusTreeOpen";
 import { ChevronRightIcon, SparklesIcon, ICON_SIZE } from "./icons";
 import { OverflowTip } from "./OverflowTip";
+import { join } from "./internal/join";
 
 /** Text stays structured; inline code is display copy, never executable. */
 export type ChatThinkingText = string | readonly (string | { code: string })[];
@@ -81,10 +82,6 @@ export type ChatThinkingProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    */
   icon?: ReactNode | null;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 /**
  * Single-block reasoning / agent-activity disclosure (ChatGPT / Claude

@@ -25,6 +25,7 @@ import {
 import { applyStreamingTail } from "./chatStreamingTail";
 import { isChatStackBlock } from "./chatBlockHost";
 import { RefreshIcon } from "./icons";
+import { join } from "./internal/join";
 
 export type ChatMessageRole = "user" | "assistant" | "system";
 
@@ -127,10 +128,6 @@ export type ChatMessageProps = Omit<
 
 const DEFAULT_ERROR = "There was an error generating a response.";
 const DEFAULT_RETRY = "Regenerate";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 /**
  * True when `children` has paint-worthy body content. Conditional JSX that

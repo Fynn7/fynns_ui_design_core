@@ -5,10 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import { clearScrollEdgeFade, syncScrollEdgeFade } from "./scrollEdgeFade";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 export type FillColumnProps = HTMLAttributes<HTMLDivElement> & {
   /**

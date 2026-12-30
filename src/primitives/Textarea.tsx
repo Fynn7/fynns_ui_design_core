@@ -17,6 +17,7 @@ import {
   syncScrollEdgeFade,
 } from "./scrollEdgeFade";
 import { measureContentHeight } from "./autoGrowMeasure";
+import { join } from "./internal/join";
 
 export type TextareaSize = "sm" | "md";
 export type TextareaVariant = "filled" | "outlined";
@@ -45,10 +46,6 @@ export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
    */
   maxRows?: number;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 function resolveMinRows(
   minRows: number | undefined,

@@ -12,6 +12,7 @@ import { ChevronDownIcon } from "./icons";
 import { mergeScrollSurfaceClass } from "../theme/scrollbar";
 import { observeInputEllipsisRefresh } from "./inputEllipsis";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import { join } from "./internal/join";
 
 export type AutocompleteOption = {
   value: string;
@@ -34,10 +35,6 @@ export type AutocompleteProps = {
   errorText?: ReactNode;
   className?: string;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 function normalize(option: string | AutocompleteOption): AutocompleteOption {
   return typeof option === "string" ? { value: option } : option;

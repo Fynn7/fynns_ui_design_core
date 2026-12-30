@@ -15,10 +15,7 @@ import {
 import { IconButton } from "./IconButton";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 export type CarouselVariant = "hero" | "multi";
 

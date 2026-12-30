@@ -14,10 +14,7 @@ import {
   type CatalogTrailingMetaAlign,
 } from "./catalogRowGeometry";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 export type TimelineTrailingMetaAlign = CatalogTrailingMetaAlign;
 

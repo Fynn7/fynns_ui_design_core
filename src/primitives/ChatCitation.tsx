@@ -8,10 +8,7 @@ import {
 import { GlobeIcon } from "./icons";
 import { OverflowTip } from "./OverflowTip";
 import { Tooltip } from "./Tooltip";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 /**
  * One browsing / RAG source for an assistant turn (ChatGPT-style citation).

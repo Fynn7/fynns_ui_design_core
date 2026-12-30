@@ -8,6 +8,8 @@ import type {
 } from "react";
 import { forwardRef, useEffect, useId, useState } from "react";
 import { ChevronDownIcon, ChevronUpIcon } from "./icons";
+import { join } from "./internal/join";
+import { clamp } from "./internal/number";
 
 export type NumberInputSize = "sm" | "md";
 export type NumberInputVariant = "filled" | "outlined";
@@ -41,17 +43,6 @@ export type NumberInputProps = Omit<
   /** Decrement button accessible name. @default "Decrement" */
   decrementLabel?: string;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
-function clamp(n: number, min?: number, max?: number): number {
-  let next = n;
-  if (min != null && Number.isFinite(min)) next = Math.max(min, next);
-  if (max != null && Number.isFinite(max)) next = Math.min(max, next);
-  return next;
-}
 
 function parseDraft(raw: string): number | null {
   const trimmed = raw.trim();

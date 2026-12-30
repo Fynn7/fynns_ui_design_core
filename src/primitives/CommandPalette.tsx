@@ -7,6 +7,7 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { DialogFrame } from "./DialogFrame";
 import { SearchIcon } from "./icons";
 import { OverflowTip } from "./OverflowTip";
+import { join } from "./internal/join";
 
 export type CommandPaletteItem = {
   /** Stable id — used for `aria-activedescendant` and keys. */
@@ -43,10 +44,6 @@ export type CommandPaletteProps = {
   closeOnSelect?: boolean;
   className?: string;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 function itemMatches(item: CommandPaletteItem, rawQuery: string): boolean {
   const q = rawQuery.trim().toLowerCase();

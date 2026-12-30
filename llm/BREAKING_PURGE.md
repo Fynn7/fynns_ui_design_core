@@ -16,7 +16,7 @@ sandbox Globals/Preview demo and review.
    `applyFynnsThemeMode` / `restoreFynnsThemeMode` / `getFynnsThemeMode`,
    scrollbar helpers, `fynnsVarName`, etc.).
 3. **Internals** (`DialogFrame`, `MenuSurface`, `Spinner`, floating-box helpers in
-   `floatingBox.tsx`; `Popover.tsx` is a deprecate re-export shim only) may exist
+   `floatingBox.tsx`, shared helpers in `src/primitives/internal/`) may exist
    on disk for KEEP components but are **not** barrel exports.
 4. **Gallery** (`examples/gallery`) is removed. Foundations / Motion live under
    the sandbox pages.

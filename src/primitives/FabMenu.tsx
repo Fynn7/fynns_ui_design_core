@@ -19,10 +19,8 @@ import { createPortal } from "react-dom";
 import { Fab, type FabVariant } from "./Fab";
 import { useFloatingBoxPosition, type Side } from "./floatingBox";
 import { CloseIcon, PlusIcon } from "./icons";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
+import { prefersReducedMotion } from "./internal/motion";
 
 /** Matches `--fynns-duration-base`. */
 const FABMENU_ITEM_MS = 240;
@@ -37,13 +35,6 @@ const FABMENU_SIDES: Side[] = ["top", "bottom"];
 function fabMenuExitMs(itemCount: number): number {
   const n = Math.max(1, Math.min(itemCount, FABMENU_MAX_ITEMS));
   return FABMENU_ITEM_MS + FABMENU_STAGGER_EXIT_MS * (n - 1);
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
 }
 
 function menuItemButtons(root: HTMLElement | null): HTMLButtonElement[] {

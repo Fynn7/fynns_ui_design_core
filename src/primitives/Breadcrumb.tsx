@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { Button } from "./Button";
 import { ChevronRightIcon } from "./icons";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import { join } from "./internal/join";
 
 export type BreadcrumbItemData = {
   label: ReactNode;
@@ -23,10 +24,6 @@ export type BreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Between crumbs; default chevron. Decorative (`aria-hidden`). */
   separator?: ReactNode;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 function crumbLabel(label: ReactNode): ReactNode {
   const tip = overflowTipText(label);

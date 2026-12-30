@@ -1,9 +1,6 @@
 import type { HTMLAttributes, LabelHTMLAttributes, ReactNode } from "react";
 import { FieldHint } from "./FieldHint";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 export type FieldHeaderProps = HTMLAttributes<HTMLDivElement> & {
   /** Visible field name (rendered as `<label>` when `htmlFor` is set). */

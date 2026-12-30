@@ -12,12 +12,9 @@ import type {
 } from "react";
 import { FieldHint } from "./FieldHint";
 import { OverflowTip } from "./OverflowTip";
+import { join } from "./internal/join";
 
 export type TableAlign = "start" | "center" | "end";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 export type TableProps = HTMLAttributes<HTMLTableElement> & {
   /** Sticky `<thead>` while the table scrolls. */

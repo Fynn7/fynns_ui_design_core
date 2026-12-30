@@ -11,6 +11,7 @@ import {
   type MdInline,
   type MdListItem,
 } from "./chatMarkdown/parse";
+import { join } from "./internal/join";
 
 export type ChatMarkdownProps = {
   /** Markdown / GFM-subset source (caller owns streaming token append). */
@@ -31,10 +32,6 @@ export type ChatMarkdownProps = {
    */
   reveal?: boolean;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 /** Allow http(s), mailto, hash, and relative paths; drop javascript:/data:/…. */
 function safeHref(href: string): string | undefined {
