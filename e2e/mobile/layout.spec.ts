@@ -210,7 +210,104 @@ test.describe("360px hosts", () => {
         );
         expect(await overlaps(page, "#lab .fynns-chat-composer button"), platform).toEqual([]);
       }
-      expect(sizes[1]).toEqual(sizes[0]);
+      // The switch resizes no control. Menu labels give way to the row, and the
+      // mobile composer fits the host and wraps, so theirs are not crushed.
+      const label = /^Sample /;
+      const fixed = (list: string[]) => list.filter((entry) => !label.test(entry));
+      expect(fixed(sizes[1]!)).toEqual(fixed(sizes[0]!));
+      const menus = (list: string[]) =>
+        list.filter((entry) => label.test(entry)).map((entry) => entry.match(/(\d+)x(\d+)$/)!.slice(1).map(Number));
+      menus(sizes[1]!).forEach(([width, height], i) => {
+        expect(height).toBe(menus(sizes[0]!)[i]![1]);
+        expect(width!).toBeGreaterThanOrEqual(menus(sizes[0]!)[i]![0]!);
+      });
+      expect(menus(sizes[1]!)).toHaveLength(2);
+    });
+  }
+
+  for (const size of SIZES) {
+    test(`composer stays inside its host with every control usable (${size})`, async ({ page }) => {
+      for (const screen of [360, 390]) {
+        await page.setViewportSize({ width: screen, height: 844 });
+        await openLab(page, `&size=${size}`);
+        for (const hostWidth of [272, 336]) {
+          for (const state of ["empty", "draft", "busy"]) {
+            await page.evaluate(
+              ([width, which]) => {
+                const { h, ui, mount } = window.fynnsLab;
+                const menu = (name: string) =>
+                  h(
+                    ui.DropdownMenu,
+                    { trigger: name, ariaLabel: name, size: "sm", variant: "ghost" },
+                    h(ui.DropdownMenuItem, { onClick: () => undefined }, "Item"),
+                  );
+                const toggle = (name: string) =>
+                  h(ui.ChatComposerToggle, {
+                    pressed: false,
+                    onPressedChange: () => undefined,
+                    ariaLabel: name,
+                    leadingIcon: h(ui.SearchIcon),
+                    children: name,
+                  });
+                mount(
+                  h(
+                    "div",
+                    { id: "composer-host", style: { width, margin: "24px auto" } },
+                    h(ui.ChatComposer, {
+                      key: `${width}-${which}`,
+                      value: which === "draft" ? "A first line\nand a second one" : "",
+                      busy: which === "busy",
+                      onStop: () => undefined,
+                      onDictate: () => undefined,
+                      onChange: () => undefined,
+                      ariaLabel: "Message",
+                      leading: h(
+                        "span",
+                        { style: { display: "contents" } },
+                        h(ui.IconButton, { size: "sm", "aria-label": "add" }, h(ui.PlusIcon)),
+                        menu("Sample volume"),
+                      ),
+                      endActions: h(
+                        "span",
+                        { style: { display: "contents" } },
+                        menu("Sample model"),
+                        toggle("Thinking"),
+                        toggle("Vision"),
+                      ),
+                    }),
+                  ),
+                );
+              },
+              [hostWidth, state] as const,
+            );
+            await settled(page);
+            const at = `${screen}px, host ${hostWidth}, ${state}`;
+            const faults = await page.evaluate(() => {
+              const host = document.querySelector("#composer-host")!.getBoundingClientRect();
+              const shell = document.querySelector("#composer-host .fynns-chat-composer-shell")!;
+              const box = shell.getBoundingClientRect();
+              const out: string[] = [];
+              const composer = document.querySelector("#composer-host .fynns-chat-composer")!;
+              const outer = composer.getBoundingClientRect();
+              if (outer.left < host.left - 0.5 || outer.right > host.right + 0.5) {
+                out.push(`composer ${outer.width} in a host of ${host.width}`);
+              }
+              for (const button of shell.querySelectorAll("button")) {
+                const r = button.getBoundingClientRect();
+                const name = button.getAttribute("aria-label");
+                const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                if (r.left < box.left - 0.5 || r.right > box.right + 0.5) out.push(`${name} outside`);
+                if (!hit || !button.contains(hit)) out.push(`${name} not hit`);
+              }
+              const field = shell.querySelector("textarea")!.getBoundingClientRect();
+              if (field.width < 64) out.push(`field ${field.width}px wide`);
+              return out;
+            });
+            expect(faults, at).toEqual([]);
+            expect(await overlaps(page, "#composer-host button, #composer-host textarea"), at).toEqual([]);
+          }
+        }
+      }
     });
   }
 
