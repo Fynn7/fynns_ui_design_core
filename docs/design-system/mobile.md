@@ -57,6 +57,10 @@ chrome.
 - ToggleGroup segments are at least 44px wide; a group too long for its host
   scrolls sideways.
 - Pagination wraps onto more lines instead of leaving the screen.
+- ChatComposer fits a host narrower than its 20rem floor, and its action row
+  wraps, so Send stays visible.
+- SplitButton centers its main label; without the switch it sits a few pixels
+  high.
 - Light theme: darker muted text, accent and status colors. Count badges on
   NavigationBar / NavigationRail use the on-accent ink in both themes.
 - Devices without hover (`hover: none`) do not keep hover paint after a tap on
@@ -99,20 +103,27 @@ Both ellipsize by default, which hides most of a title on a phone. Turn on
   anywhere.
 - **Timeline:** the date and `statusLabel` take their own line above the
   headline, the node centers on that first line, and `trailingMetaAlign` has no
-  effect. Row actions stay at the top end.
-- **List:** trailing text is top-aligned and at most 40% of the row. With
-  `trailingMetaAlign="start"` the column also gives up the gap, so the title
-  keeps half the row (a leading icon still takes its own width). Side insets
-  shrink (`--fynns-list-wrap-inset-inline`, `--fynns-list-wrap-pad-inline`). A
-  Select or labeled Button that does not fit beside the text takes its own line.
+  effect. Row actions stay at the top end; where they would leave the text under
+  half the row, they go below it.
+- **List:** the title column keeps at least half the row. Trailing text sits
+  level with the first line; when it does not fit beside the title it goes under
+  it, also with `trailingMetaAlign="start"`. How early depends on the row: a
+  leading icon, avatar or checkbox and end actions all take width, and beside a
+  Select or labeled Button the text usually goes under on a phone. An end action
+  that does not fit takes its own line. Side insets shrink
+  (`--fynns-list-wrap-inset-inline`, `--fynns-list-wrap-pad-inline`).
 - On a 390px screen a Timeline headline gets 300px when the page gutter is
   `--fynns-space-lg` (16px); the default 24px content column leaves about 290px.
 
 `status` works with or without `wrap`: `done` is a filled circle with a check,
 `current` a ring with a dot (`aria-current="step"`), `upcoming` a hollow circle
-with a dashed line into it. `statusLabel` is the visible, localized tag; without
-it screen readers get the English `Done` / `Current` / `Upcoming`. Give every
-item of a timeline a status, or none.
+with a dashed line into it. Give every item of a timeline a status, or none.
+
+`statusLabel` is the visible, localized tag. Without it screen readers get the
+**English** words `Done` / `Current` / `Upcoming`, so a UI in any other language
+must pass `statusLabel`. On narrow screens, use it together with `wrap`: a
+one-line row gives the headline priority, and the tag is ellipsized or, with a
+long date, not drawn at all.
 
 ## Bottom sheets
 
