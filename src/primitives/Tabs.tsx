@@ -1,5 +1,5 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export type TabItem<Id extends string> = {
   id: Id;
@@ -34,6 +34,20 @@ export function Tabs<Id extends string>({
   fullWidth = false,
 }: TabsProps<Id>) {
   const listRef = useRef<HTMLDivElement>(null);
+
+  // On mobile the strip scrolls sideways: keep the current tab in view. Only the
+  // strip moves — `scrollIntoView` would scroll the page too.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list?.closest('[data-fynns-platform="mobile"]')) return;
+    if (list.scrollWidth <= list.clientWidth) return;
+    const current = list.querySelector('[role="tab"][aria-selected="true"]');
+    if (!current) return;
+    const strip = list.getBoundingClientRect();
+    const tab = current.getBoundingClientRect();
+    if (tab.left < strip.left) list.scrollLeft += tab.left - strip.left;
+    else if (tab.right > strip.right) list.scrollLeft += tab.right - strip.right;
+  }, [activeId]);
 
   const select = (id: Id) => {
     onChange(id);

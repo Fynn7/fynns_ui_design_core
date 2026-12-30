@@ -780,6 +780,8 @@
   width: max-content;
   max-width: min(100%, var(--fynns-layout-dialog-max-width));
   max-height: min(90vh, 48rem);
+  /* A browser toolbar can cover part of `vh`; engines without dvh keep the line above. */
+  max-height: min(90dvh, 48rem);
   border: none;
   border-radius: var(--fynns-radius-3xl);
   background: var(--fynns-color-surface-2);

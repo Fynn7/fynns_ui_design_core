@@ -2356,6 +2356,7 @@ export const MOBILE_PLATFORM_OVERRIDES: ReadonlyArray<
   ["bottomappbar", { "action-size": "2.75rem" }],
   /* DatePicker nav hover disc (its only user). */
   ["appbar", { "action-hover-size": "2.75rem" }],
+  ["navdrawer", { "item-height": "2.75rem" }],
   ["layout", { "snackbar-dismiss-size": "2.75rem" }],
   [
     "navbar",
