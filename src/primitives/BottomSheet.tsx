@@ -3,6 +3,7 @@ import { useId } from "react";
 import { Button } from "./Button";
 import { DialogFrame } from "./DialogFrame";
 import { CloseIcon } from "./icons";
+import { useSheetDrag } from "./internal/useSheetDrag";
 
 export type BottomSheetSize = "content" | "half" | "full";
 
@@ -33,6 +34,12 @@ export type BottomSheetProps = {
    * - `full` — near-viewport (`--fynns-layout-sheet-max-height`).
    */
   size?: BottomSheetSize;
+  /**
+   * Drag the handle or title area down to close: the sheet follows the finger
+   * and leaves past 30% of its height or on a quick flick, else springs back.
+   * Buttons there and the body are unaffected. Default `false`.
+   */
+  dragToDismiss?: boolean;
   /** Optional bottom action row (M3 start-aligned actions). */
   actions?: ReactNode;
   className?: string;
@@ -55,12 +62,15 @@ export function BottomSheet({
   closeAriaLabel = "Close",
   ariaLabel,
   size = "content",
+  dragToDismiss = false,
   actions,
   className,
   children,
 }: BottomSheetProps) {
   const titleId = useId();
   const showHeader = Boolean(title) || showCloseButton;
+  const drag = useSheetDrag(dragToDismiss, open, onClose);
+  const dragClass = drag ? " fynns-sheet-drag" : "";
   const panelClass = [
     size === "half" ? "fynns-dialog-panel--sheet-half" : "",
     size === "full" ? "fynns-dialog-panel--sheet-full" : "",
@@ -80,13 +90,13 @@ export function BottomSheet({
       ariaLabel={ariaLabel}
     >
       {showHandle ? (
-        <div className="fynns-sheet-handle" aria-hidden>
+        <div className={`fynns-sheet-handle${dragClass}`} aria-hidden {...drag}>
           <span className="fynns-sheet-handle-pill" />
         </div>
       ) : null}
 
       {showHeader ? (
-        <div className="fynns-sheet-header">
+        <div className={`fynns-sheet-header${dragClass}`} {...drag}>
           {title ? (
             <h2 id={titleId} className="fynns-sheet-title">
               {title}
@@ -109,7 +119,9 @@ export function BottomSheet({
       ) : null}
 
       {description ? (
-        <p className="fynns-sheet-description">{description}</p>
+        <p className={`fynns-sheet-description${dragClass}`} {...drag}>
+          {description}
+        </p>
       ) : null}
 
       {children != null ? (

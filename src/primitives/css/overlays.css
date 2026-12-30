@@ -1133,6 +1133,14 @@
   max-height: 100%;
 }
 
+/* `dragToDismiss`: a touch here drags the sheet instead of scrolling. */
+.fynns-sheet-drag {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .fynns-sheet-handle {
   display: flex;
   align-items: center;
