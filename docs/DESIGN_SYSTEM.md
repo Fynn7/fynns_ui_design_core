@@ -35,6 +35,7 @@ day-to-day consume. Publish / optional Packages bumps:
 | Tokens | [`design-system/tokens.md`](design-system/tokens.md) |
 | Component catalog (Keep set) | [`design-system/catalog.md`](design-system/catalog.md) |
 | Platform targeting | [`design-system/platform.md`](design-system/platform.md) |
+| Mobile platform / large text / safe areas | [`design-system/mobile.md`](design-system/mobile.md) |
 | Content expansion | [`design-system/content-expansion.md`](design-system/content-expansion.md) |
 | Content density | [`design-system/content-density.md`](design-system/content-density.md) |
 | Body / caption / gallery spacing | [`design-system/content-rhythm.md`](design-system/content-rhythm.md) |
