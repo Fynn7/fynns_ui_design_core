@@ -273,7 +273,7 @@
 }
 
 /* The drawer's 4dp sibling rule otherwise replaces RevealMore's own start
- * margin (content.css loads before chrome.css). Compose both steps so a
+ * margin (content/ loads before chrome/). Compose both steps so a
  * progressive action does not read as another destination row. */
 .fynns-nav-drawer-body > * + .fynns-reveal-more {
   margin-block-start: calc(

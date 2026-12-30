@@ -773,7 +773,7 @@
   /* M3 basic dialog: ExtraLarge 28dp, min 280.
    * Default width is content-fit (`max-content`); `size` sets the max-width
    * ceiling. Form hosts (FieldStack / FieldBlock / Textarea / CodeBlock in
-   * body) stretch to that ceiling — see chrome.css after `--size-lg` — so tall
+   * body) stretch to that ceiling — see chrome/dialog-size.css — so tall
    * forms / file editors are not a skinny column. ControlStack-only rows keep
    * content-fit. */
   min-width: min(100%, 17.5rem);
