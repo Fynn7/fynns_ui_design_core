@@ -32,7 +32,10 @@ export async function openDemo(page: Page, query = ""): Promise<void> {
 }
 
 /** Set the safe-area insets that `env()` reads. Returns the session for reuse. */
-export async function setInsets(page: Page, insets = INSETS): Promise<CDPSession> {
+export async function setInsets(
+  page: Page,
+  insets: { top: number; bottom: number; left?: number; right?: number } = INSETS,
+): Promise<CDPSession> {
   const session = await page.context().newCDPSession(page);
   await session.send("Emulation.setSafeAreaInsetsOverride" as never, { insets } as never);
   return session;
