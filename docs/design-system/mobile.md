@@ -174,3 +174,58 @@ for documents and photos; it needs neither switch.
   history entry when you open it and close it on `popstate`, or use your
   platform's back handler.
 
+
+## Old web views (Chromium 99 to 110)
+
+Without help an old engine drops every rule that uses `:has()` and every value
+that uses `color-mix()`. `@fynn7/ui-design-core/legacy` brings them back. It is
+opt-in: the main entry does not import it, and a current engine installs and
+downloads nothing.
+
+```ts
+import { installLegacySupport } from "@fynn7/ui-design-core/legacy";
+
+await installLegacySupport(); // resolves once the styles are in place
+createRoot(root).render(<App />);
+```
+
+Build for the oldest engine you ship to (Vite):
+
+```ts
+build: { target: "chrome99", cssTarget: "chrome99" }
+```
+
+The support feature-detects; it never reads the user agent. It returns
+`{ active, uninstall() }`. The stylesheet is imported as `legacy.css?inline`, a
+Vite feature: with another bundler, make that import yield the file as a string.
+
+What it does:
+
+- adds a copy of the library stylesheet, rewritten, right after the library's
+  own rules (your later rules and token overrides still win);
+- computes each `color-mix()` from the library's tokens, for dark, light and the
+  mobile platform;
+- marks the elements each `:has()` matches with `data-fynns-has`, before the
+  next paint;
+- turns `dvh` into `vh`, `translate` into `transform` and `@container` into
+  `@media`;
+- below Chromium 102, stops focus and clicks inside `inert` subtrees.
+
+What stays different on an old engine:
+
+- **A colour token you override** does not change the colours mixed from it.
+- **Mixes of `currentColor`** (button press and hover layers, a few dividers and
+  rings) use the page's text colour, so on a filled button the layer is lighter
+  or darker than it should be.
+- **Container queries** follow the viewport's width, not the component's.
+- **Measuring on first render** (below Chromium 105): the marks arrive after
+  React's layout effects, so code that reads a size there sees the page without
+  them. Watch the element with a `ResizeObserver` instead of measuring once.
+- **`inert`** content is still read by screen readers.
+- **Your own CSS** is not rewritten.
+- Chromium below 99 is not supported.
+
+`npm run check:compat` fails on CSS or JavaScript that would break this, and on
+stale generated files (`npm run gen:legacy`). `npm run test:legacy` runs the
+phone demo in real old builds named by `FYNNS_LEGACY_CHROMIUM_99` and
+`FYNNS_LEGACY_CHROMIUM_114`; without them it skips and says so.

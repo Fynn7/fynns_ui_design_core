@@ -119,6 +119,13 @@ App code imports only the alias: `import { Button } from "@fynns/ui";` — CSS
 automatically. `vite-env.d.ts` needs `/// <reference types="vite/client" />`
 when `tsc` runs against the sources.
 
+**Old web views (Chromium 99–110):** opt in with
+`import { installLegacySupport } from "@fynn7/ui-design-core/legacy"` — the
+**package name**, not the alias (`@fynns/ui/…` would resolve under
+`src/index.ts`) — and `await` it before the first render; build with
+`target` / `cssTarget: "chrome99"`. Limits:
+[`mobile.md`](../docs/design-system/mobile.md#old-web-views-chromium-99-to-110).
+
 ## 1b. Install contract without scripts (escape hatch)
 
 The table above **is** the install contract. `ensure-sibling-ui-core.mjs` /
