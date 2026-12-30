@@ -90,7 +90,7 @@ export function reduceStatusTreeStreaming(
     return { ...state, wasStreaming: streaming };
   }
 
-  let next: StatusTreeOpenState = { ...state, wasStreaming: streaming };
+  const next: StatusTreeOpenState = { ...state, wasStreaming: streaming };
 
   // idle → streaming: clear pins and force-open (both modes).
   if (streaming && !state.wasStreaming) {

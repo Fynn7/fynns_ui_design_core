@@ -1544,7 +1544,7 @@ const en = {
   "globals.navBarHelp":
     "[mobile-first] NavigationBar — bottom destinations for phone. Prefer ClippedNavShell + NavigationDrawer on desktop (Layout templates page). Standalone sample — not one composed phone+desktop shell.",
   "globals.navRailHelp":
-    "[mobile / intentional phone] NavigationRail — vertical destinations for a **standalone** phone / icon-column root. **Not** DestinationAppShell crowding densify and **not** the default desktop app root. Prefer Layout templates → DestinationAppShell (drawer \| hidden only).",
+    "[mobile / intentional phone] NavigationRail — vertical destinations for a **standalone** phone / icon-column root. **Not** DestinationAppShell crowding densify and **not** the default desktop app root. Prefer Layout templates → DestinationAppShell (drawer | hidden only).",
   "globals.navDrawerAria": "Sample navigation drawer",
   "globals.navDrawerModalAria": "Modal navigation drawer",
   "globals.navDrawerHeadline": "Mail",
@@ -4106,7 +4106,7 @@ const zh: Record<MessageKey, string> = {
   "globals.navBarHelp":
     "[偏移动端] NavigationBar — 手机底栏目的地。桌面请用「布局模板」裁切壳 + NavigationDrawer。独立样例 — 不是整站默认。",
   "globals.navRailHelp":
-    "[仅移动端 / 有意根壳] NavigationRail — 独立手机 / 图标列根。**禁止**当作 DestinationAppShell 拥挤 densify，也**禁止**当作桌面 app 默认根壳；greenfield 请抄「布局模板」→ DestinationAppShell（仅抽屉 \| 收起）。",
+    "[仅移动端 / 有意根壳] NavigationRail — 独立手机 / 图标列根。**禁止**当作 DestinationAppShell 拥挤 densify，也**禁止**当作桌面 app 默认根壳；greenfield 请抄「布局模板」→ DestinationAppShell（仅抽屉 | 收起）。",
   "globals.navDrawerAria": "示例导航抽屉",
   "globals.navDrawerModalAria": "模态导航抽屉",
   "globals.navDrawerHeadline": "邮件",

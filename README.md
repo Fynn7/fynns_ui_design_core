@@ -35,7 +35,7 @@ No `NODE_AUTH_TOKEN`, no git submodule. Details and the app skeleton:
 ```bash
 npm install
 npm run sandbox          # Globals / Layouts / Preview playground (= public surface)
-npm run check            # typecheck + wysiwyg + perf + no-consumer + doc-links + unit + e2e
+npm run check            # lint + typecheck + wysiwyg + perf + no-consumer + doc-links + unit + e2e
 npm run gen:theme        # tokens.ts → theme.css
 ```
 

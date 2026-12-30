@@ -26,6 +26,20 @@ export default tseslint.config(
     },
   },
   {
+    /*
+     * This rule only protects this repo's own hot reload. Library files and the
+     * sandbox providers deliberately export a component next to its hook, helper,
+     * or context; splitting them would move published import paths for no gain to
+     * consumers. A hot update there falls back to a full reload.
+     */
+    files: [
+      "src/**/*.{ts,tsx}",
+      "examples/sandbox/src/**/*Provider.tsx",
+      "examples/sandbox/src/components/TokenList.tsx",
+    ],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
     files: ["scripts/**/*.{js,mjs}"],
     languageOptions: {
       globals: globals.node,

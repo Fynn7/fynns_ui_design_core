@@ -72,6 +72,7 @@ export function FillColumn({
   ...rest
 }: FillColumnProps) {
   const headerRef = useRef<HTMLDivElement>(null);
+  const hasHeader = header != null;
 
   useLayoutEffect(() => {
     const el = headerRef.current;
@@ -115,11 +116,11 @@ export function FillColumn({
       mo.disconnect();
       clearScrollEdgeFade(el);
     };
-  }, [header != null]);
+  }, [hasHeader]);
 
   return (
     <div {...rest} className={join("fynns-fill-column", className)}>
-      {header != null ? (
+      {hasHeader ? (
         <div
           ref={headerRef}
           className="fynns-fill-column-header fynns-scroll"

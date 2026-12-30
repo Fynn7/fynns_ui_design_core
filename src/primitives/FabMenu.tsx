@@ -9,6 +9,7 @@ import {
   Children,
   cloneElement,
   isValidElement,
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -162,10 +163,13 @@ export function FabMenu({
   const [rendered, setRendered] = useState(expanded);
   const [entered, setEntered] = useState(false);
 
-  const setExpanded = (next: boolean) => {
-    if (!controlled) setUncontrolled(next);
-    onExpandedChange?.(next);
-  };
+  const setExpanded = useCallback(
+    (next: boolean) => {
+      if (!controlled) setUncontrolled(next);
+      onExpandedChange?.(next);
+    },
+    [controlled, onExpandedChange],
+  );
 
   useEffect(() => {
     if (expanded) {
@@ -246,7 +250,7 @@ export function FabMenu({
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [expanded, controlled, onExpandedChange]);
+  }, [expanded, setExpanded]);
 
   const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const buttons = menuItemButtons(itemsRef.current);

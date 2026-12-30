@@ -284,13 +284,15 @@ export function ChatActivityStep({
     stream.priorHolding || stream.priorWillHold || stream.priorWillComplete;
   const waitForPrior = stream.streaming && priorBusy;
 
-  const clearCompleteTimer = () => {
+  // Refs and setters only, so both keep one identity for the step's lifetime
+  // and never re-run the status effect below.
+  const clearCompleteTimer = useCallback(() => {
     if (completeTimerRef.current == null) return;
     window.clearTimeout(completeTimerRef.current);
     completeTimerRef.current = null;
-  };
+  }, []);
 
-  const beginComplete = () => {
+  const beginComplete = useCallback(() => {
     setHolding(false);
     seenActiveRef.current = true;
     const ms = readTokenMs(
@@ -308,14 +310,16 @@ export function ChatActivityStep({
       completeTimerRef.current = null;
       setCompleting(false);
     }, ms);
-  };
+  }, [clearCompleteTimer]);
 
+  // Not the whole `stream` value: the provider builds a new object per render.
+  const { index: streamIndex, reportHold } = stream;
   useEffect(() => {
-    stream.reportHold(stream.index, busy);
-    return () => stream.reportHold(stream.index, false);
-  }, [busy, stream.index, stream.reportHold]);
+    reportHold(streamIndex, busy);
+    return () => reportHold(streamIndex, false);
+  }, [busy, streamIndex, reportHold]);
 
-  useEffect(() => () => clearCompleteTimer(), []);
+  useEffect(() => clearCompleteTimer, [clearCompleteTimer]);
 
   useLayoutEffect(() => {
     if (waitForPrior) {
@@ -433,7 +437,7 @@ export function ChatActivityStep({
       window.clearTimeout(id);
       clearCompleteTimer();
     };
-  }, [stream.cycle, status, queued]);
+  }, [stream.cycle, status, queued, beginComplete, clearCompleteTimer]);
 
   const visualStatus: ChatActivityStepStatus = holding ? "active" : status;
   const currentDescription =
@@ -668,6 +672,10 @@ export function ChatActivity({
           completeIndices: new Set<number>(),
         };
 
+  // Record every commit, not only when the key list changes: `predictStepSettle`
+  // compares with the *previous paint*. A step that went active → done under an
+  // unchanged key list would otherwise read as "just completed" forever and
+  // leave the next step queued (invisible) with nothing left to release it.
   useLayoutEffect(() => {
     prevKeysRef.current = new Set(childKeys);
     const next = new Map<string, ChatActivityStepStatus>();
@@ -675,7 +683,10 @@ export function ChatActivity({
       next.set(childKeys[index], childStepStatus(child) ?? "done");
     });
     prevStatusByKeyRef.current = next;
-  }, [childKeys.join("\u0001")]);
+  });
+
+  /** Step identity as one string — re-observes rows when the list changes. */
+  const childKeySignature = childKeys.join("\u0001");
 
   /*
    * Form-like list rhythm: natural height per open step-row → take max →
@@ -735,7 +746,7 @@ export function ChatActivity({
       root.style.removeProperty("--fynns-chat-activity-step-row-height");
       delete root.dataset.equalMeasuring;
     };
-  }, [isOpen, childKeys.join("\u0001"), streaming]);
+  }, [isOpen, childKeySignature, streaming]);
 
   const labelKey =
     typeof label === "string" || typeof label === "number"

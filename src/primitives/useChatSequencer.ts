@@ -123,7 +123,7 @@ export function useChatSequencer<T>({
         pendingKeys: [...nextPending, ...nextAdded],
       };
     });
-  });
+  }, [active.visibleKeys, active.pendingKeys, active.resetKey, keys]);
 
   const visibleItems = active.visibleKeys
     .map((key) => cache.current.get(key))

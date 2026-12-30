@@ -1,5 +1,5 @@
 import type { CSSProperties, FocusEvent, MouseEvent, ReactNode } from "react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DURATION_TOKENS } from "../theme/motionTokens";
 import {
@@ -94,46 +94,46 @@ export function Tooltip({
   const placementReady = floatingEl != null && floatingEl.offsetWidth > 0;
   const [caretPos, setCaretPos] = useState<number | null>(null);
 
-  const clearShowTimer = () => {
+  const clearShowTimer = useCallback(() => {
     if (showTimerRef.current) {
       clearTimeout(showTimerRef.current);
       showTimerRef.current = null;
     }
-  };
+  }, []);
 
-  const clearHideTimer = () => {
+  const clearHideTimer = useCallback(() => {
     if (hideTimerRef.current) {
       clearTimeout(hideTimerRef.current);
       hideTimerRef.current = null;
     }
-  };
+  }, []);
 
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     clearShowTimer();
     clearHideTimer();
-  };
+  }, [clearShowTimer, clearHideTimer]);
 
   // Both supported compositions: Tooltip around a popup trigger, and
   // OverflowTip inside one. Query only the DOM anchor; portaled menu items
   // may have their own tooltips and must remain independent.
-  const popupExpanded = () => {
+  const popupExpanded = useCallback(() => {
     const anchor = anchorRef.current;
     const selector = '[aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"]';
     return Boolean(anchor?.closest(selector) || anchor?.querySelector(selector));
-  };
+  }, []);
 
   /** Open immediately (focus, warm consecutive hover, interactive re-enter, or after show delay). */
-  const showNow = () => {
+  const showNow = useCallback(() => {
     if (disabled || popupExpanded()) return;
     clearTimers();
     setOpen(true);
-  };
+  }, [clearTimers, disabled, popupExpanded]);
 
   /**
    * Hover intent: wait `SHOW_DELAY_MS`, unless the global tooltip pool is warm
    * (another tip is open or closed within the skip window) — then open now.
    */
-  const scheduleShow = () => {
+  const scheduleShow = useCallback(() => {
     if (disabled || popupExpanded()) return;
     clearHideTimer();
     if (open) return;
@@ -146,14 +146,14 @@ export function Tooltip({
       showTimerRef.current = null;
       showNow();
     }, SHOW_DELAY_MS);
-  };
+  }, [clearHideTimer, disabled, open, popupExpanded, showNow]);
 
-  const hideNow = () => {
+  const hideNow = useCallback(() => {
     clearTimers();
     setOpen(false);
-  };
+  }, [clearTimers]);
 
-  const scheduleHide = () => {
+  const scheduleHide = useCallback(() => {
     clearShowTimer();
     if (!interactive) {
       hideNow();
@@ -166,30 +166,45 @@ export function Tooltip({
       if (active && floatingRef.current?.contains(active)) return;
       setOpen(false);
     }, INTERACTIVE_HIDE_DELAY_MS);
-  };
+  }, [clearHideTimer, clearShowTimer, hideNow, interactive]);
 
   useEffect(() => {
     if (disabled) hideNow();
-  }, [disabled, open]);
+  }, [disabled, hideNow, open]);
 
   // The popup can update in a child without rerendering this Tooltip. Its
   // expanded ARIA state is the shared contract, including controlled menus
   // and keyboard opens. Cancel already-open tips and pending hover timers.
+  // One observer per scope element. The scope is looked up on each commit
+  // because an ancestor may gain or lose `aria-haspopup`, but the observer is
+  // rebuilt only when it is a different element.
+  const popupWatchRef = useRef<{ scope: Element; observer: MutationObserver } | null>(null);
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
     if (!anchor) return;
     const sync = () => {
       if (popupExpanded()) hideNow();
     };
+    // Attribute mutations miss a trigger that mounts already expanded.
     sync();
+    const scope = anchor.closest("[aria-haspopup]") ?? anchor;
+    if (popupWatchRef.current?.scope === scope) return;
+    popupWatchRef.current?.observer.disconnect();
     const observer = new MutationObserver(sync);
-    observer.observe(anchor.closest('[aria-haspopup]') ?? anchor, {
+    observer.observe(scope, {
       subtree: true,
       attributes: true,
       attributeFilter: ["aria-expanded", "aria-haspopup"],
     });
-    return () => observer.disconnect();
+    popupWatchRef.current = { scope, observer };
   });
+  useLayoutEffect(
+    () => () => {
+      popupWatchRef.current?.observer.disconnect();
+      popupWatchRef.current = null;
+    },
+    [],
+  );
 
   /**
    * OverflowTip flips `disabled` after measure. If the pointer is already
@@ -202,9 +217,9 @@ export function Tooltip({
     if (!el || typeof el.matches !== "function") return;
     if (!el.matches(":hover")) return;
     scheduleShow();
-  }, [disabled, open]);
+  }, [disabled, open, scheduleShow]);
 
-  useEffect(() => () => clearTimers(), []);
+  useEffect(() => clearTimers, [clearTimers]);
 
   useEffect(() => {
     if (!open) {
@@ -284,10 +299,9 @@ export function Tooltip({
   useEffect(() => {
     const el = anchorRef.current;
     if (!el) return;
-    const onLeave = () => scheduleHide();
-    el.addEventListener("mouseleave", onLeave);
-    return () => el.removeEventListener("mouseleave", onLeave);
-  });
+    el.addEventListener("mouseleave", scheduleHide);
+    return () => el.removeEventListener("mouseleave", scheduleHide);
+  }, [scheduleHide]);
 
   return (
     <span

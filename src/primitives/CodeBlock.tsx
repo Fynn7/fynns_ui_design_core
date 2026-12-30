@@ -342,7 +342,7 @@ export function CodeBlock(props: CodeBlockProps) {
     pre.scrollLeft = input.scrollLeft;
   };
 
-  const syncEdgeFade = (scrollSource: HTMLElement) => {
+  const syncEdgeFade = useCallback((scrollSource: HTMLElement) => {
     if (showEditorOverlay && highlightRef.current) {
       /* Fade the visible glyph layer only. Masking the transparent caret
          textarea sticks Chromium ::selection while text scrolls (selection
@@ -352,7 +352,7 @@ export function CodeBlock(props: CodeBlockProps) {
     } else {
       syncScrollEdgeFade(scrollSource);
     }
-  };
+  }, [showEditorOverlay]);
 
   /* Opt into overflow auto only when content actually exceeds the host.
      Default CSS keeps overflow hidden so sub-pixel / trailing-newline
@@ -368,6 +368,9 @@ export function CodeBlock(props: CodeBlockProps) {
   useLayoutEffect(() => {
     const el = showEditorOverlay ? inputRef.current : preRef.current;
     if (!el) return;
+    /* The glyph layer this run writes to. On an overlay toggle the ref already
+       points elsewhere by cleanup time. */
+    const highlightEl = highlightRef.current;
 
     let padRaf = 0;
 
@@ -483,12 +486,12 @@ export function CodeBlock(props: CodeBlockProps) {
       ro?.disconnect();
       updateScrollableRef.current = () => {};
       clearScrollEdgeFade(el);
-      if (highlightRef.current) {
-        highlightRef.current.style.paddingInlineEnd = "";
-        clearScrollEdgeFade(highlightRef.current);
+      if (highlightEl) {
+        highlightEl.style.paddingInlineEnd = "";
+        clearScrollEdgeFade(highlightEl);
       }
     };
-  }, [showEditorOverlay, wrap, maxHeightCss]);
+  }, [showEditorOverlay, wrap, maxHeightCss, syncEdgeFade]);
 
   const disabled = editable ? props.disabled : undefined;
   const placeholder = editable ? props.placeholder : undefined;
