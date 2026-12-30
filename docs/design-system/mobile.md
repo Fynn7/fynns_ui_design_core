@@ -59,6 +59,39 @@ Tokens are in `rem`, so type, spacing and controls scale together, on top of
 the user's system or browser setting. Check your own layouts at 360px wide with
 `xlarge`: rows wrap, titles ellipsize, fixed pixel heights break.
 
+## Long text in Timeline and List
+
+Both ellipsize by default, which hides most of a title on a phone. Turn on
+`wrap` per component; it needs neither switch.
+
+```tsx
+<Timeline wrap>
+  <TimelineItem status="done" statusLabel="Done" headline="Picked up" trailingSupportingText="9 June" />
+  <TimelineItem status="current" statusLabel="Now" headline="Out for delivery" />
+  <TimelineItem status="upcoming" headline="Signed for" />
+</Timeline>
+<List wrap>…</List>
+```
+
+- Nothing is ellipsized and no overflow tooltip is mounted. Long words break
+  anywhere.
+- **Timeline:** the date and `statusLabel` take their own line above the
+  headline, the node centers on that first line, and `trailingMetaAlign` has no
+  effect. Row actions stay at the top end.
+- **List:** trailing text is top-aligned and at most 40% of the row. With
+  `trailingMetaAlign="start"` the column also gives up the gap, so the title
+  keeps half the row (a leading icon still takes its own width). Side insets
+  shrink (`--fynns-list-wrap-inset-inline`, `--fynns-list-wrap-pad-inline`). A
+  Select or labeled Button that does not fit beside the text takes its own line.
+- On a 390px screen a Timeline headline gets 300px when the page gutter is
+  `--fynns-space-lg` (16px); the default 24px content column leaves about 290px.
+
+`status` works with or without `wrap`: `done` is a filled circle with a check,
+`current` a ring with a dot (`aria-current="step"`), `upcoming` a hollow circle
+with a dashed line into it. `statusLabel` is the visible, localized tag; without
+it screen readers get the English `Done` / `Current` / `Upcoming`. Give every
+item of a timeline a status, or none.
+
 ## Bottom sheets
 
 `<BottomSheet dragToDismiss>` lets the handle and title area be dragged down to

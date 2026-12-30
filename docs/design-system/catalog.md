@@ -453,6 +453,13 @@ classes.
   `measureOverflow` / `overflowsBounds` / `measureContentOverflow` /
   `useOverflowBounds`
 
+**`wrap` and `status` (narrow screens).** `Timeline wrap` / `List wrap`
+(default off) replace ellipsis with wrapping rows; `TimelineItem status`
+(`done` | `current` | `upcoming`) with `statusLabel` draws progress as shapes.
+Without these props nothing changes. Rules:
+[Mobile platform](mobile.md#long-text-in-timeline-and-list). Live `#timeline`,
+`#list`, sandbox `?demo=mobile`.
+
 Theme exports (`applyFynnsThemeMode`, tokens, scrollbar helpers) remain public.
 `DialogFrame` (`src/primitives/DialogFrame.tsx`), `Spinner`, floating placement
 (`src/primitives/floatingBox.tsx`), Status-tree open
