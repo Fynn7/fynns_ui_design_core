@@ -46,6 +46,11 @@
   min-height: calc(var(--fynns-appbar-height-lg) + var(--fynns-safe-area-top));
 }
 
+/* A title with no leading control would sit 8px from the screen edge. */
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar-row > .fynns-top-app-bar-title:first-child {
+  padding-inline-start: var(--fynns-space-sm);
+}
+
 /* BottomSheet: whatever is last in the panel owns the home-indicator inset. */
 :root[data-fynns-platform="mobile"] .fynns-dialog-overlay--sheet {
   padding-top: max(var(--fynns-layout-sheet-top-margin), var(--fynns-safe-area-top));
@@ -55,6 +60,11 @@
   :root[data-fynns-platform="mobile"] .fynns-dialog-overlay--sheet {
     padding-top: max(var(--fynns-layout-sheet-top-margin-wide), var(--fynns-safe-area-top));
   }
+}
+
+/* Large text on a short screen would leave a half sheet almost no body. */
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel--sheet-half {
+  min-height: min(100%, 24rem);
 }
 
 :root[data-fynns-platform="mobile"] .fynns-dialog-panel--sheet {
@@ -72,6 +82,12 @@
 
 :root[data-fynns-platform="mobile"] .fynns-dialog-panel--sheet > .fynns-sheet-description:last-child {
   padding-bottom: var(--fynns-safe-area-bottom);
+}
+
+/* The shared panel hairline and corners do not belong on a full screen. */
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel.fynns-dialog--fullscreen {
+  border: 0;
+  border-radius: 0;
 }
 
 /* FullscreenDialog: head clears the status bar, the last block the home indicator. */
