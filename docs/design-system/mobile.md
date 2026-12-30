@@ -17,6 +17,10 @@ applyFynnsTextSize("large"); // "default" | "large" (112.5%) | "xlarge" (125%)
 `getFynnsPlatform()` / `getFynnsTextSize()` read them back. Live demo: sandbox
 `?demo=mobile` (query: `theme`, `size`, `platform`, `tab`, `lang`).
 
+The `{ root }` option is only for the `<html>` of **another** document (an
+iframe, a print window). The size switch changes the root font size and the
+rules are written against `:root`, so on any other element it does nothing.
+
 ## Safe areas need `viewport-fit=cover`
 
 `env(safe-area-inset-*)` is zero unless the host page asks for the full screen.
@@ -28,8 +32,11 @@ The library cannot set this for you:
 
 In mobile mode `--fynns-safe-area-{top,right,bottom,left}` follow those insets,
 and the screen-edge surfaces use them: TopAppBar, NavigationBar, BottomAppBar,
-BottomSheet, FullscreenDialog, centered Dialog, snackbar. Use the same tokens
-for your own edge-flush chrome.
+BottomSheet, FullscreenDialog, centered Dialog, modal NavigationDrawer (the
+sheet grows by the inset on its edge), EndAside as a bottom sheet (home
+indicator), snackbar. A centred BottomSheet pads its sides only by what its
+margin does not already cover. Use the same tokens for your own edge-flush
+chrome.
 
 - **Bars that are not on a screen edge** (a preview, a sample inside a card)
   still get the padding. Set the four tokens to `0px` on their wrapper.
@@ -44,14 +51,29 @@ for your own edge-flush chrome.
   dismiss, BottomAppBar actions.
 - NavigationBar: 24px icons, larger labels. Up to five destinations fit four
   CJK characters each at 360px and every text size; longer labels ellipsize.
-- Tabs scroll sideways instead of squeezing, and keep the current tab in view.
-- Light theme: darker muted text, accent and status colors.
+- Tabs scroll sideways instead of squeezing, also next to another control, and
+  keep the current tab in view unless the user has scrolled away from it. Tabs
+  in TopAppBar `trailing` take at most half the screen.
+- ToggleGroup segments are at least 44px wide; a group too long for its host
+  scrolls sideways.
+- Pagination wraps onto more lines instead of leaving the screen.
+- Light theme: darker muted text, accent and status colors. Count badges on
+  NavigationBar / NavigationRail use the on-accent ink in both themes.
 - Devices without hover (`hover: none`) do not keep hover paint after a tap on
-  Button, Tabs, ToggleGroup, NavigationBar, List or Timeline. Pressed and
-  selected states stay.
+  Button, IconButton, SplitButton, menu triggers, InfoHint, Tabs, ToggleGroup,
+  NavigationBar, List or Timeline. Pressed and selected states stay.
 
-Not enlarged: Chip, Switch, Checkbox, Tree rows, DatePicker / TimePicker cells.
-Give those their own spacing on touch screens.
+### Not enlarged
+
+These keep the size they have without the switch. Give them their own spacing on
+touch screens, or offer a larger route to the same action:
+
+- ChatComposer: its buttons, menus and toggles (44px controls overlap in one
+  row on a 360px screen).
+- DatePicker previous / next buttons and day cells, TimePicker.
+- Autocomplete results, NumberInput steppers, `size="sm"` inputs.
+- Slider thumbs, carousel dots.
+- Chip, Switch, Checkbox, Tree rows, StatusBar.
 
 ## Large text
 

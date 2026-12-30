@@ -33,7 +33,12 @@ function setSwitch(attribute: string, value: string, root?: HTMLElement): void {
   else el.setAttribute(attribute, value);
 }
 
-/** Apply a platform to the document root (or `opts.root`). */
+/**
+ * Apply a platform to the document root.
+ *
+ * `opts.root` is only for the `<html>` of another document (an iframe, a print
+ * window): the rules are written against `:root`, so other elements ignore it.
+ */
 export function applyFynnsPlatform(
   platform: FynnsPlatform,
   opts?: { root?: HTMLElement },
@@ -48,7 +53,12 @@ export function getFynnsPlatform(root?: HTMLElement): FynnsPlatform {
     : "default";
 }
 
-/** Apply a text size to the document root (or `opts.root`). */
+/**
+ * Apply a text size to the document root.
+ *
+ * `opts.root` is only for the `<html>` of another document: the switch sets the
+ * root font size, so on any other element it does nothing.
+ */
 export function applyFynnsTextSize(
   size: FynnsTextSize,
   opts?: { root?: HTMLElement },
