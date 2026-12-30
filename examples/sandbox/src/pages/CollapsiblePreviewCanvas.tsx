@@ -130,7 +130,7 @@ export function CollapsiblePreviewCanvas() {
                       margin: 0,
                       color: "var(--fynns-color-text-muted)",
                       fontSize: "var(--fynns-font-size-sm)",
-                      lineHeight: "var(--fynns-line-height-normal)",
+                      lineHeight: "var(--fynns-line-height-body)",
                     }}
                   >
                     {t("preview.collapsibleChromePlainNote")}

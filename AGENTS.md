@@ -17,7 +17,7 @@
 ```
 npx vitest run <file>        # 单测（全量 npm run test:unit）
 npm run typecheck            # 类型
-npm run check                # 门禁：lint + typecheck + wysiwyg + perf + no-consumer + doc-links + unit + e2e
+npm run check                # 门禁：lint + typecheck + wysiwyg + perf + no-consumer + doc-links + css-vars + unit + e2e
 npm run gen:theme            # 改过 tokens.ts / motionTokens.ts 之后
 npm run check:consumers -- --target <消费包> [--target <消费包> ...] # 逐一检查受影响消费仓
 ```

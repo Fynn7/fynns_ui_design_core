@@ -2580,7 +2580,7 @@ a.fynns-breadcrumb-link:visited {
 
 .fynns-list-item-trailing--end .fynns-select .fynns-select-trigger {
   font-size: var(--fynns-font-size-sm);
-  line-height: var(--fynns-line-height-sm);
+  line-height: var(--fynns-line-height-snug);
 }
 
 .fynns-list-item-host--with-end:has(

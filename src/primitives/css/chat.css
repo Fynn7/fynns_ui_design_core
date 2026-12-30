@@ -2424,7 +2424,7 @@ a.fynns-chat-activity-artifact:hover {
 .fynns-chat-composer-toggle:hover:not(:disabled) {
   background: color-mix(
     in srgb,
-    var(--fynns-color-text) var(--fynns-state-press),
+    var(--fynns-color-text) var(--fynns-state-pressed),
     transparent
   );
 }
