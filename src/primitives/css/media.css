@@ -204,14 +204,13 @@
   background: var(--fynns-color-surface-2);
 }
 
+/* The button stays opaque over the picture; only its glyph dims. */
 .fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action:disabled {
-  color: var(--fynns-color-text-muted);
-  opacity: 0.7;
+  opacity: 1;
 }
 
-/* A lone pager button still sits on its own side. */
-.fynns-image-viewer-full-next {
-  margin-left: auto;
+.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action:disabled > * {
+  opacity: 0.45;
 }
 
 /* Centred on the screen: the end margin matches the close button. */
@@ -253,19 +252,26 @@
   line-height: var(--fynns-line-height-body);
 }
 
+/*
+ * The card is apart from its scroller: the scroll-edge fade masks the scroller,
+ * and must fade only the text, never the background over the picture.
+ */
+.fynns-image-viewer-full-card {
+  min-width: 0;
+  margin: 0 auto;
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-sm);
+  background: var(--fynns-color-surface-2);
+}
+
 .fynns-image-viewer-full-caption {
   box-sizing: border-box;
-  flex: 0 1 auto;
-  min-width: 0;
   max-height: var(--fynns-layout-image-viewer-caption-max-height);
-  margin: 0 auto;
+  margin: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--fynns-space-sm) var(--fynns-space-md);
-  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
-  border-radius: var(--fynns-radius-sm);
-  background: var(--fynns-color-surface-2);
   line-height: var(--fynns-line-height-body);
   text-align: center;
 }

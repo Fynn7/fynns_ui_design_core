@@ -273,13 +273,15 @@ function Viewer({
             </IconButton>
           ) : null}
           {image.caption != null ? (
-            <div
-              key={activeIndex}
-              ref={watchCaption}
-              className="fynns-image-viewer-caption fynns-image-viewer-full-caption fynns-scroll"
-              tabIndex={captionScrolls ? 0 : undefined}
-            >
-              {image.caption}
+            <div key={activeIndex} className="fynns-image-viewer-full-card">
+              <div
+                ref={watchCaption}
+                className="fynns-image-viewer-caption fynns-image-viewer-full-caption fynns-scroll"
+                data-fynns-scroll-rail={chromeHidden ? "off" : undefined}
+                tabIndex={captionScrolls ? 0 : undefined}
+              >
+                {image.caption}
+              </div>
             </div>
           ) : null}
           {total > 1 ? (

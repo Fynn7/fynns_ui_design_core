@@ -600,6 +600,17 @@ for (const width of [360, 390]) {
   }
 }
 
+test("the caption and a lone title bar sit on the middle of the screen", async ({ page }) => {
+  await openFixture(page, { images: [A4, A4], caption: "Parcel" });
+  const caption = async () => (await page.locator(".fynns-image-viewer-full-card").boundingBox())!;
+  const counted = (await counter(page).boundingBox())!;
+  const note = await caption();
+  expect(note.x + note.width / 2).toBeCloseTo(195, 0);
+  expect(counted.x + counted.width / 2).toBeCloseTo(195, 0);
+  // The disabled pager button stays opaque over the picture.
+  await expect(page.getByRole("button", { name: "Previous image" })).toHaveCSS("opacity", "1");
+});
+
 test("a very long caption stops at 30% of the screen and scrolls", async ({ page }) => {
   await openFixture(page, { images: [A4, A4], caption: "A long note about the parcel. ".repeat(60) });
   const scroller = page.locator(".fynns-image-viewer-full-caption");
@@ -614,6 +625,15 @@ test("a very long caption stops at 30% of the screen and scrolls", async ({ page
   );
   await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await expect(counter(page)).toHaveText("1 / 2");
+  // A tap hides the bars, and the caption's scrollbar with them.
+  const rail = page.locator(
+    `.fynns-scroll-rail[data-axis="y"][data-fynns-scroll-host="${await scroller.getAttribute("data-fynns-scroll-host")}"]`,
+  );
+  await expect(rail).toBeVisible();
+  await touch.tap({ x: 195, y: 300 });
+  await expect(rail).toBeHidden();
+  await touch.tap({ x: 195, y: 300 });
+  await expect(rail).toBeVisible();
   // In the caption the up and down keys scroll the text.
   await scroller.focus();
   const at = await scroller.evaluate((el) => el.scrollTop);
