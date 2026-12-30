@@ -27,6 +27,10 @@ for (const theme of ["dark", "light"]) {
     // Wait for the width morph before comparing the full rectangles across menu changes.
     await expect.poll(() => aside.evaluate(el => getComputedStyle(el).opacity)).toBe("1");
     await expect.poll(() => host.locator(".fynns-end-aside-track").evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(340);
+    // 340 is close to, not at, the end: the last sub-pixels still move after it.
+    await expect.poll(() => host.evaluate(el =>
+      el.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition && a.playState === "running").length,
+    )).toBe(0);
     const before = { stage: await stage.boundingBox(), aside: await aside.boundingBox() };
     const menu = topBar.getByRole("button", { name: "Canvas menu" });
     await expect(menu).toHaveClass(/fynns-btn--ghost/);

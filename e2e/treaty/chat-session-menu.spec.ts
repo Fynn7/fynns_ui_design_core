@@ -31,6 +31,15 @@ test("active chat menu reserves the corner and exports through a keyboard submen
   await expect(more).toBeFocused();
   expect(await demo.locator(".fynns-chat-thread").boundingBox()).toEqual(before);
 
+  // Session B starts archived (since 42bf2c4). Restore it, which also activates
+  // it, then go back to A so that B is again the other session in the list.
+  await demo.getByRole("button", { name: "Settings", exact: true }).click();
+  const settings = page.getByRole("dialog");
+  await settings.getByRole("button", { name: "Unarchive", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+  await demo.getByRole("button", { name: "Sample session A", exact: true }).click();
+
   await more.click();
   await exportItem.click();
   await demo.getByRole("button", { name: "Sample session B", exact: true }).click();

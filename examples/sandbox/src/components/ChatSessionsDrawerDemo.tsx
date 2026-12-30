@@ -4,12 +4,16 @@ import { useLocale } from "../i18n";
 import { NavDrawerFooterAccount } from "./NavDrawerFooterAccount";
 import { SandboxHelp } from "./SandboxHelp";
 
+/** Two more visible rows than the first page holds, so "Show more" stays live. */
+const SAMPLE_IDS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+/** Sample archived chats so the settings sub-page opens with rows. */
+const SAMPLE_ARCHIVED_IDS = ["h", "i"];
+
 /** Generic session data only; mutations demonstrate consumer-owned callbacks. */
 export function ChatSessionsDrawerDemo() {
   const { t } = useLocale();
-  const [ids, setIds] = useState(["a", "b", "c", "d", "e", "f", "g"]);
-  /** Sample archived chats so the settings sub-page opens with rows. */
-  const [archivedIds, setArchivedIds] = useState<string[]>(["f", "g"]);
+  const [ids, setIds] = useState(SAMPLE_IDS);
+  const [archivedIds, setArchivedIds] = useState(SAMPLE_ARCHIVED_IDS);
   const [archivedOpen, setArchivedOpen] = useState(false);
   const [active, setActive] = useState<string | null>("a");
   // Standard and modal views share selection, including its rounded trailing host.
@@ -92,8 +96,8 @@ export function ChatSessionsDrawerDemo() {
       <Switch label={t("layouts.sessionsDrawerRunning")} labelSide="end" checked={runningId !== null}
         onCheckedChange={(checked) => setRunningId(checked ? "b" : null)} />
       <Button variant="ghost" onClick={() => {
-        setIds(["a", "b", "c", "d", "e", "f", "g"]);
-        setArchivedIds(["f", "g"]);
+        setIds(SAMPLE_IDS);
+        setArchivedIds(SAMPLE_ARCHIVED_IDS);
         setActive("a"); setBusy(false); setFailed(false); setRunningId(null); setEpoch((prev) => prev + 1);
       }}>{t("globals.navDrawerModeRefreshTip")}</Button>
       <Button variant="ghost" onClick={() => setModalOpen(true)}>{t("layouts.sessionsDrawerModal")}</Button>
