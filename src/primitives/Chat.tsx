@@ -558,12 +558,9 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
       textareaProps?.onKeyDown?.(e);
       if (e.defaultPrevented) return;
 
-      if (e.key === "Escape" && busy && onStop) {
-        // Stop already requested: stay silent, do not re-fire while stopping.
-        if (stopping) {
-          e.preventDefault();
-          return;
-        }
+      // Once stop was requested, Escape does nothing here: do not re-fire, and
+      // leave the key to a surrounding dialog.
+      if (e.key === "Escape" && busy && onStop && !stopping) {
         e.preventDefault();
         onStop();
         return;

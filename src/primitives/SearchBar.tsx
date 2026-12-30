@@ -121,7 +121,8 @@ export const SearchBar = forwardRef(function SearchBar(
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
-    if (event.key === "Escape" && isExpanded) {
+    // Without a handler nothing collapses: leave the key to a surrounding dialog.
+    if (event.key === "Escape" && isExpanded && onExpandedChange) {
       event.preventDefault();
       setExpanded(false);
       return;

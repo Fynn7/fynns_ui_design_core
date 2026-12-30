@@ -364,6 +364,14 @@ export function DropdownMenu({
 
   const onTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
+    if (open && event.key === "Escape") {
+      // Here as well as on `document`: a surrounding dialog handles the key first
+      // and must see that this Escape only closes the menu.
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
     if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       setOpen(true);

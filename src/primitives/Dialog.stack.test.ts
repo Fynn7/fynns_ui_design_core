@@ -2,12 +2,16 @@ import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Autocomplete } from "./Autocomplete";
+import { ChatComposer } from "./Chat";
 import { Dialog } from "./Dialog";
 import { NavigationDrawer } from "./NavigationDrawer";
 import { LineChart } from "./LineChart";
 import { Select } from "./Select";
 import { BusyScrim } from "./Busy";
 import { DialogFrame } from "./DialogFrame";
+import { DropdownMenu, DropdownMenuItem } from "./DropdownMenu";
+import { FabMenu, FabMenuItem } from "./FabMenu";
+import { SearchBar } from "./SearchBar";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -285,6 +289,75 @@ describe("keys already handled inside a dialog", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
     key("Escape");
     expect(onOpenChange).toHaveBeenCalledOnce();
+  });
+
+  it.each<[string, (onChange: (open: boolean) => void) => ReactNode]>([
+    [
+      "DropdownMenu",
+      (onOpenChange) =>
+        createElement(
+          DropdownMenu,
+          { key: "menu", trigger: "Menu", onOpenChange, children: null },
+          createElement(DropdownMenuItem, { onSelect: () => undefined, children: "Item" }),
+        ),
+    ],
+    [
+      "FabMenu",
+      (onExpandedChange) =>
+        createElement(
+          FabMenu,
+          { key: "menu", ariaLabel: "Menu", onExpandedChange, children: null },
+          createElement(FabMenuItem, { label: "Item" }),
+        ),
+    ],
+  ])("lets Escape on the trigger close an open %s before the dialog", async (_name, menu) => {
+    const onOpenChange = vi.fn();
+    const onMenuChange = vi.fn();
+    await render(dialog("a", { onOpenChange }, menu(onMenuChange)));
+    const trigger = document.querySelector<HTMLElement>('[aria-haspopup="menu"]')!;
+    act(() => trigger.click());
+    await settle();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    trigger.focus();
+    onMenuChange.mockClear();
+    key("Escape");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(onMenuChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    key("Escape");
+    expect(onOpenChange).toHaveBeenCalledOnce();
+  });
+
+  const search = (onExpandedChange?: (expanded: boolean) => void) =>
+    createElement(SearchBar, {
+      key: "search",
+      value: "",
+      onChange: () => undefined,
+      ariaLabel: "Search",
+      expanded: true,
+      onExpandedChange,
+    });
+  const composer = (stopping: boolean) =>
+    createElement(ChatComposer, {
+      key: "composer",
+      value: "",
+      onChange: () => undefined,
+      ariaLabel: "Message",
+      stopLabel: "Stop",
+      busy: true,
+      stopping,
+      onStop: () => undefined,
+    });
+  it.each<[string, ReactNode, boolean]>([
+    ["a search bar that can collapse", search(() => undefined), true],
+    ["a search bar that cannot collapse", search(), false],
+    ["a composer that can stop", composer(false), true],
+    ["a composer that is already stopping", composer(true), false],
+  ])("Escape in %s", async (_name, field, handled) => {
+    const onOpenChange = vi.fn();
+    await render(dialog("a", { onOpenChange }, field));
+    key("Escape", {}, document.querySelector(".fynns-dialog-panel :is(input, textarea)"));
+    expect(onOpenChange).toHaveBeenCalledTimes(handled ? 0 : 1);
   });
 
   it("lets Escape clear a chart reading before the dialog, but never swallows it", async () => {

@@ -268,6 +268,14 @@ export function FabMenu({
 
   const onToggleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
+    if (expanded && event.key === "Escape") {
+      // Here as well as on `document`: a surrounding dialog handles the key first
+      // and must see that this Escape only closes the menu.
+      event.preventDefault();
+      event.stopPropagation();
+      setExpanded(false);
+      return;
+    }
     if (!expanded && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault();
       setExpanded(true);
