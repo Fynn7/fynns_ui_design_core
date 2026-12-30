@@ -130,3 +130,41 @@ long date, not drawn at all.
 `<BottomSheet dragToDismiss>` lets the handle and title area be dragged down to
 close. It works with or without the platform switch. The body keeps scrolling
 normally, so keep a visible close path (Escape, scrim, or an action) as well.
+
+## Full-screen image viewer
+
+`ImageViewer` is a dialog by default. `layout="fullscreen"` is the touch viewer
+for documents and photos; it needs neither switch.
+
+```tsx
+<ImageViewer
+  layout="fullscreen"
+  images={pages}
+  index={index}
+  onIndexChange={setIndex}
+  open={open}
+  onOpenChange={setOpen}
+  loadingLabel="Loading page" // screen readers only
+/>
+```
+
+- The picture fills the screen (`object-fit: contain`): a portrait page is as
+  wide as a phone.
+- **Touch:** pinch around the fingers; double tap between the whole picture and
+  2.5×; up to 5×, or one image pixel per CSS px when that is further. A finger
+  pans a zoomed picture; unzoomed, a sideways swipe turns the page. A tap hides
+  or shows the controls.
+- **Mouse and keyboard:** wheel or trackpad pinch zooms at the pointer, drag
+  pans or turns, double click zooms, `+` `-` `0` zoom, arrows pan when zoomed
+  and turn pages when not, `Esc` closes.
+- A page shows a placeholder until it loads and `emptyLabel` if it fails; coming
+  back to a failed page requests it again. The two neighbouring pages are
+  loaded ahead.
+- `index` is yours: if `onIndexChange` is ignored the page springs back.
+- Zoom needs the loaded picture, and resets when another picture is shown.
+- Controls clear the safe areas in mobile mode (see above); captions scroll past
+  30% of the screen height.
+- **The system back button (or back gesture) does not close the viewer.** Push a
+  history entry when you open it and close it on `popstate`, or use your
+  platform's back handler.
+
