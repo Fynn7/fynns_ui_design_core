@@ -1,4 +1,4 @@
-﻿import type { HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
 
 function clamp01(value: number): number {
   if (Number.isNaN(value)) return 0;

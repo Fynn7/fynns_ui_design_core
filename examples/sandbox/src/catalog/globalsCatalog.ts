@@ -1,4 +1,4 @@
-﻿import type { MessageKey } from "../i18n";
+import type { MessageKey } from "../i18n";
 
 /** M3 / sandbox family ids used by Components page Collapsibles. */
 export type GlobalsCategoryId =

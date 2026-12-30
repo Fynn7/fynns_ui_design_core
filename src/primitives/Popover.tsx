@@ -1,3 +1,3 @@
-﻿/** @deprecated Import from `./floatingBox` — shim for gradual migration. */
+/** @deprecated Import from `./floatingBox` — shim for gradual migration. */
 export * from "./floatingBox";
 
