@@ -3,7 +3,9 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import { Dialog } from "./Dialog";
 import { IconButton } from "./IconButton";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
-import { DialogLayerContext, isTopDialogLayer } from "./internal/dialogStack";
+import { ImageViewerFullscreen } from "./ImageViewerFullscreen";
+import { DialogLayerContext } from "./internal/dialogStack";
+import { isViewerKey } from "./internal/viewerKeys";
 
 export type ImageViewerImage = {
   src: string;
@@ -27,10 +29,14 @@ export type ImageViewerProps = {
   nextAriaLabel?: string;
   emptyLabel?: ReactNode;
   className?: string;
+  /**
+   * `"fullscreen"` is the touch viewer: edge to edge, pinch / double-tap /
+   * wheel zoom, swipe paging, a tap hides the controls. @default "dialog"
+   */
+  layout?: "dialog" | "fullscreen";
+  /** Screen-reader text of the loading placeholder (`fullscreen` only). */
+  loadingLabel?: string;
 };
-
-const EDITABLE_SELECTOR =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
 
 /**
  * Page-wide arrow keys, so paging works wherever focus sits. Rendered inside the
@@ -41,10 +47,7 @@ function PagerKeys({ onMove }: { onMove: (delta: number) => void }) {
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      if (event.defaultPrevented) return;
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (event.target instanceof Element && event.target.closest(EDITABLE_SELECTOR)) return;
-      if (!layer || !isTopDialogLayer(layer)) return;
+      if (event.shiftKey || !isViewerKey(event, layer)) return;
       event.preventDefault();
       onMove(event.key === "ArrowLeft" ? -1 : 1);
     };
@@ -55,12 +58,18 @@ function PagerKeys({ onMove }: { onMove: (delta: number) => void }) {
 }
 
 /**
- * Controlled image lightbox built on the core Dialog (`size="viewport"`).
- * Arrow keys and the pager buttons move between images; Esc closes via the
- * dialog frame. Arrow keys stay with editable fields, and with any dialog
- * opened on top. Focus stays inside the panel and the counter is announced.
+ * Controlled image lightbox built on the core Dialog (`size="viewport"`), or
+ * edge to edge with `layout="fullscreen"`. Arrow keys and the pager buttons
+ * move between images; Esc closes via the dialog frame. Arrow keys stay with
+ * editable fields, and with any dialog opened on top. Focus stays inside the
+ * panel and the counter is announced.
  */
-export function ImageViewer({
+export function ImageViewer(props: ImageViewerProps) {
+  const Layout = props.layout === "fullscreen" ? ImageViewerFullscreen : ImageViewerDialog;
+  return <Layout {...props} />;
+}
+
+function ImageViewerDialog({
   images,
   index,
   onIndexChange,

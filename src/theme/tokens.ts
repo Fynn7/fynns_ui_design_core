@@ -1537,6 +1537,10 @@ export const LAYOUT_TOKENS = {
   /** Large inset workspace dialog; distinct from M3 basic and fullscreen. */
   "dialog-viewport-width": "88vw",
   "dialog-viewport-height": "82dvh",
+  /** `ImageViewer layout="fullscreen"`: close / pager buttons over the picture. */
+  "image-viewer-action-size": "3rem",
+  /** ...and how tall its caption grows before it scrolls. */
+  "image-viewer-caption-max-height": "30vh",
   /** Content side sheet (M3 ~400dp); not NavigationDrawer width. */
   "drawer-width": "25rem",
   /**

@@ -644,6 +644,8 @@
   --fynns-layout-settings-content-min-height: 22rem;
   --fynns-layout-dialog-viewport-width: 88vw;
   --fynns-layout-dialog-viewport-height: 82dvh;
+  --fynns-layout-image-viewer-action-size: 3rem;
+  --fynns-layout-image-viewer-caption-max-height: 30vh;
   --fynns-layout-drawer-width: 25rem;
   --fynns-layout-content-inset: 1.125rem;
   --fynns-layout-strip-pad-inline: 1.25rem;
