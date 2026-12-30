@@ -19,6 +19,7 @@
     "./styles.css": "./src/styles.css",
     "./tokens": "./src/theme/tokens.ts",
     "./scrollbar": "./src/theme/scrollbar.ts",
+    "./legacy": "./src/legacy/index.ts",
     "./package.json": "./package.json"
   },
   "files": [
