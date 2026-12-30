@@ -4,7 +4,7 @@
  * cover text.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { openDemo, settled } from "../helpers/mobile";
+import { openDemo, openLab, settled } from "../helpers/mobile";
 
 const WIDTHS = [360, 390] as const;
 const SIZES = ["default", "large", "xlarge"] as const;
@@ -37,12 +37,12 @@ async function stretchText(page: Page): Promise<void> {
 }
 
 /** Text that is ellipsized, clipped, held on one line or off screen. */
-async function cutText(page: Page): Promise<string[]> {
+async function cutText(page: Page, scope = CATALOGS): Promise<string[]> {
   return page.evaluate((catalogs) => {
     const failures: string[] = [];
     for (const host of document.querySelectorAll(catalogs)) {
       for (const el of host.querySelectorAll<HTMLElement>("*")) {
-        if (el.closest(".fynns-sr-only, svg, .fynns-btn")) continue;
+        if (el.closest(".fynns-sr-only, svg, .fynns-btn, .fynns-select, .fynns-avatar")) continue;
         const texts = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent!.trim());
         if (texts.length === 0) continue;
         const style = getComputedStyle(el);
@@ -66,48 +66,53 @@ async function cutText(page: Page): Promise<string[]> {
       if (el.scrollWidth > el.clientWidth + 1) failures.push(`${el.className} scrolls sideways`);
     }
     return failures;
-  }, CATALOGS);
+  }, scope);
 }
 
-/** Row actions whose box crosses any text of their row. */
-async function coveredText(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+/** Row controls whose box crosses any text of their row, or leaves the screen. */
+async function coveredText(page: Page, scope = ".sandbox-mobile"): Promise<string[]> {
+  return page.evaluate((root) => {
     const failures: string[] = [];
     const hosts = document.querySelectorAll(
-      ".sandbox-mobile .fynns-timeline-item-host--with-end, .sandbox-mobile .fynns-list-item-host--with-end",
+      `${root} .fynns-timeline-item-host--with-end, ${root} .fynns-list-item-host--with-end`,
     );
     for (const host of hosts) {
       const row = host.querySelector(".fynns-timeline-item, .fynns-list-item")!;
-      const action = host.querySelector(
-        ".fynns-timeline-item-trailing--end .fynns-btn, .fynns-list-item-trailing--end .fynns-btn",
-      )!;
-      const button = action.getBoundingClientRect();
-      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-        if (text.parentElement!.closest(".fynns-sr-only")) continue;
-        const range = document.createRange();
-        range.selectNodeContents(text);
-        for (const rect of range.getClientRects()) {
-          if (
-            rect.right > button.left + 0.5 &&
-            rect.left < button.right - 0.5 &&
-            rect.bottom > button.top + 0.5 &&
-            rect.top < button.bottom - 0.5
-          ) {
-            failures.push(`${action.textContent || action.getAttribute("aria-label")} / ${text.textContent}`);
+      const controls = host.querySelectorAll(
+        ":scope > [class*='-trailing--end'] button, :scope > [class*='-item-row'] > [class*='-trailing--end'] button",
+      );
+      if (controls.length === 0) failures.push(`no control: ${row.textContent}`);
+      for (const control of controls) {
+        const button = control.getBoundingClientRect();
+        const name = control.getAttribute("aria-label") || control.textContent;
+        if (button.left < -0.5 || button.right > innerWidth + 0.5) failures.push(`${name} off screen`);
+        const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+        for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+          if (text.parentElement!.closest(".fynns-sr-only")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          for (const rect of range.getClientRects()) {
+            if (
+              rect.right > button.left + 0.5 &&
+              rect.left < button.right - 0.5 &&
+              rect.bottom > button.top + 0.5 &&
+              rect.top < button.bottom - 0.5
+            ) {
+              failures.push(`${name} / ${text.textContent}`);
+            }
           }
         }
       }
     }
     return failures;
-  });
+  }, scope);
 }
 
 /** Every way the rail can miss a node center, or a segment can have the wrong style. */
-async function railFaults(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+async function railFaults(page: Page, scope = ".sandbox-mobile"): Promise<string[]> {
+  return page.evaluate((root) => {
     const faults: string[] = [];
-    const rows = [...document.querySelectorAll(".sandbox-mobile .fynns-timeline > li")];
+    const rows = [...document.querySelectorAll(`${root} .fynns-timeline[data-wrap] > li`)];
     const near = (label: string, a: number, b: number, tolerance = 1) => {
       if (!(Math.abs(a - b) <= tolerance)) faults.push(`${label}: ${a} vs ${b}`);
     };
@@ -128,7 +133,9 @@ async function railFaults(page: Page): Promise<string[]> {
     };
     rows.forEach((li, i) => {
       // The node sits level with the first line of text.
-      const first = li.querySelector(".fynns-timeline-item-date, .fynns-timeline-item-headline")!;
+      const first = li.querySelector(
+        ".fynns-timeline-item-date, .fynns-timeline-item-status, .fynns-timeline-item-headline",
+      )!;
       const range = document.createRange();
       range.selectNodeContents(first);
       near(`row ${i} node vs first line`, node(li).y, center(range.getClientRects()[0]).y, 1.5);
@@ -157,7 +164,7 @@ async function railFaults(page: Page): Promise<string[]> {
     });
     if (rows.length < 4) faults.push(`only ${rows.length} rows`);
     return faults;
-  });
+  }, scope);
 }
 
 for (const width of WIDTHS) {
@@ -214,48 +221,245 @@ test("the rail stays joined when a detail block closes and opens", async ({ page
   }
 });
 
-test("list trailing text is top-aligned and leaves the title at least half", async ({ page }) => {
+/**
+ * Every list row under `scope`: the title column is at least half the row, and
+ * trailing text is level with the first line or, below the title, lined up
+ * with it. `row` is the `<li>`.
+ */
+async function listFaults(page: Page, scope: string): Promise<string[]> {
+  return page.evaluate((root) => {
+    const faults: string[] = [];
+    for (const [index, host] of document.querySelectorAll(`${root} .fynns-list[data-wrap] > li`).entries()) {
+      const content = host.querySelector(".fynns-list-item-content")!;
+      const box = content.getBoundingClientRect();
+      const name = `row ${index} ${content.textContent!.slice(0, 12)}`;
+      const share = box.width / host.getBoundingClientRect().width;
+      if (share < 0.5) faults.push(`${name}: title ${Math.round(share * 100)}%`);
+      const meta = host.querySelector(".fynns-list-item-trailing--meta .fynns-list-item-trailing-text");
+      if (!meta) continue;
+      const lines = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return [...range.getClientRects()];
+      };
+      const first = lines(meta)[0]!;
+      if (first.top >= box.bottom - 1) {
+        if (Math.abs(first.left - box.left) > 1) faults.push(`${name}: date below, ${first.left - box.left}px in`);
+      } else {
+        const title = lines(content.querySelector(".fynns-list-item-headline")!)[0]!;
+        const off = first.top + first.height / 2 - (title.top + title.height / 2);
+        if (first.left < box.right - 1) faults.push(`${name}: date over the title column`);
+        if (Math.abs(off) > 1.5) faults.push(`${name}: date ${off}px off the first line`);
+      }
+    }
+    return faults;
+  }, scope);
+}
+
+test("list trailing text stays on the first line or moves under the title", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openDemo(page, "&tab=list&size=xlarge");
   await stretchText(page);
-  const measure = () =>
-    page.locator(".sandbox-mobile .fynns-list-item").evaluateAll((rows) =>
-      rows.map((row) => {
-        const firstLine = (el: Element) => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const rect = range.getClientRects()[0];
-          return rect.top + rect.height / 2;
-        };
-        const content = row.querySelector(".fynns-list-item-content")!;
-        const meta = row.querySelector(".fynns-list-item-trailing-text");
-        const box = row.getBoundingClientRect();
-        return {
-          title: content.getBoundingClientRect().width / box.width,
-          meta: meta ? meta.getBoundingClientRect().width / box.width : 0,
-          // Trailing text belongs to the first line, not to the row's middle.
-          offLine: meta
-            ? firstLine(meta) - firstLine(content.querySelector(".fynns-list-item-headline")!)
-            : 0,
-        };
-      }),
-    );
   for (const align of [null, "start"]) {
     if (align) {
       await page
         .locator(".sandbox-mobile .fynns-list")
         .evaluate((el, value) => el.setAttribute("data-trailing-meta-align", value), align);
     }
-    for (const row of await measure()) {
-      expect(row.meta).toBeLessThanOrEqual(0.4);
-      expect(Math.abs(row.offLine)).toBeLessThanOrEqual(1.5);
-      // Rows with end actions give up width to them as well.
-      if (row.meta > 0) expect(row.title).toBeGreaterThan(0.3);
-    }
+    expect(await listFaults(page, ".sandbox-mobile"), String(align)).toEqual([]);
   }
-  // The fixed column of `start` must not push a title under half the row.
-  for (const row of (await measure()).slice(0, 2)) {
-    expect(row.title).toBeGreaterThanOrEqual(0.5);
+});
+
+/**
+ * Arrangements the demo has no reason to show: wide row actions, leading
+ * figures of several sizes, long dates.
+ */
+async function mountLab(page: Page, kind: "timeline" | "list", align?: "start"): Promise<void> {
+  await page.evaluate(
+    ([which, trailingMetaAlign]) => {
+      const { h, ui, mount } = window.fynnsLab;
+      const cjk = "暂存分拨中心等寄件人确认取件时间窗口后再装车发往南部城市配送站";
+      const date = "预计 2026年12月下旬";
+      const icon = (label: string) =>
+        h(ui.IconButton, { key: label, "aria-label": label }, h(ui.TrashIcon));
+      const icons = (...labels: string[]) =>
+        h("div", { className: "fynns-control-cluster" }, labels.map(icon));
+      const button = (label: string) => h(ui.Button, { size: "sm", variant: "tonal" }, label);
+      const select = () =>
+        h(ui.Select, {
+          ariaLabel: "slot",
+          value: "am",
+          onChange: () => {},
+          options: [{ value: "am", label: "上午送达" }],
+        });
+      const step = (key: string, props: object) =>
+        h(ui.TimelineItem, { key, headline: cjk, status: "upcoming", ...props });
+      const row = (key: string, props: object) =>
+        h(ui.ListItem, { key, headline: cjk, ...props });
+      const body =
+        which === "timeline"
+          ? h(ui.Timeline, { wrap: true }, [
+              step("button", {
+                status: "current",
+                statusLabel: "现在",
+                trailingSupportingText: "6月12日",
+                trailing: button("预约送达时间"),
+                onClick: () => {},
+              }),
+              step("select", { trailing: select() }),
+              step("three", { trailing: icons("a", "b", "c") }),
+              step("two", { statusLabel: "下一步", trailing: icons("d", "e") }),
+              step("one", { trailingSupportingText: date, trailing: icon("f"), onClick: () => {} }),
+              step("detail", { trailing: button("约时间"), defaultExpanded: true, detail: cjk }),
+              step("short", { headline: "签收", trailing: button("约时间") }),
+              step("last", {}),
+            ])
+          : h(ui.List, { wrap: true, trailingMetaAlign }, [
+              row("icon-date-button", {
+                leading: h(ui.FolderOpenIcon),
+                trailingSupportingText: date,
+                trailing: button("约时间"),
+                onClick: () => {},
+              }),
+              row("icon-date-icon", {
+                leading: h(ui.FolderOpenIcon),
+                supportingText: cjk,
+                trailingSupportingText: date,
+                trailing: icon("g"),
+                onClick: () => {},
+              }),
+              row("icon-date", { leading: h(ui.ArchiveIcon), trailingSupportingText: date }),
+              row("date", { trailingSupportingText: date }),
+              row("short-date", { headline: "样品盒", trailingSupportingText: "明天" }),
+              row("button", { trailingSupportingText: "6月9日", trailing: button("约时间") }),
+              row("select", { trailingSupportingText: "未约", trailing: select() }),
+              row("three", { trailingSupportingText: "6月9日", trailing: icons("h", "i", "j") }),
+              row("chevron", {
+                trailingSupportingText: date,
+                trailing: h(ui.ChevronRightIcon),
+                onClick: () => {},
+              }),
+              row("avatar", {
+                leading: h(ui.Avatar, { name: "North Depot" }),
+                trailingSupportingText: "6月9日",
+                trailing: icon("k"),
+              }),
+              row("checkbox", {
+                interactive: false,
+                leading: h(ui.Checkbox, { label: "", checked: true, onCheckedChange: () => {} }),
+                trailingSupportingText: date,
+              }),
+              row("tips", {
+                headline: h(ui.Tooltip, { content: "t" }, h("span", null, cjk)),
+                supportingText: h(ui.OverflowTip, { content: cjk }, cjk),
+              }),
+              row("fits", { headline: "样品盒", trailing: button("约时间"), onClick: () => {} }),
+            ]);
+      mount(h("div", { style: { padding: "0 16px" } }, body));
+    },
+    [kind, align] as const,
+  );
+  await settled(page);
+}
+
+for (const width of WIDTHS) {
+  for (const size of SIZES) {
+    test(`row actions never cover text, ${width}px ${size}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await openLab(page, `&size=${size}`);
+      await mountLab(page, "timeline");
+      expect(await coveredText(page, "#lab")).toEqual([]);
+      expect(await cutText(page, "#lab .fynns-timeline")).toEqual([]);
+      expect(await railFaults(page, "#lab")).toEqual([]);
+      // Beside its actions the text keeps half the row, else they go below it.
+      const squeezed = await page.locator("#lab .fynns-timeline-item-host--with-end").evaluateAll((hosts) =>
+        hosts
+          .filter((host) => {
+            const content = host.querySelector(".fynns-timeline-item-content")!.getBoundingClientRect();
+            const end = host.querySelector("[class*='-trailing--end']")!.getBoundingClientRect();
+            const beside = end.top < content.bottom - 1;
+            return beside && content.width < host.getBoundingClientRect().width / 2;
+          })
+          .map((host) => host.textContent!.slice(0, 20)),
+      );
+      expect(squeezed).toEqual([]);
+    });
+
+    test(`list titles keep half the row, ${width}px ${size}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await openLab(page, `&size=${size}`);
+      for (const align of [undefined, "start"] as const) {
+        await mountLab(page, "list", align);
+        expect(await listFaults(page, "#lab"), String(align)).toEqual([]);
+        expect(await coveredText(page, "#lab"), String(align)).toEqual([]);
+        expect(await cutText(page, "#lab .fynns-list"), String(align)).toEqual([]);
+      }
+    });
+  }
+}
+
+test("a button that fits stays beside a list row", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const size of SIZES) {
+    await openLab(page, `&size=${size}`);
+    await mountLab(page, "list");
+    const host = page.locator("#lab .fynns-list > li").last();
+    const item = (await host.locator(".fynns-list-item").boundingBox())!;
+    const action = (await host.locator(".fynns-list-item-trailing--end button").boundingBox())!;
+    expect(action.y, size).toBeLessThan(item.y + item.height - 1);
+    expect(action.x, size).toBeGreaterThanOrEqual(item.x + item.width - 1);
+  }
+});
+
+test("without wrap a long status label leaves the headline its room", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const size of SIZES) {
+    await openLab(page, `&size=${size}`);
+    const measure = async (labelled: boolean) => {
+      await page.evaluate((withLabel) => {
+        const { h, ui, mount } = window.fynnsLab;
+        const cjk = "暂存分拨中心等寄件人确认取件时间窗口";
+        const step = (key: string, headline: string, label: string, props: object) =>
+          h(ui.TimelineItem, {
+            key,
+            headline,
+            status: "current",
+            ...(withLabel ? { statusLabel: label } : null),
+            onClick: () => {},
+            ...props,
+          });
+        const lists = [undefined, "start" as const].map((trailingMetaAlign) =>
+          h(ui.Timeline, { key: String(trailingMetaAlign), trailingMetaAlign }, [
+            step("a", cjk, "已完成", { trailingSupportingText: "6月9日", supportingText: "x" }),
+            step("b", cjk, "正在等待寄件人确认", { trailingSupportingText: "预计 2026年12月下旬" }),
+            step("c", cjk, "正在等待寄件人确认取件时间窗口", {}),
+            step("d", cjk, "下一步", {
+              trailing: h(ui.IconButton, { "aria-label": "d" }, h(ui.TrashIcon)),
+            }),
+          ]),
+        );
+        mount(h("div", { style: { padding: "0 16px" } }, lists));
+      }, labelled);
+      await settled(page);
+      return page.locator("#lab .fynns-timeline > li").evaluateAll((rows) =>
+        rows.map((row) => ({
+          title: row.querySelector(".fynns-timeline-item-headline")!.getBoundingClientRect().width,
+          row: row.getBoundingClientRect().width,
+          overflow: row.querySelector(".fynns-timeline-item")!.scrollWidth - row.clientWidth,
+          right: Math.max(
+            ...[...row.querySelectorAll(".fynns-timeline-item > *")].map((el) => el.getBoundingClientRect().right),
+          ),
+        })),
+      );
+    };
+    const plain = await measure(false);
+    const labelled = await measure(true);
+    labelled.forEach((row, i) => {
+      expect(row.title, `${size} row ${i}`).toBeGreaterThanOrEqual(
+        Math.min(plain[i]!.title, plain[i]!.row * 0.4) - 0.5,
+      );
+      expect(row.right, `${size} row ${i} right edge`).toBeLessThanOrEqual(360);
+    });
   }
 });
 
