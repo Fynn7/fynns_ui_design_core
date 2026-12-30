@@ -61,9 +61,11 @@ export function Tabs<Id extends string>({
       following = shortfall() === 0;
       laidOut = layout();
     };
-    // Scrolls that come with a new layout (clamping) are not the user's.
+    // A scroll that comes with a new layout (clamping) is not the user's.
     const onScroll = () => {
-      if (mobile() && layout() === laidOut) following = shortfall() === 0;
+      if (!mobile()) return;
+      if (layout() === laidOut) following = shortfall() === 0;
+      laidOut = layout();
     };
     reveal();
 

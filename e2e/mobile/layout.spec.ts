@@ -137,6 +137,8 @@ test.describe("360px hosts", () => {
         ),
       );
     });
+    // The bar title keeps a readable share next to the strip.
+    expect((await page.locator("#lab .fynns-top-app-bar-title").boundingBox())!.width).toBeGreaterThanOrEqual(64);
     for (const name of ["row add", "bar add"]) {
       const box = (await page.getByRole("button", { name }).boundingBox())!;
       expect(box.x + box.width, name).toBeLessThanOrEqual(360);

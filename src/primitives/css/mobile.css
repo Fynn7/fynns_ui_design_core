@@ -46,10 +46,17 @@
   min-height: calc(var(--fynns-appbar-height-lg) + var(--fynns-safe-area-top));
 }
 
-/* Trailing content may shrink, so that Tabs there scroll; the title goes first. */
+/*
+ * Trailing content may shrink, so that Tabs there scroll. Tabs take at most half
+ * the screen, which keeps the title readable.
+ */
 :root[data-fynns-platform="mobile"] .fynns-top-app-bar-trailing {
   flex: 0 1 auto;
   min-width: 0;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar-trailing .fynns-tabs {
+  max-width: 50vw;
 }
 
 :root[data-fynns-platform="mobile"] .fynns-top-app-bar-row > .fynns-top-app-bar-title {
