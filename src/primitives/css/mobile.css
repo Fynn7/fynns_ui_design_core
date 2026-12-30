@@ -257,6 +257,16 @@
   margin-inline-start: auto;
 }
 
+/*
+ * SplitButton: the label is an inline-block on a text baseline, a few pixels
+ * above the middle of the button. Center it like the icon and the chevron.
+ */
+:root[data-fynns-platform="mobile"] .fynns-splitbtn-main > .fynns-btn-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* The calendar grid owns these (40dp day columns). */
 :root[data-fynns-platform="mobile"] .fynns-datepicker-nav .fynns-btn.fynns-btn--icon {
   min-width: 0;

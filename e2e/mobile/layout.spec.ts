@@ -311,6 +311,55 @@ test.describe("360px hosts", () => {
     });
   }
 
+  for (const size of SIZES) {
+    test(`SplitButton label, icon and chevron share one center (${size})`, async ({ page }) => {
+      await openLab(page, `&size=${size}`);
+      await page.evaluate(() => {
+        const { h, ui, mount } = window.fynnsLab;
+        const split = (buttonSize: "sm" | "md" | "lg", icon: boolean) =>
+          h(
+            "div",
+            { key: `${buttonSize}${icon}` },
+            h(
+              ui.SplitButton,
+              {
+                size: buttonSize,
+                label: "保存 Save",
+                leadingIcon: icon ? h(ui.SearchIcon) : undefined,
+                onMainClick: () => undefined,
+                menuAriaLabel: "more",
+              },
+              h(ui.DropdownMenuItem, { onClick: () => undefined }, "Item"),
+            ),
+          );
+        mount(
+          h(
+            "div",
+            { style: { padding: 16 } },
+            (["sm", "md", "lg"] as const).flatMap((s) => [split(s, false), split(s, true)]),
+          ),
+        );
+      });
+      await settled(page);
+      const offsets = await page.locator("#lab .fynns-splitbtn").evaluateAll((buttons) =>
+        buttons.flatMap((split) => {
+          const middle = (rect: DOMRect) => rect.top + rect.height / 2;
+          const button = middle(split.getBoundingClientRect());
+          const range = document.createRange();
+          range.selectNodeContents(split.querySelector(".fynns-splitbtn-main-label")!);
+          const parts = [
+            ["label", middle(range.getClientRects()[0]!)],
+            ["chevron", middle(split.querySelector(".fynns-splitbtn-chevron")!.getBoundingClientRect())],
+          ] as [string, number][];
+          const icon = split.querySelector(".fynns-splitbtn-main-icon svg");
+          if (icon) parts.push(["icon", middle(icon.getBoundingClientRect())]);
+          return parts.map(([name, y]) => ({ name, off: Math.round((y - button) * 100) / 100 }));
+        }),
+      );
+      expect(offsets.filter((part) => Math.abs(part.off) > 0.5)).toEqual([]);
+    });
+  }
+
   test("icon-only segments are 44px wide, and a long group scrolls", async ({ page }) => {
     await openLab(page);
     await page.evaluate(() => {
