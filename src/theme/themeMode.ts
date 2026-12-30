@@ -15,6 +15,27 @@ function resolveRoot(root?: HTMLElement): HTMLElement | null {
   return document.documentElement;
 }
 
+/*
+ * Storage can be missing, blocked, or full (WebViews with storage disabled,
+ * private modes, sandboxed iframes). There even *reading* `window.localStorage`
+ * may throw, so a failure means "nothing persisted" — never a crash at boot.
+ */
+function readStoredMode(): string | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredMode(mode: FynnsThemeMode): void {
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(STORAGE_KEY, mode);
+  } catch {
+    // Not persisted; the attribute on the root already applied the mode.
+  }
+}
+
 /** Read the active theme mode from the document root. */
 export function getFynnsThemeMode(root?: HTMLElement): FynnsThemeMode {
   const el = resolveRoot(root);
@@ -35,16 +56,12 @@ export function applyFynnsThemeMode(
       el.removeAttribute("data-fynns-theme");
     }
   }
-  if (opts?.persist !== false && typeof localStorage !== "undefined") {
-    localStorage.setItem(STORAGE_KEY, mode);
-  }
+  if (opts?.persist !== false) writeStoredMode(mode);
 }
 
 /** Restore the last persisted theme mode, or fall back to dark. */
 export function restoreFynnsThemeMode(root?: HTMLElement): FynnsThemeMode {
-  if (typeof localStorage === "undefined") return "dark";
-  const stored = localStorage.getItem(STORAGE_KEY);
-  const mode: FynnsThemeMode = stored === "light" ? "light" : "dark";
+  const mode: FynnsThemeMode = readStoredMode() === "light" ? "light" : "dark";
   applyFynnsThemeMode(mode, { root, persist: false });
   return mode;
 }
