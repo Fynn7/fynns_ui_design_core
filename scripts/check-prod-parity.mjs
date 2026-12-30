@@ -50,7 +50,10 @@ async function settledElements(page, selector) {
           const box = el.getBoundingClientRect();
           const size = `${Math.round(box.width)}x${Math.round(box.height)}`;
           const radius = getComputedStyle(el).borderRadius;
-          return `${el.tagName.toLowerCase()} [${el.getAttribute("class") ?? ""}] ${size} radius ${radius}`;
+          // The sandbox outlines the demo it just jumped to for a moment; that
+          // is on or off depending on timing and changes no size.
+          const classes = [...el.classList].filter((name) => name !== "sandbox-globals-demo--flash");
+          return `${el.tagName.toLowerCase()} [${classes.join(" ")}] ${size} radius ${radius}`;
         }),
     );
     const current = lines.join("\n");
