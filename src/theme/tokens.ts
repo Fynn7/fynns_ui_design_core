@@ -1108,6 +1108,8 @@ export const LIST_TOKENS = {
   "wrap-pad-inline": "var(--fynns-space-md)",
   /** `List wrap`: widest share of a row that trailing text may take. */
   "wrap-meta-max": "40%",
+  /** Room a `List wrap` row allows for a Select or labeled Button at its end. */
+  "wrap-wide-room": "12rem",
   "height-1": "3.5rem",
   /**
    * Two-line path / shortcut rows (headline + supporting). Matches height-1

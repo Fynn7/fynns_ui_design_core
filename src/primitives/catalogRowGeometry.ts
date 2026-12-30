@@ -1,4 +1,5 @@
 import { isValidElement, type ReactNode } from "react";
+import { IconButton } from "./IconButton";
 
 /**
  * Shared catalog-row geometry for ListItem and TimelineItem.
@@ -104,6 +105,29 @@ export function trailingIsPinnedInspectorEnd(node: ReactNode, depth = 0): boolea
     return trailingIsPinnedInspectorEnd(children, depth + 1);
   }
   return false;
+}
+
+/** A leading `<svg>` or `*Icon`, no wider than the list's icon slot. */
+export function leadingIsGlyph(node: ReactNode): boolean {
+  // Bundlers may number a renamed function: `ArchiveIcon2`.
+  return isValidElement(node) && (node.type === "svg" || /Icon\d*$/.test(elementName(node.type)));
+}
+
+/**
+ * True when row actions are only icon-sized ones: `IconButton`s, alone or in
+ * wrappers (a cluster, `Tooltip`, a menu's `trigger`). A label anywhere, or
+ * anything unrecognized, counts as wide. Component identity, not names, which
+ * bundlers change.
+ */
+export function actionsAreIcons(node: ReactNode, depth = 0): boolean {
+  if (node == null || typeof node === "boolean") return true;
+  if (depth > 5) return false;
+  if (Array.isArray(node)) return node.every((child) => actionsAreIcons(child, depth + 1));
+  if (!isValidElement(node)) return false;
+  if (node.type === IconButton || leadingIsGlyph(node)) return true;
+  const { trigger, children } = node.props as { trigger?: ReactNode; children?: ReactNode };
+  const inner = trigger ?? children;
+  return inner != null && actionsAreIcons(inner, depth + 1);
 }
 
 /** Shared min-width trailing meta column (`"start"`) for date / timestamp catalogs. */

@@ -8,10 +8,13 @@ import {
   type Ref,
 } from "react";
 import {
+  actionsAreIcons,
+  leadingIsGlyph,
   partitionCatalogTrailing,
   type CatalogTrailingMetaAlign,
 } from "./catalogRowGeometry";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import { isBlank } from "./internal/isBlank";
 import { join } from "./internal/join";
 
 export type ListTrailingMetaAlign = CatalogTrailingMetaAlign;
@@ -268,8 +271,10 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
     </span>
   );
 
+  // `wrap` has no trailing text for an empty or boolean value.
+  const hasMeta = wrap ? !isBlank(trailingSupportingText) : trailingSupportingText != null;
   const metaTrailing =
-    trailingSupportingText != null ? (
+    hasMeta ? (
       <span className="fynns-list-item-trailing-text">
         {trailingTextTip != null ? (
           <OverflowTip content={trailingTextTip}>
@@ -283,24 +288,40 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
 
   const partition = partitionCatalogTrailing({
     trailing,
-    hasTrailingSupportingText: trailingSupportingText != null,
-    pinInspectorMeta: true,
+    hasTrailingSupportingText: hasMeta,
+    // `wrap` keeps end actions in the flow, so the text never has to move there.
+    pinInspectorMeta: !wrap,
   });
   const endMeta = partition.placeMetaInEnd ? metaTrailing : null;
   const rowMeta = partition.placeMetaInRow ? metaTrailing : null;
   const chromeTrailing = partition.chromeTrailing;
   const innerTrailing =
     rowMeta != null || chromeTrailing != null ? (
-      <span
-        className={join(
-          "fynns-list-item-trailing",
-          wrap && rowMeta != null && "fynns-list-item-trailing--meta",
-        )}
-      >
+      <span className="fynns-list-item-trailing">
         {rowMeta}
         {chromeTrailing}
       </span>
     ) : null;
+  // With `wrap`, trailing text shares a column with the title so it can drop
+  // under it; decorative trailing stays at the row end.
+  const body = wrap ? (
+    <>
+      <span className="fynns-list-item-main">
+        {contentNode}
+        {rowMeta != null ? (
+          <span className="fynns-list-item-trailing fynns-list-item-trailing--meta">{rowMeta}</span>
+        ) : null}
+      </span>
+      {chromeTrailing != null ? (
+        <span className="fynns-list-item-trailing">{chromeTrailing}</span>
+      ) : null}
+    </>
+  ) : (
+    <>
+      {contentNode}
+      {innerTrailing}
+    </>
+  );
 
   const endTrailing =
     partition.endAction != null ? (
@@ -326,8 +347,7 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
       onClick={onClick}
     >
       {leadingNode}
-      {contentNode}
-      {innerTrailing}
+      {body}
     </button>
   ) : (
     <div
@@ -338,8 +358,7 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
       aria-expanded={ariaExpanded}
     >
       {leadingNode}
-      {contentNode}
-      {innerTrailing}
+      {body}
     </div>
   );
 
@@ -383,6 +402,13 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
       className={join(
         "fynns-list-item-host",
         wrap && "fynns-list-item-host--wrap",
+        wrap &&
+          leading != null &&
+          (leadingIsGlyph(leading)
+            ? "fynns-list-item-host--wrap-glyph"
+            : "fynns-list-item-host--wrap-figure"),
+        wrap && chromeTrailing != null && "fynns-list-item-host--wrap-chrome",
+        wrap && !actionsAreIcons(partition.endAction) && "fynns-list-item-host--wrap-wide",
         hostStateClass,
         endTrailing != null && "fynns-list-item-host--with-end",
         hasDetail && "fynns-list-item-host--with-detail",

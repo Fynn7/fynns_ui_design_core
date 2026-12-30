@@ -1,8 +1,9 @@
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Button } from "./Button";
 import { IconButton } from "./IconButton";
-import { TrashIcon } from "./icons";
+import { ChevronRightIcon, TrashIcon } from "./icons";
 import { List, ListItem } from "./List";
 
 function dom(node: ReactElement): HTMLElement {
@@ -58,5 +59,47 @@ describe("List wrap", () => {
     expect(inner.hasAttribute("data-wrap")).toBe(false);
     expect(inner.querySelector(".fynns-overflow-tip")).toBeTruthy();
     expect(inner.querySelector(".fynns-list-item--wrap")).toBeNull();
+  });
+
+  it("keeps trailing text under the title column, apart from row chrome", () => {
+    const list = dom(
+      h(
+        List,
+        { wrap: true },
+        h(ListItem, {
+          headline: "Sample box",
+          trailingSupportingText: "Friday",
+          trailing: h(ChevronRightIcon),
+        }),
+      ),
+    );
+    const main = list.querySelector(".fynns-list-item > .fynns-list-item-main")!;
+    expect([...main.children].map((el) => el.textContent)).toEqual(["Sample box", "Friday"]);
+    const chrome = list.querySelector(".fynns-list-item > .fynns-list-item-trailing")!;
+    expect(chrome.querySelector("svg")).toBeTruthy();
+    expect(chrome.textContent).toBe("");
+  });
+
+  it("leaves trailing text in the row when the end action is a button", () => {
+    const list = dom(
+      h(
+        List,
+        { wrap: true },
+        h(ListItem, {
+          headline: "Sample box",
+          trailingSupportingText: "Friday",
+          trailing: h(Button, null, "Book"),
+        }),
+      ),
+    );
+    expect(list.querySelector(".fynns-list-item-main")!.textContent).toBe("Sample boxFriday");
+    expect(list.querySelector(".fynns-list-item-trailing--end")!.textContent).toBe("Book");
+  });
+
+  it.each(["", false, true, null] as const)("treats %j as no trailing text", (blank) => {
+    const list = dom(
+      h(List, { wrap: true }, h(ListItem, { headline: "a", trailingSupportingText: blank })),
+    );
+    expect(list.querySelector(".fynns-list-item-trailing, .fynns-list-item-trailing-text")).toBeNull();
   });
 });
