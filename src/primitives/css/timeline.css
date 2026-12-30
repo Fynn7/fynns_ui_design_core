@@ -724,12 +724,13 @@
 /* Decorative trailing stays at the end of the first line. */
 .fynns-timeline-item--wrap > .fynns-timeline-item-trailing {
   align-self: flex-start;
-  /* Keeps its width up to the cap; shrinking it left two characters a line. */
+  /* Keeps its width up to the cap (shrinking it left two characters a line);
+     the headline keeps half the row. */
   flex: 0 0 auto;
   flex-wrap: wrap;
   justify-content: flex-end;
   min-width: 0;
-  max-width: 40%;
+  max-width: 28%;
   min-height: var(--fynns-timeline-first-line);
 }
 

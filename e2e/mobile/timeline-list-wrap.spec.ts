@@ -386,7 +386,11 @@ for (const width of WIDTHS) {
       expect(squeezed).toEqual([]);
       // Decorative text beside the title is not squeezed to a sliver.
       const text = await page.locator("#lab .fynns-timeline-item > .fynns-timeline-item-trailing").boundingBox();
-      expect(text!.width).toBeGreaterThanOrEqual(80);
+      expect(text!.width).toBeGreaterThanOrEqual(70);
+      const share = await page
+        .locator("#lab .fynns-timeline-item:has(> .fynns-timeline-item-trailing)")
+        .evaluate((row) => row.querySelector(".fynns-timeline-item-content")!.getBoundingClientRect().width / row.getBoundingClientRect().width);
+      expect(share).toBeGreaterThanOrEqual(0.5);
     });
 
     test(`list titles keep half the row, ${width}px ${size}`, async ({ page }) => {
