@@ -171,4 +171,69 @@ describe("BottomSheet dragToDismiss", () => {
     pointer("pointermove", 180, 50, title);
     expect(panel.style.transform).toBe("translateY(80px)");
   });
+
+  it("lets go when dragToDismiss turns off mid-drag, and drags again when back on", async () => {
+    const onClose = vi.fn();
+    const { panel } = await sheet({ onClose });
+    const header = el(".fynns-sheet-header");
+    pointer("pointerdown", 100, 0, header);
+    pointer("pointermove", 180, 50, header);
+    await sheet({ onClose, dragToDismiss: false });
+    expect(panel.style.transform).toBe("");
+    expect(panel.style.transition).toBe("");
+    pointer("pointermove", 300, 60, header);
+    pointer("pointerup", 400, 70, header);
+    expect(panel.style.transform).toBe("");
+    expect(onClose).not.toHaveBeenCalled();
+
+    await sheet({ onClose });
+    slowDrag(el(".fynns-sheet-handle"), 200);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["title", ".fynns-sheet-title", { title: undefined }],
+    ["description", ".fynns-sheet-description", { description: undefined }],
+    ["handle", ".fynns-sheet-handle", { showHandle: false }],
+  ])("finishes a drag whose %s is removed under the finger", async (_name, selector, removal) => {
+    const onClose = vi.fn();
+    const { panel } = await sheet({ onClose, description: "To the front desk" });
+    const region = el(selector);
+    pointer("pointerdown", 100, 0, region);
+    pointer("pointermove", 140, 100, region);
+    await sheet({ onClose, description: "To the front desk", ...removal });
+    expect(region.isConnected).toBe(false);
+    // With its target gone, the browser sends the rest of the gesture elsewhere.
+    pointer("pointermove", 180, 200, panel);
+    expect(panel.style.transform).toBe("translateY(80px)");
+    pointer("pointerup", 180, 900, document.body);
+    expect(panel.style.transform).toBe("");
+    expect(onClose).not.toHaveBeenCalled();
+
+    await sheet({ onClose, description: "To the front desk" });
+    slowDrag(el(".fynns-sheet-handle"), 200);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("removes its window listeners when the drag ends or the sheet unmounts", async () => {
+    const live = new Set<unknown>();
+    const add = window.addEventListener.bind(window);
+    const remove = window.removeEventListener.bind(window);
+    vi.spyOn(window, "addEventListener").mockImplementation((type, listener, options) => {
+      if (type.startsWith("pointer")) live.add(listener);
+      add(type, listener, options);
+    });
+    vi.spyOn(window, "removeEventListener").mockImplementation((type, listener, options) => {
+      if (type.startsWith("pointer")) live.delete(listener);
+      remove(type, listener, options);
+    });
+    await sheet();
+    slowDrag(el(".fynns-sheet-handle"), 80);
+    expect(live.size).toBe(0);
+    pointer("pointerdown", 100, 2000, el(".fynns-sheet-handle"));
+    expect(live.size).toBeGreaterThan(0);
+    act(() => root.render(null));
+    expect(live.size).toBe(0);
+    vi.restoreAllMocks();
+  });
 });

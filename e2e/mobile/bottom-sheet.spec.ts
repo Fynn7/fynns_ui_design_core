@@ -3,7 +3,14 @@
  * implicit pointer capture and native scrolling all take part.
  */
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
-import { openDemo, openOverlay, OVERLAYS, settled } from "../helpers/mobile";
+import {
+  dialogEntered,
+  openDemo,
+  openLab,
+  openOverlay,
+  OVERLAYS,
+  settled,
+} from "../helpers/mobile";
 
 type Point = { x: number; y: number };
 
@@ -124,3 +131,101 @@ test("dragging works again after the sheet is reopened", async ({ page }) => {
   await drag(page, await first.centre(".fynns-sheet-handle"), first.panel.height * 0.6);
   await expect(sheet(page)).toHaveCount(0);
 });
+
+/** A sheet whose drag regions and `dragToDismiss` the test can change live. */
+async function openControlledSheet(page: Page) {
+  await openLab(page);
+  await page.evaluate(() => {
+    const { h, ui, useState, mount } = window.fynnsLab;
+    function Host() {
+      const [state, set] = useState<Record<string, boolean>>({
+        open: true,
+        drag: true,
+        title: true,
+        description: true,
+        handle: true,
+      });
+      (window as unknown as { change: (p: object) => void }).change = (patch) =>
+        set((old) => ({ ...old, ...patch }));
+      return h(
+        ui.BottomSheet,
+        {
+          open: state.open,
+          onClose: () => set((old) => ({ ...old, open: false })),
+          dragToDismiss: state.drag,
+          showHandle: state.handle,
+          title: state.title ? "Parcel" : undefined,
+          description: state.description ? "Leave at the front desk" : undefined,
+          size: "half",
+        },
+        h("p", null, "body"),
+      );
+    }
+    mount(h(Host));
+  });
+  await dialogEntered(page);
+}
+
+const change = (page: Page, patch: Record<string, boolean>) =>
+  page.evaluate((p) => (window as unknown as { change: (p: object) => void }).change(p), patch);
+
+const centreOf = async (page: Page, selector: string) => {
+  const box = (await sheet(page).locator(selector).boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+/** After an interrupted drag, a new long drag must still close the sheet. */
+async function expectStillDraggable(page: Page) {
+  const panel = (await sheet(page).boundingBox())!;
+  const header = ".fynns-sheet-handle, .fynns-sheet-title, .fynns-sheet-description";
+  const box = (await sheet(page).locator(header).first().boundingBox())!;
+  await drag(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, panel.height * 0.6);
+  await expect(sheet(page)).toHaveCount(0);
+}
+
+test("turning dragToDismiss off under the finger lets the panel go", async ({ page }) => {
+  await openControlledSheet(page);
+  const top = await panelTop(page);
+  const { lift } = await drag(page, await centreOf(page, ".fynns-sheet-handle"), 80, {
+    release: false,
+  });
+  await expect.poll(() => panelTop(page)).toBeCloseTo(top + 80, 0);
+  await change(page, { drag: false });
+  await expect.poll(() => panelTop(page)).toBeCloseTo(top, 0);
+  await lift();
+  await change(page, { drag: true });
+  await settled(page);
+  await expectStillDraggable(page);
+});
+
+for (const [region, patch] of [
+  [".fynns-sheet-title", { title: false }],
+  [".fynns-sheet-description", { description: false }],
+  [".fynns-sheet-handle", { handle: false }],
+] as const) {
+  test(`a drag survives ${region} being removed under the finger`, async ({ page }) => {
+    await openControlledSheet(page);
+    const from = await centreOf(page, region);
+    const session = await page.context().newCDPSession(page);
+    await touch(session, "touchStart", [from]);
+    for (const dy of [20, 40]) {
+      await page.waitForTimeout(40);
+      await touch(session, "touchMove", [{ x: from.x, y: from.y + dy }]);
+    }
+    await change(page, patch);
+    await expect(sheet(page).locator(region)).toHaveCount(0);
+    const top = (await sheet(page).boundingBox())!.y;
+    for (const dy of [50, 60]) {
+      await page.waitForTimeout(80);
+      await touch(session, "touchMove", [{ x: from.x, y: from.y + dy }]);
+    }
+    // Still following: 20px further than where the region vanished.
+    await expect.poll(() => panelTop(page)).toBeGreaterThan(top + 15);
+    await page.waitForTimeout(150);
+    await touch(session, "touchEnd", []);
+    await settled(page);
+    await expect(sheet(page)).toHaveAttribute("data-state", "open");
+    expect(await sheet(page).evaluate((el) => el.style.transform)).toBe("");
+    await expectStillDraggable(page);
+  });
+}
