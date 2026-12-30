@@ -39,14 +39,43 @@ export function Tabs<Id extends string>({
   // strip moves — `scrollIntoView` would scroll the page too.
   useEffect(() => {
     const list = listRef.current;
-    if (!list?.closest('[data-fynns-platform="mobile"]')) return;
-    if (list.scrollWidth <= list.clientWidth) return;
-    const current = list.querySelector('[role="tab"][aria-selected="true"]');
-    if (!current) return;
-    const strip = list.getBoundingClientRect();
-    const tab = current.getBoundingClientRect();
-    if (tab.left < strip.left) list.scrollLeft += tab.left - strip.left;
-    else if (tab.right > strip.right) list.scrollLeft += tab.right - strip.right;
+    if (!list) return;
+    const mobile = () => !!list.closest('[data-fynns-platform="mobile"]');
+    /** Pixels to scroll so the current tab is inside the strip (0 when it is). */
+    const shortfall = () => {
+      const current = list.querySelector('[role="tab"][aria-selected="true"]');
+      if (!current) return 0;
+      const strip = list.getBoundingClientRect();
+      const tab = current.getBoundingClientRect();
+      if (tab.left < strip.left - 1) return tab.left - strip.left;
+      return tab.right > strip.right + 1 ? tab.right - strip.right : 0;
+    };
+    // A resize only follows a tab the user has not scrolled away from. A strip
+    // that has not been laid out yet (hidden pane) counts as not scrolled.
+    let following = true;
+    let laidOut = "";
+    const layout = () => `${list.clientWidth}/${list.scrollWidth}`;
+    const reveal = () => {
+      if (!mobile() || !list.clientWidth) return;
+      if (following) list.scrollLeft += shortfall();
+      following = shortfall() === 0;
+      laidOut = layout();
+    };
+    // Scrolls that come with a new layout (clamping) are not the user's.
+    const onScroll = () => {
+      if (mobile() && layout() === laidOut) following = shortfall() === 0;
+    };
+    reveal();
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    for (const tab of list.children) observer.observe(tab);
+    list.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      list.removeEventListener("scroll", onScroll);
+    };
   }, [activeId]);
 
   const select = (id: Id) => {
