@@ -4,7 +4,7 @@
  * `await page.addScriptTag({ type: "module", url: "/src/mobile/lab.ts" })`.
  * The demo is hidden; its `<html>` switches and styles stay in effect.
  */
-import { createElement, useState, type ReactNode } from "react";
+import { createElement, StrictMode, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import * as ui from "@fynns/ui";
@@ -12,6 +12,7 @@ import * as ui from "@fynns/ui";
 export type Lab = {
   h: typeof createElement;
   useState: typeof useState;
+  StrictMode: typeof StrictMode;
   ui: typeof ui;
   mount(node: ReactNode): void;
 };
@@ -27,6 +28,7 @@ const root = createRoot(host);
 (window as unknown as { fynnsLab: Lab }).fynnsLab = {
   h: createElement,
   useState,
+  StrictMode,
   ui,
   mount(node) {
     flushSync(() => root.render(node));
