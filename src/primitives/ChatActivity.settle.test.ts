@@ -1,4 +1,4 @@
-import { act, createElement, useEffect, useLayoutEffect, useState } from "react";
+import { act, createElement, Profiler, useEffect, useLayoutEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatActivity, ChatActivityStep } from "./ChatActivity";
@@ -212,5 +212,32 @@ describe("ChatActivity settle queue", () => {
     ]);
     act(() => void vi.advanceTimersByTime(10_000));
     expect(shellStates()).toEqual(["open", "open"]);
+  });
+
+  it("settles when two steps share a key", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined); // React's key warning
+    let commits = 0;
+    const onRender = () => {
+      if (++commits > 500) throw new Error("render loop"); // rather than hang
+    };
+    const show = (steps: Step[]) =>
+      act(() =>
+        root.render(
+          createElement(Profiler, { id: "activity", onRender }, tree(steps)),
+        ),
+      );
+    show([{ id: "k", status: "active" }]);
+    finishEnterAnimations();
+    show([
+      { id: "k", status: "done" },
+      { id: "k", status: "active" },
+      { id: "last", status: "active" },
+    ]);
+    act(() => void vi.advanceTimersByTime(10_000));
+    finishEnterAnimations();
+    expect(shellStates()).toEqual(["open", "open", "open"]);
+    commits = 0;
+    act(() => void vi.advanceTimersByTime(10_000));
+    expect(commits).toBe(0);
   });
 });

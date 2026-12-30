@@ -139,10 +139,18 @@ const ChatActivityStream = createContext<ChatActivityStreamValue>({
   reportHold: () => {},
 });
 
-function childKey(child: ReactNode, index: number): string {
-  return isValidElement(child) && child.key != null
-    ? String(child.key)
-    : String(index);
+/**
+ * One distinct key per child. Steps are compared with the previous paint by key,
+ * so a repeated consumer key would mix up two steps' statuses.
+ */
+function childStepKeys(children: ReactNode[]): string[] {
+  const used = new Map<string, number>();
+  return children.map((child, index) => {
+    const key = isValidElement(child) && child.key != null ? String(child.key) : String(index);
+    const repeat = used.get(key) ?? 0;
+    used.set(key, repeat + 1);
+    return repeat === 0 ? key : `${key}\u0002${repeat}`;
+  });
 }
 
 function childStepStatus(child: ReactNode): ChatActivityStepStatus | undefined {
@@ -656,7 +664,7 @@ export function ChatActivity({
   }, []);
 
   const childList = Children.toArray(children);
-  const childKeys = childList.map((child, index) => childKey(child, index));
+  const childKeys = childStepKeys(childList);
   const { holdIndices: predictedHold, completeIndices: predictedComplete } =
     streaming && !prefersReducedMotion()
       ? predictStepSettle({
