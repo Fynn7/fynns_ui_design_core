@@ -202,4 +202,48 @@ describe("useChatSequencer", () => {
     expect(ids(api.current)).toEqual(["b", "c"]);
     unmount();
   });
+
+  it("forgets rows that can no longer be shown", () => {
+    // The cache is private; find it as the Map that receives the row objects.
+    const caches = new Set<Map<unknown, unknown>>();
+    const set = Map.prototype.set;
+    const spy = vi.spyOn(Map.prototype, "set").mockImplementation(function (
+      this: Map<unknown, unknown>,
+      mapKey: unknown,
+      value: unknown,
+    ) {
+      if (rows.has(value)) caches.add(this);
+      return set.call(this, mapKey, value);
+    });
+    const rows = new Set<unknown>();
+    const item = (id: string): Item => {
+      const row = { id, text: id };
+      rows.add(row);
+      return row;
+    };
+    vi.useFakeTimers();
+    try {
+      const a = item("a");
+      const { api, unmount } = mountHook({
+        items: [a, item("b"), item("c")],
+        getKey: key,
+        seed: "first",
+        intervalMs: 50,
+      });
+      expect(caches.size).toBe(1);
+      const [cache] = caches;
+
+      // "b" and "c" leave the source before they were shown; "a" was painted.
+      api.setProps({ items: [item("d")], getKey: key, seed: "first", intervalMs: 50 });
+      expect([...cache.keys()].sort()).toEqual(["a", "d"]);
+      expect(ids(api.current)).toEqual(["a"]);
+
+      api.setProps({ items: [item("x")], getKey: key, resetKey: "next run" });
+      expect([...cache.keys()]).toEqual(["x"]);
+      expect(ids(api.current)).toEqual(["x"]);
+      unmount();
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

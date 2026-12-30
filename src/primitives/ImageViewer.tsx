@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { Dialog } from "./Dialog";
 import { IconButton } from "./IconButton";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import { DialogLayerContext, isTopDialogLayer } from "./internal/dialogStack";
 
 export type ImageViewerImage = {
   src: string;
@@ -28,10 +29,36 @@ export type ImageViewerProps = {
   className?: string;
 };
 
+const EDITABLE_SELECTOR =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
+
+/**
+ * Page-wide arrow keys, so paging works wherever focus sits. Rendered inside the
+ * dialog because that is where the frame's own layer is known.
+ */
+function PagerKeys({ onMove }: { onMove: (delta: number) => void }) {
+  const layer = useContext(DialogLayerContext);
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.defaultPrevented) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target instanceof Element && event.target.closest(EDITABLE_SELECTOR)) return;
+      if (!layer || !isTopDialogLayer(layer)) return;
+      event.preventDefault();
+      onMove(event.key === "ArrowLeft" ? -1 : 1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [layer, onMove]);
+  return null;
+}
+
 /**
  * Controlled image lightbox built on the core Dialog (`size="viewport"`).
  * Arrow keys and the pager buttons move between images; Esc closes via the
- * dialog frame. Focus stays inside the panel and the counter is announced.
+ * dialog frame. Arrow keys stay with editable fields, and with any dialog
+ * opened on top. Focus stays inside the panel and the counter is announced.
  */
 export function ImageViewer({
   images,
@@ -64,21 +91,6 @@ export function ImageViewer({
     [activeIndex, onIndexChange, total],
   );
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        move(-1);
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        move(1);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, move]);
-
   const counter =
     total > 0
       ? `${activeIndex + 1} / ${total}`
@@ -96,6 +108,7 @@ export function ImageViewer({
       closeAriaLabel={closeAriaLabel}
       className={["fynns-image-viewer", className ?? ""].filter(Boolean).join(" ")}
     >
+      <PagerKeys onMove={move} />
       {image ? (
         <div className="fynns-image-viewer-layout">
           <div className="fynns-image-viewer-stage">

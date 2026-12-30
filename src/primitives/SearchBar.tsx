@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -98,6 +99,7 @@ export const SearchBar = forwardRef(function SearchBar(
   const resultsId = `${fieldId}-results`;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const blurFrameRef = useRef(0);
   const isExpanded = Boolean(expanded);
   const showClear = value.length > 0 && !disabled;
   const isDestination = density === "destination";
@@ -108,6 +110,9 @@ export const SearchBar = forwardRef(function SearchBar(
     if (!root || !input) return;
     return observeInputEllipsisRefresh(root, input);
   }, []);
+
+  // Once unmounted, focus is never inside: the check would always report a collapse.
+  useEffect(() => () => cancelAnimationFrame(blurFrameRef.current), []);
 
   const setExpanded = (next: boolean) => {
     onExpandedChange?.(next);
@@ -183,7 +188,7 @@ export const SearchBar = forwardRef(function SearchBar(
             const root = rootRef.current;
             const next = event.relatedTarget as Node | null;
             if (next && root.contains(next)) return;
-            requestAnimationFrame(() => {
+            blurFrameRef.current = requestAnimationFrame(() => {
               if (!root.contains(document.activeElement)) {
                 setExpanded(false);
               }

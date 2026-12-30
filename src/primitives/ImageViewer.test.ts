@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { ConfirmDialog } from "./Dialog";
 import { ImageViewer } from "./ImageViewer";
 
 const IMAGES = [
@@ -67,6 +68,68 @@ describe("ImageViewer", () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
     });
     expect(onIndexChange).not.toHaveBeenCalled();
+  });
+
+  it("leaves arrow keys to fields, shortcuts and handlers that own them", () => {
+    const { onIndexChange } = render({
+      title: createElement("span", null,
+        createElement("input", { key: "i", id: "note" }),
+        createElement("div", { key: "d", id: "rich", contentEditable: true, suppressContentEditableWarning: true }),
+        createElement("button", {
+          key: "b",
+          id: "owner",
+          onKeyDown: (event: { preventDefault: () => void }) => event.preventDefault(),
+        })),
+    });
+    const press = (target: EventTarget, init: KeyboardEventInit = {}) =>
+      act(() => {
+        target.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true, ...init }),
+        );
+      });
+    press(document.getElementById("note")!);
+    press(document.getElementById("rich")!);
+    press(document.getElementById("owner")!);
+    for (const modifier of ["altKey", "ctrlKey", "metaKey", "shiftKey"]) {
+      press(window, { [modifier]: true });
+    }
+    expect(onIndexChange).not.toHaveBeenCalled();
+    press(window);
+    expect(onIndexChange).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it("ignores arrow keys while another dialog is on top", () => {
+    const onIndexChange = vi.fn();
+    const show = (confirm: boolean) =>
+      act(() =>
+        root.render([
+          createElement(ImageViewer, {
+            key: "viewer",
+            images: IMAGES,
+            index: 0,
+            onIndexChange,
+            open: true,
+            onOpenChange: () => undefined,
+          }),
+          createElement(ConfirmDialog, {
+            key: "confirm",
+            open: confirm,
+            onOpenChange: () => undefined,
+            title: "Remove?",
+            onConfirm: () => undefined,
+          }),
+        ]),
+      );
+    const press = () =>
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", cancelable: true }));
+      });
+    show(true);
+    press();
+    expect(onIndexChange).not.toHaveBeenCalled();
+    show(false);
+    press();
+    expect(onIndexChange).toHaveBeenCalledExactlyOnceWith(1);
   });
 
   it("closes on Escape through the dialog frame", () => {

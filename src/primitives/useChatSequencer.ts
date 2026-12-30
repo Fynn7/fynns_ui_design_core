@@ -125,6 +125,15 @@ export function useChatSequencer<T>({
     });
   }, [active.visibleKeys, active.pendingKeys, active.resetKey, keys]);
 
+  // Keep only rows that are painted, queued or in the source. A painted row may
+  // leave the source and still be shown, so the source alone does not decide.
+  useEffect(() => {
+    const live = new Set([...active.visibleKeys, ...active.pendingKeys, ...keys]);
+    for (const key of cache.current.keys()) {
+      if (!live.has(key)) cache.current.delete(key);
+    }
+  }, [active.visibleKeys, active.pendingKeys, keys]);
+
   const visibleItems = active.visibleKeys
     .map((key) => cache.current.get(key))
     .filter((item): item is T => item !== undefined);
