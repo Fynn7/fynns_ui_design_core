@@ -312,6 +312,7 @@ async function mountLab(page: Page, kind: "timeline" | "list", align?: "start"):
               step("one", { trailingSupportingText: date, trailing: icon("f"), onClick: () => {} }),
               step("detail", { trailing: button("约时间"), defaultExpanded: true, detail: cjk }),
               step("short", { headline: "签收", trailing: button("约时间") }),
+              step("text", { trailing: h("span", null, "需要签字确认"), onClick: () => {} }),
               step("last", {}),
             ])
           : h(ui.List, { wrap: true, trailingMetaAlign }, [
@@ -383,6 +384,9 @@ for (const width of WIDTHS) {
           .map((host) => host.textContent!.slice(0, 20)),
       );
       expect(squeezed).toEqual([]);
+      // Decorative text beside the title is not squeezed to a sliver.
+      const text = await page.locator("#lab .fynns-timeline-item > .fynns-timeline-item-trailing").boundingBox();
+      expect(text!.width).toBeGreaterThanOrEqual(80);
     });
 
     test(`list titles keep half the row, ${width}px ${size}`, async ({ page }) => {
