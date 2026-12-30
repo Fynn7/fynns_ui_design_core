@@ -201,7 +201,9 @@ test("a short slow drag stays; a short flick turns", async ({ page }) => {
   await settled(page);
   await expect(counter(page)).toHaveText("1 / 3");
 
-  await touch.swipe({ x: 300, y: 400 }, { x: 240, y: 400 }, { steps: 2, stepMs: 8 });
+  // Still under the quarter width that turns by distance; fast enough to turn
+  // by speed even where touches are slow to send.
+  await touch.swipe({ x: 300, y: 400 }, { x: 210, y: 400 }, { steps: 2, stepMs: 8 });
   await expect(counter(page)).toHaveText("2 / 3");
 });
 
