@@ -418,7 +418,11 @@ classes.
   `radius-3xl`; host paints whole-row wash; sibling gap =
   `--fynns-list-item-gap` **4dp**; **no Divider between items**; `--with-end`
   overlay reveal for path catalogs; expandable trees = row `onClick` +
-  decorative chevron + `detail` — keep mounted, do not `open ? … : null`),
+  decorative chevron + `detail` — keep mounted, do not `open ? … : null`;
+  **your own decorative icon** in `trailing` needs a `displayName` ending in
+  `Icon`, because production builds lose function names, or pass an `<svg>`
+  drawn with `<path>`s — an unrecognized component counts as a row action and
+  sits outside the row),
   Card / Collapsible (`chrome="card"`|`"plain"` — plain = nest-gap, **≠ flush**;
   head actions = interactive chrome only), Surface (untitled well;
   `outlined`|`filled`|`elevated`|`soft` — soft = surface-2, same paint as Banner
