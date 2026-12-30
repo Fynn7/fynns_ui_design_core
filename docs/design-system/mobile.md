@@ -157,13 +157,19 @@ for documents and photos; it needs neither switch.
 - **Mouse and keyboard:** wheel or trackpad pinch zooms at the pointer, drag
   pans or turns, double click zooms, `+` `-` `0` zoom, arrows pan when zoomed
   and turn pages when not, `Esc` closes.
+- A zoom that ends under 1.1× goes back to the whole picture.
+- No pinch inside the viewer zooms the page. If the page is **already** zoomed
+  when the viewer is open, the viewer hands every gesture to the browser so the
+  reader can pinch back out, and takes them again at scale 1.
 - A page shows a placeholder until it loads and `emptyLabel` if it fails; coming
   back to a failed page requests it again. The two neighbouring pages are
   loaded ahead.
 - `index` is yours: if `onIndexChange` is ignored the page springs back.
 - Zoom needs the loaded picture, and resets when another picture is shown.
 - Controls clear the safe areas in mobile mode (see above); captions scroll past
-  30% of the screen height.
+  30% of the screen height. Under 30rem wide, a caption that does not fit one
+  line between the pager buttons gets its own row above them, and the bottom bar
+  stays within 40% of the screen.
 - **The system back button (or back gesture) does not close the viewer.** Push a
   history entry when you open it and close it on `popstate`, or use your
   platform's back handler.
