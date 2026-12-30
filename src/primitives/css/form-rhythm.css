@@ -47,6 +47,16 @@
   justify-items: start;
 }
 
+/* Without `subgrid` (Chromium < 117) each row repeats the stack's tracks: a
+ * fixed label and equal control tracks line up the same across rows. */
+@supports not (grid-template-columns: subgrid) {
+  .fynns-control-stack > .fynns-control-row {
+    grid-template-columns:
+      var(--fynns-layout-control-row-label)
+      repeat(var(--fynns-control-stack-cols, 2), minmax(0, 1fr));
+  }
+}
+
 /*
  * Block hosts (InlineAlert, List, FieldStack, unit-stack, …) are not
  * ControlRow — without a full-width span they auto-place into the control

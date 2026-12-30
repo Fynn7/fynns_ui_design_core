@@ -176,14 +176,32 @@
         0px,
         min(
           var(--fynns-navdrawer-depth, 0) * var(--fynns-navdrawer-group-indent),
-          round(
-            down,
-            100% - var(--fynns-navdrawer-indent-reserve),
-            var(--fynns-navdrawer-group-indent)
-          )
+          100% - var(--fynns-navdrawer-indent-reserve)
         )
       )
   );
+}
+
+/* Cap on a whole step where `round()` exists (Chromium 125); older engines cap
+ * at the last pixel that keeps the label floor. */
+@supports (width: round(down, 10px, 3px)) {
+  .fynns-nav-drawer-group-trigger,
+  .fynns-nav-drawer-group-body .fynns-nav-drawer-item {
+    padding-inline-start: calc(
+      var(--fynns-navdrawer-item-pad-inline-start) +
+        max(
+          0px,
+          min(
+            var(--fynns-navdrawer-depth, 0) * var(--fynns-navdrawer-group-indent),
+            round(
+              down,
+              100% - var(--fynns-navdrawer-indent-reserve),
+              var(--fynns-navdrawer-group-indent)
+            )
+          )
+        )
+    );
+  }
 }
 
 /* The running ring mirrors one step at any depth, so deep rows keep label room. */

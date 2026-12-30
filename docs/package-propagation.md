@@ -22,6 +22,8 @@ its parent's indent. `--fynns-navdrawer-group-item-pad-inline-start` is gone;
 delete consumer CSS that read or patched it. Linked source consumers receive
 this through their existing file dependency. The cap uses CSS `round()`
 (Chromium 125+, Safari 15.4+, Firefox 118+); check the runtime of packaged apps.
+Older engines cap the indent at the last pixel that keeps the label floor, not
+on a whole step.
 
 **Rename dialog select-all ≥ 0.5.317:** the core `NavigationDrawerRenameDialog`
 focuses its `Name` field and selects the whole current label as soon as it

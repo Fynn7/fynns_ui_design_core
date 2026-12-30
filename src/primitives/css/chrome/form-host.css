@@ -62,6 +62,23 @@
   grid-template-columns: subgrid;
 }
 
+/* Without `subgrid` (Chromium < 117): the stack's own tracks, per row. Control
+ * columns are content-sized per row, so only their end edge is shared. */
+@supports not (grid-template-columns: subgrid) {
+  .fynns-dialog-panel--centered .fynns-control-stack > .fynns-control-row,
+  .fynns-card-body .fynns-control-stack > .fynns-control-row,
+  .fynns-surface--padded .fynns-control-stack > .fynns-control-row,
+  .fynns-collapsible-body > .fynns-control-stack > .fynns-control-row,
+  .fynns-collapsible-body
+    > .fynns-control-block
+    .fynns-control-stack
+    > .fynns-control-row {
+    grid-template-columns:
+      minmax(var(--fynns-layout-control-row-label), 1fr)
+      repeat(var(--fynns-control-stack-cols, 2), minmax(0, max-content));
+  }
+}
+
 /* Form-host preference rows share FieldHeader label type (not toolbar caption). */
 .fynns-dialog-panel--centered .fynns-control-row__label,
 .fynns-card-body .fynns-control-row__label,
@@ -190,6 +207,27 @@
   grid-template-columns:
     var(--fynns-layout-control-row-label)
     repeat(var(--fynns-control-stack-cols, 2), minmax(0, max-content));
+}
+
+/* Without `subgrid`, a value grid needs equal tracks to stay a grid. */
+@supports not (grid-template-columns: subgrid) {
+  .fynns-dialog-panel--centered .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row,
+  .fynns-card-body .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row,
+  .fynns-surface--padded .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row,
+  .fynns-collapsible-body
+    > .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row,
+  .fynns-collapsible-body
+    > .fynns-control-block
+    .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row {
+    grid-template-columns:
+      var(--fynns-layout-control-row-label)
+      repeat(var(--fynns-control-stack-cols, 2), minmax(0, 1fr));
+  }
 }
 
 .fynns-dialog-panel--centered .fynns-control-stack[data-controls-align="start"]
