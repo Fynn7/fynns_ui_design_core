@@ -46,6 +46,20 @@
   min-height: calc(var(--fynns-appbar-height-lg) + var(--fynns-safe-area-top));
 }
 
+/* Trailing content may shrink, so that Tabs there scroll; the title goes first. */
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar-trailing {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar-row > .fynns-top-app-bar-title {
+  flex-basis: 0;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar--lg .fynns-top-app-bar-title {
+  flex-basis: auto;
+}
+
 /* A title with no leading control would sit 8px from the screen edge. */
 :root[data-fynns-platform="mobile"] .fynns-top-app-bar-row > .fynns-top-app-bar-title:first-child {
   padding-inline-start: var(--fynns-space-sm);
@@ -186,14 +200,28 @@
  * `size="sm"` grows too. A hit area larger than the glyph would have to overlap
  * the 4px / 8px cluster gaps, and clipping hosts would cut it off.
  */
-:root[data-fynns-platform="mobile"] .fynns-btn:not(.fynns-btn--lg):not(.fynns-chip-remove-btn) {
+:root[data-fynns-platform="mobile"]
+  .fynns-btn:not(.fynns-btn--lg):not(.fynns-chip-remove-btn):not(
+    :where(.fynns-chat-composer-shell .fynns-btn)
+  ) {
   min-width: 2.75rem;
   min-height: 2.75rem;
 }
 
-:root[data-fynns-platform="mobile"] .fynns-btn.fynns-btn--icon:not(.fynns-chip-remove-btn) {
+:root[data-fynns-platform="mobile"]
+  .fynns-btn.fynns-btn--icon:not(.fynns-chip-remove-btn):not(
+    :where(.fynns-chat-composer-shell .fynns-btn)
+  ) {
   min-width: var(--fynns-size-icon-target);
   min-height: var(--fynns-size-icon-target);
+}
+
+/*
+ * The composer's single action row has no room for 44px controls on a 360px
+ * screen (they overlap), so it keeps the sizes it has without the switch.
+ */
+:root[data-fynns-platform="mobile"] .fynns-chat-composer-shell {
+  --fynns-size-icon-target: 2.5rem;
 }
 
 /* The calendar grid owns these (40dp day columns). */
@@ -216,10 +244,35 @@
   height: calc(var(--fynns-segmented-height-compact) + 2 * var(--fynns-segmented-outline));
 }
 
+/* Icon-only segments; a group too long for its host scrolls sideways. */
+:root[data-fynns-platform="mobile"] .fynns-toggle-group {
+  grid-auto-columns: minmax(2.75rem, 1fr);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-toggle-group::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Pagination: wrap rather than leave the screen ---------- */
+:root[data-fynns-platform="mobile"] .fynns-pagination-list {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: var(--fynns-space-sm);
+}
+
 /* ---------- Tabs: scroll sideways instead of overflowing ---------- */
+/*
+ * The strip gives way to a neighbour in a row. `min-height` keeps a column
+ * from squashing it, which a scroll container would otherwise allow.
+ */
 :root[data-fynns-platform="mobile"] .fynns-tabs {
-  flex-shrink: 0;
+  flex-shrink: 1;
   min-width: 0;
+  min-height: max-content;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
