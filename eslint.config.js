@@ -5,7 +5,21 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "scripts/_focus-verify/**", "scripts/_tmp-*/**"] },
+  {
+    // Flat config does not read .gitignore, so generated and local folders are
+    // listed here too. `.claude/worktrees` holds whole checkouts of this repo.
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      ".claude/**",
+      ".tmp/**",
+      ".tmp-*/**",
+      "playwright-report/**",
+      "test-results/**",
+      "scripts/_focus-verify/**",
+      "scripts/_tmp-*/**",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
