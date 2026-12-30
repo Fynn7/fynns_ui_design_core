@@ -5882,6 +5882,32 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
           </List>
           <SandboxHelp text={t("globals.listRevealHelp")} />
           <ListRevealMoreDemo />
+          <SandboxHelp text={t("globals.listWrapHelp")} />
+          <div className="sandbox-wrap-narrow-host">
+            <List wrap aria-label={t("globals.listWrapAria")}>
+              <ListItem
+                overline={t("globals.listWrapOverline")}
+                headline={t("globals.listWrapHeadline")}
+                supportingText={t("globals.listWrapSupporting")}
+                trailingSupportingText={t("globals.listWrapMeta")}
+                leading={<FolderOpenIcon />}
+                selected
+                onClick={() => {}}
+              />
+              <ListItem
+                headline={t("globals.listWrapActionHeadline")}
+                supportingText={t("globals.listWrapActionSupporting")}
+                leading={<ArchiveIcon />}
+                trailing={
+                  <Tooltip content={t("globals.listWrapAction")}>
+                    <IconButton aria-label={t("globals.listWrapAction")}>
+                      <TrashIcon />
+                    </IconButton>
+                  </Tooltip>
+                }
+              />
+            </List>
+          </div>
         </div>
         <SandboxHelp text={t("globals.listHelp")} />
         </GlobalsDemo>
@@ -6026,6 +6052,30 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
                 />
               ))}
             </Timeline>
+            <SandboxHelp text={t("globals.timelineWrapHelp")} />
+            <div className="sandbox-wrap-narrow-host">
+              <Timeline wrap aria-label={t("globals.timelineWrapAria")}>
+                <TimelineItem
+                  status="done"
+                  statusLabel={t("globals.timelineWrapDone")}
+                  headline={t("globals.timelineWrapDoneHeadline")}
+                  supportingText={t("globals.timelineWrapDoneSupporting")}
+                  trailingSupportingText={t("globals.timelineWrapDoneDate")}
+                />
+                <TimelineItem
+                  status="current"
+                  statusLabel={t("globals.timelineWrapCurrent")}
+                  headline={t("globals.timelineWrapCurrentHeadline")}
+                  supportingText={t("globals.timelineWrapCurrentSupporting")}
+                  trailingSupportingText={t("globals.timelineWrapCurrentDate")}
+                />
+                <TimelineItem
+                  status="upcoming"
+                  headline={t("globals.timelineWrapNextHeadline")}
+                  trailingSupportingText={t("globals.timelineWrapNextDate")}
+                />
+              </Timeline>
+            </div>
           </div>
         </GlobalsDemo>
         <GlobalsDemo id="divider">

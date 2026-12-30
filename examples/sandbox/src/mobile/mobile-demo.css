@@ -10,6 +10,11 @@
   flex: 1 1 auto;
 }
 
+/* Phone gutter: the desktop page inset costs long rows too much width. */
+.sandbox-mobile > .fynns-page-scroll > .fynns-content-column {
+  padding-inline: var(--fynns-space-lg);
+}
+
 .sandbox-mobile-row {
   display: flex;
   flex-wrap: wrap;

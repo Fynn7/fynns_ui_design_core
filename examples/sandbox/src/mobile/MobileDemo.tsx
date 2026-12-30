@@ -49,6 +49,7 @@ import {
   type FynnsPlatform,
   type FynnsTextSize,
   type StatusBadgeTone,
+  type TimelineItemStatus,
 } from "@fynns/ui";
 import { documentPages } from "./documents";
 import { MOBILE_STRINGS, type MobileLang, type MobileStrings } from "./strings";
@@ -143,16 +144,45 @@ function StatusTab({ t }: { t: MobileStrings }) {
           ))}
         </div>
       </Card>
-      <Timeline aria-label={t.timelineAria}>
-        {t.timeline.map((step) => (
-          <TimelineItem
-            key={step.title}
-            headline={step.title}
-            supportingText={step.detail}
-            trailingSupportingText={step.date}
-            onClick={() => snackbar(t.opened(step.title))}
-          />
-        ))}
+      <Timeline wrap aria-label={t.timelineAria}>
+        {t.timeline.map((step, index) => {
+          const status: TimelineItemStatus =
+            done || index < 4 ? "done" : index === 4 ? "current" : "upcoming";
+          // The long leg opens to show the rail running past a detail block.
+          const notes = index === 2;
+          return (
+            <TimelineItem
+              key={step.title}
+              status={status}
+              statusLabel={
+                status === "done" ? t.stepDone : status === "current" ? t.stepCurrent : t.stepNext
+              }
+              headline={step.title}
+              supportingText={step.detail}
+              trailingSupportingText={step.date}
+              trailing={
+                status === "current" ? (
+                  <Tooltip content={t.stepActions}>
+                    <IconButton aria-label={t.stepActions} onClick={() => snackbar(t.stepActions)}>
+                      <MoreHorizontalIcon />
+                    </IconButton>
+                  </Tooltip>
+                ) : undefined
+              }
+              defaultExpanded={notes}
+              detail={
+                notes ? (
+                  <ul className="fynns-timeline-bullets">
+                    {t.timelineNotes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                ) : undefined
+              }
+              onClick={notes ? undefined : () => snackbar(t.opened(step.title))}
+            />
+          );
+        })}
       </Timeline>
     </>
   );
@@ -161,13 +191,26 @@ function StatusTab({ t }: { t: MobileStrings }) {
 function ListTab({ t }: { t: MobileStrings }) {
   const [selected, setSelected] = useState(0);
   return (
-    <List aria-label={t.listAria}>
+    <List wrap aria-label={t.listAria}>
       {t.list.map((row, index) => (
         <ListItem
           key={row.title}
           headline={row.title}
           supportingText={row.detail}
           trailingSupportingText={row.meta}
+          trailing={
+            index === 2 ? (
+              <Button size="sm" variant="tonal" onClick={() => snackbar(t.rowButton)}>
+                {t.rowButton}
+              </Button>
+            ) : index === t.list.length - 1 ? (
+              <Tooltip content={t.rowAction}>
+                <IconButton aria-label={t.rowAction} onClick={() => snackbar(t.rowAction)}>
+                  <ArchiveIcon />
+                </IconButton>
+              </Tooltip>
+            ) : undefined
+          }
           selected={selected === index}
           onClick={() => setSelected(index)}
         />
@@ -182,7 +225,7 @@ function FilesTab({ t, lang }: { t: MobileStrings; lang: MobileLang }) {
   const pages = useMemo(() => documentPages(lang), [lang]);
   return (
     <>
-      <List aria-label={t.filesAria}>
+      <List wrap aria-label={t.filesAria}>
         {t.files.map((file, i) => (
           <ListItem
             key={file.name}

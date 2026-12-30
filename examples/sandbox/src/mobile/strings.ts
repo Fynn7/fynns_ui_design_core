@@ -22,6 +22,10 @@ const zh = {
     { tone: "neutral", label: "未揽收" },
   ],
   timelineAria: "运输进度",
+  stepDone: "已完成",
+  stepCurrent: "现在",
+  stepNext: "下一步",
+  stepActions: "这一步的更多操作",
   timeline: [
     { title: "快递员已揽收", detail: "寄件点：东区门店", date: "6月9日" },
     { title: "到达分拨中心", detail: "等待装车", date: "6月10日" },
@@ -30,9 +34,15 @@ const zh = {
       detail: "车牌尾号 62",
       date: "6月11日",
     },
-    { title: "到达目的地配送站", detail: "正在分拣", date: "6月12日" },
+    {
+      title: "到达目的地配送站",
+      detail: "运单号 PKG2048NORTHDEPOTSOUTHCITYNIGHTRUN0611TRUCK62",
+      date: "6月12日",
+    },
     { title: "派送中", detail: "快递员：小周", date: "6月12日" },
+    { title: "签收", detail: "放到前台，需要本人或同事签字确认", date: "预计 6月13日" },
   ],
+  timelineNotes: ["22:40 从北部分拨中心发车", "06:15 到达南部城市，等待卸车"],
   listAria: "包裹清单",
   list: [
     { title: "办公用品", detail: "PK-2048 · 运输中", meta: "明天" },
@@ -41,6 +51,8 @@ const zh = {
     { title: "退换货", detail: "PK-2051 · 已签收", meta: "6月8日" },
     { title: "备用零件", detail: "PK-2052 · 派送中", meta: "今天" },
   ],
+  rowAction: "归档这个包裹",
+  rowButton: "约时间",
   opened: (name: string) => `已打开：${name}`,
   filesAria: "单据文件",
   files: [
@@ -130,6 +142,10 @@ const en: MobileStrings = {
     { tone: "neutral", label: "Not sent" },
   ],
   timelineAria: "Shipment progress",
+  stepDone: "Done",
+  stepCurrent: "Now",
+  stepNext: "Next",
+  stepActions: "More actions for this step",
   timeline: [
     { title: "Picked up by the courier", detail: "Drop-off: East branch", date: "9 Jun" },
     { title: "Arrived at the sorting centre", detail: "Waiting to be loaded", date: "10 Jun" },
@@ -138,9 +154,15 @@ const en: MobileStrings = {
       detail: "Truck ending in 62",
       date: "11 Jun",
     },
-    { title: "Arrived at the delivery depot", detail: "Being sorted", date: "12 Jun" },
+    {
+      title: "Arrived at the delivery depot",
+      detail: "Tracking PKG2048NORTHDEPOTSOUTHCITYNIGHTRUN0611TRUCK62",
+      date: "12 Jun",
+    },
     { title: "Out for delivery", detail: "Courier: Sam", date: "12 Jun" },
+    { title: "Signed for", detail: "Left at the front desk, a signature is needed", date: "Expected 13 Jun" },
   ],
+  timelineNotes: ["22:40 left the northern sorting centre", "06:15 arrived, waiting to be unloaded"],
   listAria: "Parcels",
   list: [
     { title: "Office supplies", detail: "PK-2048 · in transit", meta: "Tomorrow" },
@@ -157,6 +179,8 @@ const en: MobileStrings = {
     { title: "Exchange return", detail: "PK-2051 · signed for", meta: "8 Jun" },
     { title: "Spare parts", detail: "PK-2052 · out for delivery", meta: "Today" },
   ],
+  rowAction: "Archive this parcel",
+  rowButton: "Book a time",
   opened: (name: string) => `Opened: ${name}`,
   filesAria: "Documents",
   files: [
