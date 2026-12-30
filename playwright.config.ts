@@ -8,6 +8,8 @@ const PORT = Number(process.env.FYNNS_E2E_PORT) || 5174;
 // the twin hosts (same issue documented in examples/sandbox/vite.config.ts).
 const baseURL = `http://localhost:${PORT}`;
 
+const MOBILE_SPECS = /e2e[\\/]mobile[\\/]/;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -26,7 +28,21 @@ export default defineConfig({
     locale: "en-US",
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: MOBILE_SPECS },
+    {
+      // Phone specs: a touch viewport, so `(hover: none)` and real touches apply.
+      name: "mobile",
+      testMatch: MOBILE_SPECS,
+      use: {
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 2,
+        colorScheme: "light",
+      },
+    },
+  ],
   webServer: {
     command: "npm run sandbox",
     url: baseURL,
