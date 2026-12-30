@@ -1103,6 +1103,11 @@ export const CHAT_TOKENS = {
  * `--fynns-list-<key>`.
  */
 export const LIST_TOKENS = {
+  /** `List wrap`: less side inset, so long text gets the row's width. */
+  "wrap-inset-inline": "0px",
+  "wrap-pad-inline": "var(--fynns-space-md)",
+  /** `List wrap`: widest share of a row that trailing text may take. */
+  "wrap-meta-max": "40%",
   "height-1": "3.5rem",
   /**
    * Two-line path / shortcut rows (headline + supporting). Matches height-1

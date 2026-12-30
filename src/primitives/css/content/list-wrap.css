@@ -1,0 +1,183 @@
+/* Domain: content — `List wrap`: rows grow instead of ellipsizing */
+
+.fynns-list[data-wrap="true"] {
+  padding-inline: var(--fynns-list-wrap-inset-inline);
+}
+
+.fynns-list[data-wrap="true"].fynns-scroll {
+  padding-inline-end: calc(var(--fynns-list-wrap-inset-inline) + var(--fynns-scrollbar-size));
+}
+
+/*
+ * The row pad is a variable, so the end-action reserve and end strip follow it.
+ * Nested catalogs in `detail` get the outer value back.
+ */
+.fynns-list[data-wrap="true"] {
+  --fynns-list-wrap-outer-pad: var(--fynns-list-pad-inline);
+}
+
+.fynns-list-item-host--wrap {
+  --fynns-list-pad-inline: var(--fynns-list-wrap-pad-inline);
+}
+
+.fynns-list-item-host--wrap > .fynns-list-item-detail,
+.fynns-list-item-host--wrap > .fynns-expand {
+  --fynns-list-pad-inline: var(--fynns-list-wrap-outer-pad);
+}
+
+/*
+ * One flex line, centered in the row's minimum height; inside it everything is
+ * top-aligned. A short row looks centered, a long one reads from the top.
+ */
+.fynns-list-item.fynns-list-item--wrap {
+  --fynns-list-wrap-first-line: calc(var(--fynns-font-size-md) * var(--fynns-line-height-body));
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: flex-start;
+  line-height: var(--fynns-line-height-body);
+}
+
+.fynns-list-item.fynns-list-item--overline {
+  --fynns-list-wrap-first-line: calc(var(--fynns-font-size-xs) * var(--fynns-line-height-body));
+}
+
+.fynns-list-item--wrap > .fynns-list-item-leading {
+  align-self: flex-start;
+  min-height: var(--fynns-list-wrap-first-line);
+}
+
+.fynns-list-item--wrap > .fynns-list-item-content {
+  flex: 1 1 0;
+}
+
+.fynns-list-item--wrap .fynns-list-item-overline,
+.fynns-list-item--wrap .fynns-list-item-headline,
+.fynns-list-item--wrap .fynns-list-item-supporting,
+.fynns-list-item--wrap .fynns-list-item-trailing-text,
+.fynns-list-item--wrap .fynns-list-item-headline > .fynns-control-cluster > .fynns-control-cluster__grow {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: var(--fynns-line-height-body);
+}
+
+/* Three-line rows drop their two-line clamp. */
+.fynns-list-item--wrap.fynns-list-item--3 .fynns-list-item-supporting {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
+.fynns-list-item--wrap > .fynns-list-item-trailing {
+  align-self: flex-start;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: var(--fynns-list-wrap-meta-max);
+  min-height: var(--fynns-list-wrap-first-line);
+  text-align: end;
+}
+
+/* Its first line centers on the row's first line, however many lines it takes. */
+.fynns-list-item--wrap > .fynns-list-item-trailing > .fynns-list-item-trailing-text {
+  align-self: flex-start;
+  min-width: 0;
+  margin-block-start: calc(
+    (var(--fynns-list-wrap-first-line) - var(--fynns-font-size-sm) * var(--fynns-line-height-body)) /
+      2
+  );
+}
+
+.fynns-list-item--wrap .fynns-list-item-trailing-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  white-space: normal;
+}
+
+/*
+ * `trailingMetaAlign="start"` keeps one column. The gap comes out of its share,
+ * so a fixed column cannot push the title under half the row.
+ */
+.fynns-list[data-wrap="true"][data-trailing-meta-align="start"]
+  .fynns-list-item--wrap
+  > .fynns-list-item-trailing--meta {
+  flex: 0 0
+    min(
+      var(--fynns-list-trailing-meta-min-width),
+      calc(var(--fynns-list-wrap-meta-max) - var(--fynns-list-gap))
+    );
+  width: min(
+    var(--fynns-list-trailing-meta-min-width),
+    calc(var(--fynns-list-wrap-meta-max) - var(--fynns-list-gap))
+  );
+  min-width: 0;
+  max-width: var(--fynns-list-wrap-meta-max);
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.fynns-list[data-wrap="true"][data-trailing-meta-align="start"]
+  .fynns-list-item--wrap
+  > .fynns-list-item-trailing--meta
+  > .fynns-list-item-trailing-text {
+  flex: 1 1 auto;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/*
+ * End actions. Icon strips keep their width reserved all the time, so revealing
+ * them never reflows the text. `!important` because the hover rules use it, with
+ * these same values. A pinned Select / Button strip that does not fit takes its
+ * own line.
+ */
+.fynns-list-item-host--wrap.fynns-list-item-host--with-end > .fynns-list-item,
+.fynns-list-item-host--wrap.fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item {
+  padding-inline-end: max(
+    var(--fynns-list-end-actions-reserve),
+    var(--fynns-list-pad-inline)
+  ) !important;
+  transition: none;
+}
+
+.fynns-list-item-host--wrap.fynns-list-item-host--with-end:not(.fynns-list-item-host--with-detail),
+.fynns-list-item-host--wrap.fynns-list-item-host--with-end > .fynns-list-item-row {
+  flex-wrap: wrap;
+}
+
+.fynns-list-item-host--wrap.fynns-list-item-host--with-end > .fynns-list-item,
+.fynns-list-item-host--wrap.fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item {
+  flex: 1 1 12rem;
+}
+
+.fynns-list-item-host--wrap.fynns-list-item-host--with-end > .fynns-list-item-trailing--end,
+.fynns-list-item-host--wrap.fynns-list-item-host--with-end
+  > .fynns-list-item-row
+  > .fynns-list-item-trailing--end {
+  align-self: flex-start;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+  margin-inline-start: auto;
+  /* A button lands centered in a minimum-height row, and near the first line of a tall one. */
+  padding-block: calc((var(--fynns-list-height-1) - var(--fynns-size-icon-target)) / 2);
+}
+
+.fynns-list-item-host--wrap
+  > .fynns-list-item-trailing--end
+  > .fynns-list-item-trailing-text {
+  align-self: center;
+  max-width: min(12rem, 30vw);
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: var(--fynns-line-height-body);
+}
