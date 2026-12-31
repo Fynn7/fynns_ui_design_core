@@ -433,6 +433,10 @@ What stays different on an old engine:
   page without them. Watch the element with a `ResizeObserver` instead of
   measuring once.
 - **`inert`** content is still read by screen readers.
+- **Long pages cost time.** Each change to the document marks it again, and that
+  grows with its size. Measured in desktop Chromium 99 at a sixth of the CPU
+  speed: 4–7 ms on the phone demo's tabs, about 30 ms on a list of 305 rows
+  (3,300 elements). Page or virtualise lists much longer than that.
 - **Your own CSS** is not rewritten.
 - Chromium below 99 is not supported.
 

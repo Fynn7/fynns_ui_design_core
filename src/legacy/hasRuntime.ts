@@ -61,15 +61,31 @@ export function startHasRuntime(
     }
   }
 
-  // Live collections answer "is there any?" without searching.
-  const live = new Map<string, HTMLCollectionOf<Element>>();
+  // Most lookups are one class. One pass over the document finds all of them
+  // at once; it holds until a change is seen. (A live collection per class
+  // walks the document again for each of them after every change.)
+  const single = /^\.[\w-]+$/;
+  const byClass = new Map<string, Element[]>();
+  for (const { scopes, branches } of entries) {
+    for (const selector of [...scopes, ...branches.map(([, anchor]) => anchor)]) {
+      if (single.test(selector)) byClass.set(selector.slice(1), []);
+    }
+  }
+  const all = root.getElementsByTagName("*");
+  let indexed = false;
+  const classIndex = () => {
+    if (indexed) return byClass;
+    for (const list of byClass.values()) list.length = 0;
+    for (let i = 0; i < all.length; i += 1) {
+      const names = all[i].classList;
+      for (let j = 0; j < names.length; j += 1) byClass.get(names[j])?.push(all[i]);
+    }
+    indexed = true;
+    return byClass;
+  };
   let searched = new Map<string, NodeListOf<Element>>();
   const lookup = (selector: string): ArrayLike<Element> & Iterable<Element> => {
-    if (/^\.[\w-]+$/.test(selector)) {
-      let found = live.get(selector);
-      if (!found) live.set(selector, (found = root.getElementsByClassName(selector.slice(1))));
-      return found;
-    }
+    if (single.test(selector)) return classIndex().get(selector.slice(1))!;
     let found = searched.get(selector);
     if (!found) searched.set(selector, (found = root.querySelectorAll(selector)));
     return found;
@@ -87,41 +103,51 @@ export function startHasRuntime(
     return false;
   };
 
-  /** Elements that could be the subject, seen from a match of the anchor. */
-  const subjects = (anchor: Element, combinator: string): Element[] => {
-    if (combinator === ">") return anchor.parentElement ? [anchor.parentElement] : [];
-    const found: Element[] = [];
-    const step =
-      combinator === ""
-        ? (element: Element) => element.parentElement
-        : (element: Element) => element.previousElementSibling;
-    for (let next = step(anchor); next; next = step(next)) {
-      found.push(next);
-      if (combinator === "+") break;
-    }
-    return found;
+  /**
+   * The argument as one compound, or `""`: then every element that relates to a
+   * match of it that way is a subject, and nothing has to be searched for.
+   */
+  const lone = ([combinator, , selector]: HasBranch) => {
+    const compound = selector.slice(combinator.length).trim();
+    return /[\s>+~]/.test(compound.replace(/\([^()]*\)|\[[^\]]*\]/g, "")) ? "" : compound;
   };
 
   const evaluate = ({ scopes, branches }: HasEntry): Element[] => {
     const found = new Set<Element>();
+    const every = scopes[0] === "*";
+    const scope = scopes.join(",");
     for (const branch of branches) {
       const [combinator, anchor] = branch;
       const anchors = lookup(anchor);
       if (anchors.length === 0) continue;
-      for (const scope of scopes) {
-        const scoped = scope === "*" ? null : lookup(scope);
-        if (scoped && scoped.length === 0) continue;
-        // Search from whichever side has fewer elements.
-        if (scoped && scoped.length <= anchors.length * (combinator ? 1 : 4)) {
-          for (const element of scoped) if (matches(element, branch)) found.add(element);
+      const compound = lone(branch);
+      if (!every) {
+        const candidates = scopes.map(lookup);
+        const count = candidates.reduce((sum, list) => sum + list.length, 0);
+        if (count === 0) continue;
+        // Search from whichever side is less work: walking up is cheap when
+        // there is nothing to search for on the way.
+        if (count <= anchors.length * (compound ? 0.25 : combinator ? 1 : 4)) {
+          for (const list of candidates) {
+            for (const element of list) if (matches(element, branch)) found.add(element);
+          }
           continue;
         }
-        for (const start of anchors) {
-          for (const element of subjects(start, combinator)) {
-            if (!found.has(element) && element.matches(scope) && matches(element, branch)) {
-              found.add(element);
-            }
+      }
+      const step =
+        combinator === "" || combinator === ">"
+          ? (element: Element) => element.parentElement
+          : (element: Element) => element.previousElementSibling;
+      // Where one walk has been, every further step has been taken too.
+      const walked = new Set<Element>();
+      for (const start of anchors) {
+        if (compound && !start.matches(compound)) continue;
+        for (let next = step(start); next && !walked.has(next); next = step(next)) {
+          walked.add(next);
+          if (!found.has(next) && (every || next.matches(scope)) && (compound || matches(next, branch))) {
+            found.add(next);
           }
+          if (combinator === ">" || combinator === "+") break;
         }
       }
     }
@@ -147,7 +173,9 @@ export function startHasRuntime(
 
   const run = (only?: Iterable<number>) => {
     // Changes not yet delivered to the observer would be lost: take all of them.
-    const all = only === undefined || observer.takeRecords().length > 0;
+    const pending = observer.takeRecords().length > 0;
+    if (pending) indexed = false;
+    const all = only === undefined || pending;
     searched = new Map();
     for (const index of all ? entries.keys() : only) marks[index] = evaluate(entries[index]);
     write();
@@ -159,7 +187,9 @@ export function startHasRuntime(
       (record) =>
         record.type !== "characterData" || !record.oldValue || !(record.target as CharacterData).data,
     );
-    if (relevant) run();
+    if (!relevant) return;
+    indexed = false;
+    run();
   });
 
   const dirty = new Set<number>();

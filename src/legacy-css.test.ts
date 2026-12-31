@@ -111,6 +111,11 @@ describe(":has()", () => {
     }
   });
 
+  it("asks every element once when one of an argument's rules has no class", () => {
+    const { hasEntries } = build(`.card:has(.x) {} [data-y]:has(.x) {} .row:has(.y) {} .list:has(.y) {}`);
+    expect(hasEntries.map((entry) => entry.scopes)).toEqual([["*"], [".list", ".row"]]);
+  });
+
   it("is rewritten inside :not() and :is()", () => {
     const { css, report } = build(`.a:not(:has(.b)) :is(.c:has(~ .d), .e) {}`);
     expect(report.errors).toEqual([]);

@@ -724,7 +724,8 @@ export function buildLegacy({ css, tokens = environmentsFromCss(css), inline = i
   const hasEntries = [...entries.values()].map(({ id, argument, scopes, branches }) => ({
     id,
     argument,
-    scopes: [...scopes].sort(),
+    // "*" holds every candidate: asking the others too would only repeat work.
+    scopes: scopes.has("*") ? ["*"] : [...scopes].sort(),
     branches,
   }));
   // Attributes a mark can depend on: the runtime watches only these.

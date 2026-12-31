@@ -57,6 +57,29 @@ describe("the :has() runtime", () => {
     expect(marks(".label")).toBeNull();
   });
 
+  it("walks an ancestor shared by many matches once", () => {
+    runtime.stop();
+    const rows = 50;
+    const depth = 10;
+    document.body.innerHTML =
+      '<div class="card panel">'.repeat(depth) +
+      '<p><i class="flag flag--on"></i></p>'.repeat(rows) +
+      "</div>".repeat(depth);
+    const matching = vi.spyOn(Element.prototype, "matches");
+    const searching = vi.spyOn(Element.prototype, "querySelector");
+    runtime = startHasRuntime(
+      [{ id: "f", scopes: [".card", ".panel"], branches: [["", ".flag", ".flag.flag--on"]] }],
+      ["class"],
+    );
+    const calls = [matching.mock.calls.length, searching.mock.calls.length];
+    matching.mockRestore();
+    searching.mockRestore();
+    expect(document.querySelectorAll('[data-fynns-has="f"]')).toHaveLength(depth);
+    // One test per match and per ancestor, and no search inside the ancestors.
+    expect(calls[0]).toBeLessThanOrEqual(2 * (rows + depth));
+    expect(calls[1]).toBe(0);
+  });
+
   it("removes every mark and listener when stopped", async () => {
     runtime.stop();
     expect(document.querySelector("[data-fynns-has]")).toBeNull();
