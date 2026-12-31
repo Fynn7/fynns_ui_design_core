@@ -6,6 +6,18 @@
  *
  * Versions are the first Chrome release with the feature: caniuse-lite
  * (1.0.30001793) where it has the feature, MDN browser-compat-data otherwise.
+ *
+ * It reads text, so it misses some things. Known ones:
+ * - features not in the two tables, e.g. two-value `display` (115),
+ *   `float: inline-start` (118), `@media (scripting)` (120), `::details-content`
+ *   (131), `CSS.highlights` (105), the RegExp `v` flag (112), iterator helpers
+ *   (122), `Promise.try` (128), `moveBefore` (133);
+ * - whatever sits in an `@supports` block passes, even if its condition asks
+ *   about something else;
+ * - in scripts: a numeric `translate` / `rotate` / `scale` outside a one-line
+ *   `style={{ … }}`, styles passed around in variables, strings put together
+ *   from pieces, and names taken by destructuring;
+ * - a feature test anywhere in a file excuses every use of that name there.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -35,9 +47,27 @@ export const CSS_FEATURES = [
   { name: ":has()", version: 105, match: selector(/:has\(/), handled: "legacy" },
   { name: "@container", version: 105, match: atRule(/^container$/), handled: "legacy" },
   { name: "dynamic viewport units", version: 108, match: value(/\d[dsl]v(?:h|w|min|max)\b/), handled: "legacy" },
+  { name: "dynamic viewport units along the block or inline axis", version: 108, match: value(/\d[dsl]v[bi]\b/) },
   { name: "color-mix()", version: 111, match: value(/color-mix\(/), handled: "legacy" },
   { name: "translate property", version: 104, match: property(/^translate$/), handled: "legacy" },
   { name: "rotate / scale properties", version: 104, match: property(/^(rotate|scale)$/) },
+  // The generator turns the `translate` property into `transform`, not the lists.
+  {
+    name: "transition of translate / rotate / scale",
+    version: 104,
+    match: (node) =>
+      property(/^transition(-property)?$/)(node) &&
+      /(?<![\w-])(?:translate|rotate|scale)(?![\w(-])/.test(node.value),
+  },
+  { name: "sin(), cos() and the other trigonometry", version: 111, match: value(/(?<![\w-])(?:sin|cos|tan|asin|acos|atan|atan2)\(/) },
+  { name: "pow(), sqrt(), hypot(), log(), exp()", version: 120, match: value(/(?<![\w-])(?:pow|sqrt|hypot|log|exp)\(/) },
+  { name: "abs(), sign()", version: 138, match: value(/(?<![\w-])(?:abs|sign)\(/) },
+  { name: "if()", version: 137, match: value(/(?<![\w-])if\(/) },
+  {
+    name: "stretch sizes",
+    version: 138,
+    match: (node) => property(/^(?:(?:min|max)-)?(?:width|height|inline-size|block-size)$/)(node) && node.value === "stretch",
+  },
   { name: "lab(), lch(), oklab(), oklch(), color()", version: 111, match: value(/(?<![\w-])(?:ok)?(?:lab|lch)\(|(?<![\w-])color\(/) },
   { name: "text-wrap", version: 114, match: property(/^text-wrap/) },
   { name: "linear() easing", version: 113, match: value(/(?<![\w-])linear\(/) },
@@ -142,7 +172,13 @@ export function findCssProblems(files) {
 
 /* -------------------------------------------------------------------- JS -- */
 
-/** `guard`: a name whose feature test in the same file makes the use safe. */
+const MOVED = "(?:translate|rotate|scale)";
+
+/**
+ * `guard`: the name whose feature test in the same file makes a use of it safe;
+ * `true` takes the name the pattern captured. `inString` looks only inside
+ * string and template literals, which may span lines.
+ */
 export const JS_FEATURES = [
   { name: "Array#findLast", version: 97, pattern: /\.findLast(Index)?\(/ },
   { name: "structuredClone", version: 98, pattern: /\bstructuredClone\(/ },
@@ -150,21 +186,48 @@ export const JS_FEATURES = [
   { name: "Object.hasOwn", version: 93, pattern: /\bObject\.hasOwn\(/ },
   { name: "inert", version: 102, pattern: /(?<![\w-])inert=|\binert:\s*(true|!|undefined)|\.inert\s*=(?!=)|setAttribute\(\s*["']inert["']/, guard: "inert" },
   { name: "AbortSignal.timeout", version: 103, pattern: /\bAbortSignal\.timeout\b/, guard: "timeout" },
-  { name: ":has() in a selector string", version: 105, pattern: /["'`][^"'`\n]*:has\([^"'`\n]*["'`]/ },
+  {
+    name: "translate / rotate / scale styles",
+    version: 104,
+    pattern: new RegExp(
+      [
+        `\\.style\\.${MOVED}\\s*=(?!=)`,
+        `setProperty\\(\\s*["']${MOVED}["']`,
+        // A key with a string or a list; data objects hold numbers and names.
+        `(?<![\\w.-])${MOVED}["']?\\s*:\\s*(?:["'\`](?!(?:yes|no)["'\`])|\\[)`,
+        `style=\\{\\{[^\\n]*?(?<![\\w.-])${MOVED}\\s*:`,
+      ].join("|"),
+    ),
+  },
+  { name: "translate / rotate / scale styles", version: 104, inString: true, pattern: new RegExp(`(?<![\\w-])${MOVED}:\\s*(?:-?[\\d.]|var\\()`) },
+  { name: ":has() in a selector string", version: 105, pattern: /:has\(/ },
   { name: "checkVisibility", version: 105, pattern: /\bcheckVisibility\b/, guard: "checkVisibility" },
-  { name: "dynamic viewport units in a style", version: 108, pattern: /["'`][^"'`\n]*\d[dsl]v[hw]\b[^"'`\n]*["'`]/ },
-  { name: "Array#toSorted / toReversed / toSpliced / with", version: 110, pattern: /\.(toSorted|toReversed|toSpliced)\(|\.with\(\s*-?\w+\s*,/, guard: "toSorted" },
+  { name: "container query units in a style", version: 105, pattern: /(?:\d|\$\{[^{}\n]*\})cq(?:w|h|i|b|min|max)\b/ },
+  { name: "dynamic viewport units in a style", version: 108, pattern: /(?:\d|\$\{[^{}\n]*\})[dsl]v(?:h|w|b|i|min|max)\b/ },
+  { name: "Array#toSorted / toReversed / toSpliced / with", version: 110, pattern: /\.(toSorted|toReversed|toSpliced)\(|\.(with)\([^()\n]+,/, guard: true },
   { name: "color-mix() in a style", version: 111, pattern: /color-mix\(/ },
+  { name: "trigonometry in a style", version: 111, inString: true, pattern: /(?<![\w.-])(?:sin|cos|tan|asin|acos|atan|atan2)\(/ },
   { name: "View transitions", version: 111, pattern: /\bstartViewTransition\b/, guard: "startViewTransition" },
-  { name: "String#isWellFormed", version: 111, pattern: /\.(isWellFormed|toWellFormed)\(/, guard: "isWellFormed" },
-  { name: "Popover", version: 114, pattern: /\.(showPopover|hidePopover|togglePopover)\b|\bpopover=/, guard: "showPopover" },
+  { name: "String#isWellFormed", version: 111, pattern: /\.(isWellFormed|toWellFormed)\(/, guard: true },
+  { name: "linear() easing in a style", version: 113, inString: true, pattern: /(?<![\w-])linear\(/ },
+  {
+    name: "text-wrap in a style",
+    version: 114,
+    pattern: /(?<![\w.])textWrap["']?\s*:\s*["'`]|\.textWrap\s*=(?!=)|style=\{\{[^\n]*?\btextWrap\s*:|setProperty\(\s*["']text-wrap["']/,
+  },
+  { name: "text-wrap in a style", version: 114, inString: true, pattern: /(?<![\w-])text-wrap:/ },
+  { name: "Popover", version: 114, pattern: /\.(showPopover|hidePopover|togglePopover)\b|\b(popover)=/, guard: true },
   { name: "scrollend event", version: 114, pattern: /["'`]scrollend["'`]|\bonscrollend\b/, guard: "onscrollend" },
   { name: "AbortSignal.any", version: 116, pattern: /\bAbortSignal\.any\b/, guard: "any" },
-  { name: "Object.groupBy / Map.groupBy", version: 117, pattern: /\b(Object|Map)\.groupBy\b/, guard: "groupBy" },
+  { name: "Object.groupBy / Map.groupBy", version: 117, pattern: /\b(?:Object|Map)\.groupBy\b/, guard: "groupBy" },
   { name: "Promise.withResolvers", version: 119, pattern: /\bPromise\.withResolvers\b/, guard: "withResolvers" },
   { name: "URL.canParse", version: 120, pattern: /\bURL\.canParse\b/, guard: "canParse" },
+  { name: "pow(), sqrt(), hypot(), log(), exp() in a style", version: 120, inString: true, pattern: /(?<![\w.-])(?:pow|sqrt|hypot|log|exp)\(/ },
   { name: "Array.fromAsync", version: 121, pattern: /\bArray\.fromAsync\b/, guard: "fromAsync" },
-  { name: "Set methods", version: 122, pattern: /\.(union|intersection|symmetricDifference|isSubsetOf|isSupersetOf|isDisjointFrom)\(/, guard: "union" },
+  { name: "Set methods", version: 122, pattern: /\.(union|intersection|symmetricDifference|isSubsetOf|isSupersetOf|isDisjointFrom)\(/, guard: true },
+  { name: "light-dark() in a style", version: 123, pattern: /light-dark\(/ },
+  { name: "round(), mod(), rem() in a style", version: 125, inString: true, pattern: /(?<![\w.-])(?:round|mod|rem)\(/ },
+  { name: "abs(), sign() in a style", version: 138, inString: true, pattern: /(?<![\w.-])(?:abs|sign)\(/ },
 ];
 
 /** Uses that are safe without a feature test in the file. */
@@ -178,35 +241,52 @@ export const JS_ALLOWED = [
   { feature: "dynamic viewport units in a style", file: /src[\\/]theme[\\/]tokens\.ts$/, reason: "token source of theme.css, which the legacy generator rewrites" },
 ];
 
-/** Comments out, line numbers kept. */
+/** Comments out, line numbers kept. A `/*` inside a word (`image/*`) opens none. */
 const stripComments = (source) =>
   source
-    .replace(/\/\*[\s\S]*?\*\//g, (text) => text.replace(/[^\n]/g, " "))
+    .replace(/(^|[\s{}()[\];,=>:?&|])(\/\*[\s\S]*?\*\/)/g, (_, before, text) => before + text.replace(/[^\n]/g, " "))
     .replace(/(^|\s)\/\/.*$/gm, "$1");
+
+const STRING = /"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|`(?:[^`\\]|\\[\s\S])*`/g;
+
+/** `[text, line]` of every place a feature's pattern may look at. */
+function places(text) {
+  const lineAt = (index) => text.slice(0, index).split("\n").length;
+  return {
+    code: text.split("\n").map((line, index) => [line, index + 1]),
+    strings: Array.from(text.matchAll(STRING), ({ 0: literal, index }) => {
+      const first = lineAt(index);
+      return literal.split("\n").map((line, offset) => [line, first + offset]);
+    }).flat(),
+  };
+}
 
 /** @param {{ file: string, source: string }[]} files */
 export function findJsProblems(files) {
-  const problems = [];
+  const problems = new Set();
   for (const { file, source } of files) {
     const text = stripComments(source);
-    const lines = text.split("\n");
+    const { code, strings } = places(text);
+    const tested = (name) =>
+      new RegExp(`["']${name}["']\\s+in\\b|typeof\\s+[\\w.?]*\\b${name}\\b`).test(text);
     for (const feature of JS_FEATURES) {
       if (feature.version <= BASELINE) continue;
       if (JS_ALLOWED.some((entry) => entry.feature === feature.name && entry.file.test(file))) continue;
-      const guarded =
-        feature.guard &&
-        new RegExp(`["']${feature.guard}["']\\s+in\\b|typeof\\s+[\\w.]*\\b${feature.guard}\\b`).test(text);
-      if (guarded) continue;
-      lines.forEach((line, index) => {
-        if (feature.pattern.test(line)) {
-          problems.push(
-            `${file}:${index + 1}  ${feature.name} (Chromium ${feature.version}): test for it, or list it in JS_ALLOWED with the reason`,
+      const all = new RegExp(feature.pattern.source, "g");
+      for (const [line, number] of feature.inString ? strings : code) {
+        const unsafe = Array.from(line.matchAll(all)).some((match) => {
+          const name = feature.guard === true ? match.slice(1).find(Boolean) : feature.guard;
+          return !name || !tested(name);
+        });
+        if (unsafe) {
+          problems.add(
+            `${file}:${number}  ${feature.name} (Chromium ${feature.version}): test for it, or list it in JS_ALLOWED with the reason`,
           );
         }
-      });
+      }
     }
   }
-  return problems;
+  return [...problems];
 }
 
 /* --------------------------------------------------------------- generated -- */
