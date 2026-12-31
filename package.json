@@ -63,6 +63,7 @@
     "api": "node scripts/api.mjs",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "test:legacy": "node scripts/test-legacy.mjs",
     "check": "npm run lint -- --max-warnings 0 && npm run typecheck && npm run check:workspace-ui && npm run check:thinking-content && npm run check:wysiwyg && npm run check:perf-sandbox && npm run check:no-consumer && npm run check:doc-links && npm run check:pagination-select && npm run check:menu-trigger-chevron && npm run check:css-vars && npm run check:compat && npm run test:unit && npm run check:prod-parity && npm run test:e2e",
     "lint": "eslint .",
     "sandbox": "vite --config examples/sandbox/vite.config.ts",
