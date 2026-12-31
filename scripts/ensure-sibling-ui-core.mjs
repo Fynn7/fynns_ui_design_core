@@ -588,14 +588,27 @@ function ensureConsumerLink(pkgRoot, sibling, log = []) {
   if (!fs.existsSync(path.join(sibling, "src", "index.ts"))) {
     throw new Error(`Sibling barrel missing: ${sibling}/src/index.ts`);
   }
+  // Two starts at once: Windows makes a junction as an empty folder first, so
+  // what the other process is creating may not be a link yet. Give it a moment.
+  const linked = () => fs.existsSync(entry) && fs.realpathSync(link) === fs.realpathSync(sibling);
+  const unfinished = () => {
+    try { return fs.readdirSync(link).length === 0; } catch { return true; } // Busy while it turns into a link.
+  };
+  const linkedSoon = () => {
+    for (let waited = 0; waited < 2000 && !linked(); waited += 25) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+    return linked();
+  };
   let stat;
   try { stat = fs.lstatSync(link); } catch (err) { if (err.code !== "ENOENT") throw err; }
   if (stat) {
     if (!stat.isSymbolicLink()) {
       if (fs.existsSync(entry)) return; // npm --install-links copies are consumer-owned.
+      if ((unfinished() && linkedSoon()) || linked()) return;
       throw new Error(`Incomplete installed ${PKG_NAME} directory at ${link}; run npm install --ignore-scripts to repair it.`);
     }
-    if (fs.existsSync(entry) && fs.realpathSync(link) === fs.realpathSync(sibling)) return;
+    if (linked()) return;
     // unlink removes the junction itself, never recursively deletes its target.
     fs.unlinkSync(link);
   }
@@ -603,7 +616,7 @@ function ensureConsumerLink(pkgRoot, sibling, log = []) {
   try {
     fs.symlinkSync(path.resolve(sibling), link, process.platform === "win32" ? "junction" : "dir");
   } catch (err) {
-    if (err.code !== "EEXIST" || !fs.existsSync(entry) || fs.realpathSync(link) !== fs.realpathSync(sibling)) throw err;
+    if (err.code !== "EEXIST" || !linkedSoon()) throw err;
   }
   log.push({ step: "consumer-link", status: "repaired", path: link, target: sibling });
 }

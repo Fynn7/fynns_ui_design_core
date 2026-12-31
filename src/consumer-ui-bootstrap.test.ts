@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { afterEach, expect, it } from "vitest";
 import { ensureConsumerLink } from "../scripts/ensure-sibling-ui-core.mjs";
 
@@ -38,6 +39,23 @@ it("repairs a dangling junction without deleting its target", () => {
   fs.mkdirSync(path.dirname(link), { recursive: true });
   fs.symlinkSync(path.join(root, "missing"), link, process.platform === "win32" ? "junction" : "dir");
   ensureConsumerLink(app, core);
+  expect(fs.realpathSync(link)).toBe(fs.realpathSync(core));
+});
+
+// Windows makes a junction in two steps, so a second start can meet the empty folder.
+it("waits for a link another process is still making", async () => {
+  const { app, core, link } = fixture();
+  fs.mkdirSync(link, { recursive: true });
+  const other = spawn(process.execPath, ["-e", `
+    const fs = require("node:fs");
+    const [link, core] = process.argv.slice(1);
+    process.stdout.write("ready");
+    setTimeout(() => { fs.rmdirSync(link); fs.symlinkSync(core, link, process.platform === "win32" ? "junction" : "dir"); }, 200);
+  `, link, core], { windowsHide: true });
+  const exited = once(other, "exit");
+  await once(other.stdout, "data");
+  expect(() => ensureConsumerLink(app, core)).not.toThrow();
+  expect((await exited)[0]).toBe(0);
   expect(fs.realpathSync(link)).toBe(fs.realpathSync(core));
 });
 
