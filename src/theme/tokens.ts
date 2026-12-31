@@ -738,9 +738,7 @@ export const CHATMESSAGE_TOKENS = {
    * `NAVDRAWER_TOKENS` `min-width`), not here. Screenshot figs of ~66–68%
    * usually divide bubble by an *outer* padded shell (70% of content ≈ 65–68%
    * of shell with ~1.5rem gutters) — still this lock on main.
-   * **Unchanged under 640px** on main (no responsive widen). See
-   * `scripts/_focus-verify/chatgpt-bubble-containing-block.html`,
-   * `chatgpt-bubble-width.html`, and `chatgpt-narrow-layout.html`.
+   * **Unchanged under 640px** on main (no responsive widen).
    * Corner radius: `--fynns-radius-22` (ChatGPT `rounded-[22px]`; composer
    * shell stays `--fynns-radius-3xl`). Fill: `--fynns-color-chat-user-bubble`.
    */
