@@ -229,5 +229,5 @@ What stays different on an old engine:
 
 `npm run check:compat` fails on CSS or JavaScript that would break this, and on
 stale generated files (`npm run gen:legacy`). `npm run test:legacy` runs the
-phone demo in real old builds named by `FYNNS_LEGACY_CHROMIUM_99` and
-`FYNNS_LEGACY_CHROMIUM_114`; without them it skips and says so.
+phone demo in a real old build named by `FYNNS_OLD_CHROMIUM` (or one each in
+`FYNNS_LEGACY_CHROMIUM_99` and `_114`); with none set it fails.

@@ -4,8 +4,10 @@
  * the Chromium that Playwright ships. Not part of `npm run check`: it needs the
  * old browsers, which are not in the repository and are not downloaded here.
  *
- *   FYNNS_LEGACY_CHROMIUM_99=<chrome> FYNNS_LEGACY_CHROMIUM_114=<chrome> \
- *     npm run test:legacy [-- --out <dir>]
+ *   FYNNS_OLD_CHROMIUM=<chrome> npm run test:legacy [-- --out <dir>]
+ *
+ * `FYNNS_LEGACY_CHROMIUM_99` and `_114` name one build each, to run both at
+ * once. With none set it fails: nothing was tested.
  *
  * Old browsers have known security holes: they only ever see the local build,
  * with a fresh profile and no name resolution for anything else.
@@ -19,16 +21,18 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TARGET = "chrome99";
 
-const kernels = ["99", "114"]
-  .map((version) => ({ name: `m${version}`, executablePath: process.env[`FYNNS_LEGACY_CHROMIUM_${version}`] }))
-  .filter((kernel) => kernel.executablePath);
+const kernels = [
+  process.env.FYNNS_OLD_CHROMIUM,
+  process.env.FYNNS_LEGACY_CHROMIUM_99,
+  process.env.FYNNS_LEGACY_CHROMIUM_114,
+].filter(Boolean);
 
 if (kernels.length === 0) {
-  console.log(
-    "test:legacy SKIPPED: set FYNNS_LEGACY_CHROMIUM_99 and/or FYNNS_LEGACY_CHROMIUM_114 " +
-      "to the browser executables to run it. Nothing was tested.",
+  console.error(
+    "test:legacy: set FYNNS_OLD_CHROMIUM (or FYNNS_LEGACY_CHROMIUM_99 / _114) to an old " +
+      "browser executable. Nothing was tested.",
   );
-  process.exit(0);
+  process.exit(1);
 }
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "fynns-legacy-"));
@@ -477,39 +481,40 @@ try {
   await modern.close();
 
   // One old browser at a time.
-  for (const kernel of kernels) {
-    const browser = await launch(kernel.executablePath);
-    const result = (report.kernels[kernel.name] = { version: browser.version(), scenes: {}, interactions: {} });
-    console.log(`\n${kernel.name}: Chromium ${result.version}`);
-    fs.mkdirSync(path.join(out, kernel.name), { recursive: true });
+  for (const executablePath of kernels) {
+    const browser = await launch(executablePath);
+    const name = `m${browser.version().split(".")[0]}`;
+    const result = (report.kernels[name] = { version: browser.version(), scenes: {}, interactions: {} });
+    console.log(`\n${name}: Chromium ${result.version}`);
+    fs.mkdirSync(path.join(out, name), { recursive: true });
 
     for (const scene of ALL_SCENES) {
       const page = await openScene(browser, base, scene);
-      const name = sceneName(scene);
-      const differences = compare(reference.get(name), await read(page));
-      await page.screenshot({ path: path.join(out, kernel.name, `${name}.png`) });
+      const scenario = sceneName(scene);
+      const differences = compare(reference.get(scenario), await read(page));
+      await page.screenshot({ path: path.join(out, name, `${scenario}.png`) });
       if (differences.length || page.problems.length) {
-        result.scenes[name] = { differences, errors: page.problems };
+        result.scenes[scenario] = { differences, errors: page.problems };
         failures += 1;
-        console.log(`  ✗ ${name}: ${differences.length} differences, ${page.problems.length} errors`);
+        console.log(`  ✗ ${scenario}: ${differences.length} differences, ${page.problems.length} errors`);
       }
       await page.close();
     }
     const matching = ALL_SCENES.length - Object.keys(result.scenes).length;
     console.log(`  ${matching}/${ALL_SCENES.length} scenes match`);
 
-    for (const [name, run] of Object.entries(INTERACTIONS)) {
+    for (const [action, run] of Object.entries(INTERACTIONS)) {
       const page = await open(browser, base, {});
       try {
         await run(page);
         expect(page.problems.length === 0, page.problems.join("; "));
-        result.interactions[name] = "ok";
-        console.log(`  ✓ ${name}`);
+        result.interactions[action] = "ok";
+        console.log(`  ✓ ${action}`);
       } catch (error) {
         failures += 1;
-        result.interactions[name] = error.message.split("\n")[0];
-        console.log(`  ✗ ${name}: ${result.interactions[name]}`);
-        await page.screenshot({ path: path.join(out, kernel.name, `failed-${Object.keys(result.interactions).length}.png`) });
+        result.interactions[action] = error.message.split("\n")[0];
+        console.log(`  ✗ ${action}: ${result.interactions[action]}`);
+        await page.screenshot({ path: path.join(out, name, `failed-${Object.keys(result.interactions).length}.png`) });
       }
       await page.close();
     }
@@ -524,12 +529,12 @@ try {
     }
 
     // What the same build looks like without the support.
-    if (kernel.name === "m99") {
-      fs.mkdirSync(path.join(out, "m99-without"), { recursive: true });
+    if (result.recompute.some(({ marks }) => marks)) {
+      fs.mkdirSync(path.join(out, `${name}-without`), { recursive: true });
       for (const tab of TABS) {
         for (const theme of ["light", "dark"]) {
           const page = await open(browser, base, { tab, theme, extra: "&legacy=off" });
-          await page.screenshot({ path: path.join(out, "m99-without", `${tab}-390-${theme}.png`) });
+          await page.screenshot({ path: path.join(out, `${name}-without`, `${tab}-390-${theme}.png`) });
           await page.close();
         }
       }
