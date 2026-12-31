@@ -146,6 +146,19 @@ describe('ImageViewer layout="fullscreen"', () => {
     expect(onIndexChange).not.toHaveBeenCalled();
   });
 
+  it.each([[""], ["  "], [false], [[]]])("draws no card for the caption %j", (caption) => {
+    render({ images: [{ src: "one.png", alt: "One", caption }] });
+    expect(el(".fynns-image-viewer-full-bottom")).toBeNull();
+    render({ images: [{ src: "one.png", alt: "One", caption }, IMAGES[1]] });
+    expect(el(".fynns-image-viewer-full-bottom")).not.toBeNull();
+    expect(el(".fynns-image-viewer-full-card")).toBeNull();
+  });
+
+  it("keeps a caption of zero", () => {
+    render({ images: [{ src: "one.png", alt: "One", caption: 0 }] });
+    expect(el(".fynns-image-viewer-full-caption").textContent).toBe("0");
+  });
+
   it("shows the empty label with no images", () => {
     render({ images: [], emptyLabel: "Nothing here" });
     expect(el(".fynns-image-viewer-empty").textContent).toBe("Nothing here");

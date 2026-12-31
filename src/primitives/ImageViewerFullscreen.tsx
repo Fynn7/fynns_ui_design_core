@@ -9,6 +9,7 @@ import { IconButton } from "./IconButton";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "./icons";
 import type { ImageViewerImage, ImageViewerProps } from "./ImageViewer";
 import { DialogLayerContext, isTopDialogLayer } from "./internal/dialogStack";
+import { isBlank } from "./internal/isBlank";
 import { join } from "./internal/join";
 import { clamp } from "./internal/number";
 import { createViewerGestures, isPageZoomed, type ViewerGestures } from "./internal/viewerGestures";
@@ -151,6 +152,8 @@ function Viewer({
 }: ViewerProps) {
   const total = images.length;
   const image = total > 0 ? images[activeIndex] : null;
+  // `""` draws no card either.
+  const hasCaption = image != null && !isBlank(image.caption);
   const layer = useContext(DialogLayerContext);
   const gestures = useRef<ViewerGestures | null>(null);
   const [chromeHidden, setChromeHidden] = useState(false);
@@ -346,10 +349,10 @@ function Viewer({
           <div className="fynns-image-viewer-empty">{emptyLabel}</div>
         </div>
       )}
-      {image && (total > 1 || image.caption != null) ? (
+      {image && (total > 1 || hasCaption) ? (
         <div
           className="fynns-image-viewer-full-bottom"
-          data-caption-row={captionRow && image.caption != null ? "own" : undefined}
+          data-caption-row={captionRow && hasCaption ? "own" : undefined}
         >
           {/* At an end a pager is `aria-disabled`, not `disabled`, which would
               send its focus, and a held Enter with it, somewhere else. */}
@@ -364,7 +367,7 @@ function Viewer({
               <ChevronLeftIcon aria-hidden />
             </IconButton>
           ) : null}
-          {image.caption != null ? (
+          {hasCaption ? (
             <div key={activeIndex} className="fynns-image-viewer-full-card">
               <div
                 ref={watchCaption}
