@@ -3,8 +3,9 @@
 Authoritative layout contract for docked `ChatComposer`. Consumers must use
 this primitive — do **not** invent a parallel multi-line shell.
 
-ARIA / focus / keys: [`CHAT_ARIA_PARITY.md`](CHAT_ARIA_PARITY.md). Catalog /
-tokens: [`AGENTS.md`](../AGENTS.md) Chat keep-set.
+ARIA / focus / keys: [`CHAT_ARIA_PARITY.md`](CHAT_ARIA_PARITY.md). Catalog:
+[component catalog](../docs/design-system/catalog.md); tokens:
+[tokens](../docs/design-system/tokens.md).
 
 ## Layout models (competitive)
 
