@@ -224,6 +224,22 @@
 }
 
 /*
+ * A small field is 32px high: with a button in it, it grows to hold the 44px
+ * target inside its border, as the regular size does.
+ */
+:root[data-fynns-platform="mobile"] .fynns-field-shell--sm:has(.fynns-btn) {
+  height: auto;
+  min-height: calc(2.75rem + 2 * var(--fynns-border-hairline));
+}
+
+/* `height: 100%` of an automatic height would stop the text field stretching. */
+:root[data-fynns-platform="mobile"]
+  .fynns-field-shell--sm:has(.fynns-btn)
+  .fynns-input.fynns-input--in-shell {
+  height: auto;
+}
+
+/*
  * The composer's single action row has no room for 44px controls on a 360px
  * screen (they overlap), so it keeps the sizes it has without the switch.
  */

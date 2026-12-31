@@ -122,8 +122,8 @@ larger route to the same action:
 - DatePicker previous / next buttons and day cells; the AM / PM buttons of
   TimePicker (its hour and minute fields are large).
 - Result rows of SearchBar, Autocomplete and Select; CommandPalette rows.
-- NumberInput steppers, `size="sm"` inputs, and OtpInput cells (narrower than
-  44px).
+- NumberInput steppers, a `size="sm"` input with no button in it (with one it
+  grows to the regular height), and OtpInput cells (narrower than 44px).
 - Slider thumbs, carousel dots.
 - Chip, Switch, Checkbox, Radio, Tree rows, StatusBar.
 - Text-sized triggers: the expand / collapse toggle of expandable content, an

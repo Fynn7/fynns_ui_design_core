@@ -572,3 +572,53 @@ test.describe("side safe areas", () => {
     expect(content.y + content.height).toBeCloseTo(844 - 34, 0);
   });
 });
+
+// A small field is 32px high; the switch draws the button in it at 44px.
+for (const platform of ["mobile", "default"] as const) {
+  test(`a small field holds its button inside its border (${platform})`, async ({ page }) => {
+    await openLab(page, `&platform=${platform}`);
+    await page.evaluate(() => {
+      const { h, ui, mount } = window.fynnsLab;
+      const button = () => h(ui.IconButton, { "aria-label": "clear", size: "sm", variant: "ghost" }, h(ui.CloseIcon));
+      const field = (size: "sm" | "md", trailing?: unknown, leading?: unknown) =>
+        h(ui.Input, { size, "aria-label": "value", defaultValue: "text", trailing: trailing as never, leading: leading as never });
+      mount(
+        h(
+          "div",
+          { style: { padding: 16, display: "grid", gap: 16 } },
+          field("sm", button()),
+          field("md", button()),
+          field("sm"),
+          field("sm", undefined, h(ui.SearchIcon)),
+          h(ui.NumberInput, { size: "sm", "aria-label": "count", value: 1, onChange: () => undefined }),
+        ),
+      );
+    });
+    // A field without affixes is the input itself, with no shell around it.
+    const shells = await page.locator("#lab > div > *").evaluateAll((elements) =>
+      elements.map((field) => {
+        const shell = field.matches(".fynns-field-shell, input") ? field : field.querySelector(".fynns-field-shell, input")!;
+        const outer = shell.getBoundingClientRect();
+        const button = shell.querySelector(".fynns-btn")?.getBoundingClientRect();
+        const input = (shell.matches("input") ? shell : shell.querySelector("input")!).getBoundingClientRect();
+        return {
+          height: Math.round(outer.height),
+          inside: button ? button.top >= outer.top && button.bottom <= outer.bottom : true,
+          input: Math.round(input.height),
+        };
+      }),
+    );
+    const [small, regular, bare, decorated, stepped] = shells;
+    expect(shells.every((shell) => shell.inside)).toBe(true);
+    // Without a button a small field keeps its height; steppers are not buttons of this kind.
+    expect([bare.height, decorated.height, stepped.height]).toEqual([32, 32, 32]);
+    if (platform === "mobile") {
+      expect(small.height).toBe(regular.height);
+      expect(small.height).toBe(46);
+      // The text field still fills the box.
+      expect(small.input).toBeGreaterThanOrEqual(44);
+    } else {
+      expect(small.height).toBe(32);
+    }
+  });
+}

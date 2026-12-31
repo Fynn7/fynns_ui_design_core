@@ -18042,6 +18042,13 @@ a.fynns-chat-activity-artifact:hover {
   min-width: var(--fynns-size-icon-target);
   min-height: var(--fynns-size-icon-target);
 }
+:root[data-fynns-platform="mobile"] .fynns-field-shell--sm[data-fynns-has~="h1h9h5gs"] {
+  height: auto;
+  min-height: calc(2.75rem + 2 * var(--fynns-border-hairline));
+}
+:root[data-fynns-platform="mobile"] .fynns-field-shell--sm[data-fynns-has~="h1h9h5gs"] .fynns-input.fynns-input--in-shell {
+  height: auto;
+}
 :root[data-fynns-platform="mobile"] .fynns-chat-composer-shell {
   --fynns-size-icon-target: 2.5rem;
 }
