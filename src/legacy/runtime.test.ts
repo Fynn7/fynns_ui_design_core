@@ -119,6 +119,13 @@ describe("the inert runtime", () => {
     expect(document.activeElement?.id).toBe("a");
   });
 
+  it("leaves focus nowhere when it was nowhere", () => {
+    focus("a");
+    (document.activeElement as HTMLElement).blur();
+    focus("b");
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("blurs what turns inert while focused", async () => {
     focus("c");
     document.getElementById("c")!.setAttribute("inert", "");

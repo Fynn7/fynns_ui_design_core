@@ -92,10 +92,11 @@ export function startInertRuntime(root: Document = document): () => void {
 
   const onFocusIn = (event: FocusEvent) => {
     const target = event.target as HTMLElement;
+    const from = event.relatedTarget as HTMLElement | null;
     if (!isInert(target)) last = target;
     else if (tabbing) moveOn(target, tabbing);
-    // A script or a label: focus stays where it was.
-    else if (last?.isConnected && !isInert(last)) last.focus({ preventScroll: true });
+    // A script or a label: focus stays where it was, also when that was nowhere.
+    else if (from && !isInert(from)) from.focus({ preventScroll: true });
     else target.blur();
   };
 
