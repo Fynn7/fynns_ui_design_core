@@ -40,10 +40,33 @@ function passedRadio(radio: Element, order: Element[], previous: Element | null)
   return !radio.checked && order.some((other) => inGroup(other) && other.checked && !isInert(other));
 }
 
-export function startInertRuntime(root: Document = document): () => void {
+const RULE = "[inert],[inert] *{pointer-events:none!important;user-select:none!important}";
+
+/**
+ * Adds `RULE` to a sheet the page already has: a strict content security policy
+ * refuses a new `<style>`. Only with no sheet to write to does it make one.
+ */
+function addRule(root: Document): () => void {
+  for (const sheet of Array.from(root.styleSheets)) {
+    if (sheet.disabled || !["", "all", "screen"].includes(sheet.media?.mediaText ?? "")) continue;
+    try {
+      const rule = sheet.cssRules[sheet.insertRule(RULE, sheet.cssRules.length)];
+      return () => {
+        const at = Array.from(sheet.cssRules).indexOf(rule);
+        if (at >= 0) sheet.deleteRule(at);
+      };
+    } catch {
+      // Another origin.
+    }
+  }
   const style = root.createElement("style");
-  style.textContent = "[inert],[inert] *{pointer-events:none!important;user-select:none!important}";
+  style.textContent = RULE;
   root.head.append(style);
+  return () => style.remove();
+}
+
+export function startInertRuntime(root: Document = document): () => void {
+  const removeRule = addRule(root);
 
   /** The direction of a Tab whose focus move has not happened yet. */
   let tabbing: -1 | 0 | 1 = 0;
@@ -104,6 +127,6 @@ export function startInertRuntime(root: Document = document): () => void {
     clearTimeout(timer);
     root.removeEventListener("focusin", onFocusIn, true);
     root.removeEventListener("keydown", onKeyDown, true);
-    style.remove();
+    removeRule();
   };
 }

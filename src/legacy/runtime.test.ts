@@ -178,6 +178,33 @@ describe("the inert runtime", () => {
   });
 });
 
+describe("the inert stand-in's rule", () => {
+  afterEach(() => (document.head.innerHTML = ""));
+  const RULE = /\[inert\] \*/;
+  const texts = () =>
+    Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText));
+
+  // A strict content security policy refuses a new `<style>`, not the CSSOM.
+  it("goes into a stylesheet the page already has", () => {
+    document.head.innerHTML = "<style>.p {}</style><style>.a {}</style>";
+    // A sheet that applies to nothing is no place for it.
+    document.styleSheets[0].disabled = true;
+    const stop = startInertRuntime();
+    expect(document.querySelectorAll("style")).toHaveLength(2);
+    expect(texts().filter((text) => RULE.test(text))).toHaveLength(1);
+    expect(document.styleSheets[1].cssRules).toHaveLength(2);
+    stop();
+    expect(texts()).toHaveLength(2);
+  });
+
+  it("brings its own sheet when there is none to write to", () => {
+    const stop = startInertRuntime();
+    expect(texts().filter((text) => RULE.test(text))).toHaveLength(1);
+    stop();
+    expect(document.querySelector("style")).toBeNull();
+  });
+});
+
 describe("placing the sheet", () => {
   afterEach(() => (document.head.innerHTML = ""));
   const add = (css: string) =>
