@@ -71,6 +71,11 @@ export function generateLegacy(css = readLibraryCss()) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // It takes none: `--check` or a typo must not end in rewritten files.
+  if (process.argv.length > 2) {
+    console.error(`[gen-legacy] unknown argument: ${process.argv.slice(2).join(" ")} (stale files: npm run check:compat)`);
+    process.exit(1);
+  }
   const { result, files } = generateLegacy();
   if (result.report.errors.length) {
     console.error(`[gen-legacy] cannot rewrite:\n  ${result.report.errors.join("\n  ")}`);

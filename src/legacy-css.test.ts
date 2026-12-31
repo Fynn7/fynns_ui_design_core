@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { statSync } from "node:fs";
 import postcss from "postcss";
 // @ts-expect-error Node CLI modules have no declaration files.
 import * as legacy from "../scripts/legacy-css.mjs";
@@ -167,6 +169,17 @@ describe("other newer features", () => {
 .g .h { container-type: inline-size; }
 `);
     expect(report.errors).toHaveLength(7);
+  });
+});
+
+describe("npm run gen:legacy", () => {
+  it("refuses arguments it does not know, and writes nothing", () => {
+    const written = () => ["src/legacy/legacy.css", "src/legacy/hasEntries.ts"].map((file) => statSync(file).mtimeMs);
+    const before = written();
+    const run = spawnSync(process.execPath, ["scripts/gen-legacy.mjs", "--check"], { encoding: "utf8" });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain("--check");
+    expect(written()).toEqual(before);
   });
 });
 
