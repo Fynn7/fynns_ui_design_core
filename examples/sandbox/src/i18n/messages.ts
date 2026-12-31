@@ -1944,7 +1944,7 @@ const en = {
   "globals.chatAsideComposerPlaceholder": "Message…",
   "globals.shellAsideChatLabel": "EndAside chat (resizable pane)",
   "globals.listWrapHelp":
-    "`wrap` for narrow screens: overline, headline, supporting and trailing text grow the row instead of ellipsizing; trailing text stays top-aligned within 40% of the row and end actions keep their place. Live: `#list`.",
+    "`wrap` for narrow screens: overline, headline, supporting and trailing text grow the row instead of ellipsizing. Trailing text sits level with the first line, or under the title when both do not fit; end actions take their own line where the title would get under half the row. Live: `#list`.",
   "globals.listWrapAria": "Sample wrapping list",
   "globals.listWrapOverline": "Parcel PK-2049",
   "globals.listWrapHeadline": "Trade fair kit: folding table, poster stands and three boxes of brochures",
@@ -4518,7 +4518,7 @@ const zh: Record<MessageKey, string> = {
   "globals.chatAsideComposerPlaceholder": "发消息…",
   "globals.shellAsideChatLabel": "EndAside 聊天（可调窗格）",
   "globals.listWrapHelp":
-    "窄屏用 `wrap`：overline、标题、副文本与尾部文字让行长高而不省略；尾部文字顶端对齐、最多占行宽 40%，右侧操作位置固定。示例：`#list`。",
+    "窄屏用 `wrap`：overline、标题、副文本与尾部文字让行长高而不省略。尾部文字与首行齐平，放不下时移到标题下方；当标题会不足半行时，右侧操作另起一行。示例：`#list`。",
   "globals.listWrapAria": "换行列表示例",
   "globals.listWrapOverline": "包裹 PK-2049",
   "globals.listWrapHeadline": "展会物料：折叠桌、海报架和三箱印刷宣传册，需要两个人一起搬运",

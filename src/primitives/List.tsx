@@ -36,9 +36,10 @@ export type ListProps = HTMLAttributes<HTMLUListElement> & {
   trailingMetaAlign?: ListTrailingMetaAlign;
   /**
    * Rows grow instead of ellipsizing: overline, headline, supporting and
-   * trailing text wrap, trailing text stays top-aligned within 40% of the row,
-   * and the side insets shrink. Row minimum height is unchanged. For narrow
-   * screens. Default false.
+   * trailing text wrap, and the side insets shrink. Trailing text sits level
+   * with the first line, or under the title when both do not fit; end actions
+   * take their own line where the title would get under half the row. Row
+   * minimum height is unchanged. For narrow screens. Default false.
    */
   wrap?: boolean;
 };
