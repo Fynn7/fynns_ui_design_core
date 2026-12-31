@@ -398,6 +398,12 @@ Build for the oldest engine you ship to (Vite):
 build: { target: "chrome99", cssTarget: "chrome99" }
 ```
 
+**Server rendering:** install after hydration. Installed before it, the marks are
+attributes React did not render, and its development build reports a hydration
+mismatch (it leaves them in place and nothing breaks). Installing first is fine
+if you accept that warning; it spares old engines the moment before the styles
+arrive.
+
 The support feature-detects; it never reads the user agent. It returns
 `{ active, uninstall() }`. If its files cannot be loaded it warns and resolves
 with `active: false`. `installLegacySupport({ force: true })` installs on a
