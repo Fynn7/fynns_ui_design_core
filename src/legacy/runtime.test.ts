@@ -78,7 +78,17 @@ describe("the inert runtime", () => {
     stop = startInertRuntime();
   });
   afterEach(() => stop());
-  const focus = (id: string) => document.getElementById(id)!.focus();
+  /**
+   * happy-dom implements `inert`, the engines this is for do not: hide the
+   * attribute from its focus() (selectors still match it).
+   */
+  const focus = (id: string) => {
+    for (const host of document.querySelectorAll<HTMLElement>("[inert]")) {
+      const read = Element.prototype.getAttribute.bind(host);
+      host.getAttribute = (name) => (name === "inert" ? null : read(name));
+    }
+    document.getElementById(id)!.focus();
+  };
 
   it("sends focus back out of an inert subtree", () => {
     focus("a");
@@ -91,6 +101,57 @@ describe("the inert runtime", () => {
     document.getElementById("c")!.setAttribute("inert", "");
     await delivered();
     expect(document.activeElement?.id).not.toBe("c");
+  });
+
+  /** Press Tab; the browser, knowing no `inert`, then focuses `lands`. */
+  const tab = (from: string, lands: string, shiftKey = false) => {
+    focus(from);
+    const key = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
+    document.activeElement!.dispatchEvent(key);
+    // Nothing is held back before focus has moved.
+    expect(key.defaultPrevented).toBe(false);
+    focus(lands);
+    return document.activeElement?.id;
+  };
+
+  it("moves on in the direction of the Tab", () => {
+    expect(tab("a", "b")).toBe("c");
+    expect(tab("c", "b", true)).toBe("a");
+  });
+
+  it("goes round past inert content at the end", () => {
+    document.body.innerHTML = `<button id="a">a</button><button id="c">c</button><div inert><button id="b">b</button></div>`;
+    expect(tab("c", "b")).toBe("a");
+  });
+
+  it("tries the next control when one refuses focus", () => {
+    document.body.innerHTML = `<button id="a">a</button><div inert><button id="b">b</button></div><button id="no">no</button><button id="c">c</button>`;
+    document.getElementById("no")!.focus = () => {};
+    expect(tab("a", "b")).toBe("c");
+  });
+
+  it("follows positive tabindex and takes a radio group as one stop", () => {
+    document.body.innerHTML = `
+      <button id="a">a</button><div inert><button id="b" tabindex="2">b</button></div>
+      <button id="two" tabindex="3">two</button><button id="one" tabindex="1">one</button>
+      <div inert><button id="x">x</button></div>
+      <input type="radio" name="r" id="r1" /><input type="radio" name="r" id="r2" checked />`;
+    expect(tab("one", "b")).toBe("two");
+    expect(tab("a", "x")).toBe("r2");
+  });
+
+  it("stays in the dialog", () => {
+    document.body.innerHTML = `<button id="out">out</button>
+      <div aria-modal="true"><button id="a">a</button><button id="c">c</button><div inert><button id="b">b</button></div></div>`;
+    expect(tab("c", "b")).toBe("a");
+  });
+
+  it("lets go when nothing else can take focus", () => {
+    document.body.innerHTML = `<div inert><button id="b">b</button></div>`;
+    const key = new KeyboardEvent("keydown", { key: "Tab", bubbles: true });
+    document.body.dispatchEvent(key);
+    focus("b");
+    expect(document.activeElement).toBe(document.body);
   });
 });
 

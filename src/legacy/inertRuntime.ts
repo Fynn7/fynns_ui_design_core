@@ -1,42 +1,88 @@
 /**
  * `inert` for engines without it (Chromium < 102): no pointer hits, no focus.
  * Screen readers still read the content.
+ *
+ * The browser moves focus itself, with all its own rules for what Tab reaches.
+ * Only when it lands inside `[inert]` is it moved on, so no key is held back.
  */
-import { getFocusable } from "../primitives/internal/focusable";
+
+const CANDIDATES =
+  'a[href], area[href], button, input, select, textarea, summary, iframe, object, embed, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]';
+
+const isInert = (node: EventTarget | null) =>
+  node instanceof Element && node.closest("[inert]") !== null;
+
+/** Positive `tabindex` comes first, in its order; the rest keeps document order. */
+const rank = (element: Element) => {
+  const index = Number(element.getAttribute("tabindex"));
+  return index > 0 ? index : Number.MAX_SAFE_INTEGER;
+};
+
+/** What Tab may visit under `host`, in its order, with `landed` at its place. */
+const tabOrder = (host: Element, landed: Element): HTMLElement[] =>
+  Array.from(host.querySelectorAll<HTMLElement>("*"))
+    .filter(
+      (element) =>
+        element === landed ||
+        (element.matches(CANDIDATES) && !(Number(element.getAttribute("tabindex")) < 0)),
+    )
+    .sort((a, b) => rank(a) - rank(b));
+
+/** A radio group is one stop: its checked button, and none once Tab was there. */
+function passedRadio(radio: Element, order: Element[], previous: Element | null): boolean {
+  if (!(radio instanceof HTMLInputElement) || radio.type !== "radio" || !radio.name) return false;
+  const inGroup = (other: Element | null): other is HTMLInputElement =>
+    other instanceof HTMLInputElement &&
+    other.type === "radio" &&
+    other.name === radio.name &&
+    other.form === radio.form;
+  if (inGroup(previous)) return true;
+  return !radio.checked && order.some((other) => inGroup(other) && other.checked && !isInert(other));
+}
 
 export function startInertRuntime(root: Document = document): () => void {
   const style = root.createElement("style");
   style.textContent = "[inert],[inert] *{pointer-events:none!important;user-select:none!important}";
   root.head.append(style);
 
-  const isInert = (node: EventTarget | null) =>
-    node instanceof Element && node.closest("[inert]") !== null;
-
+  /** The direction of a Tab whose focus move has not happened yet. */
+  let tabbing: -1 | 0 | 1 = 0;
   let last: HTMLElement | null = null;
+
+  /** Focus the next control after `landed` that takes it; a dialog keeps Tab inside. */
+  const moveOn = (landed: HTMLElement, step: -1 | 1) => {
+    const dialog =
+      landed.closest('[aria-modal="true"]') ??
+      (last?.isConnected ? last.closest('[aria-modal="true"]') : null);
+    const order = tabOrder(dialog ?? root.body, landed);
+    const at = order.indexOf(landed);
+    const start = at >= 0 ? at : step > 0 ? -1 : order.length;
+    for (let i = 1; i <= order.length; i += 1) {
+      const next = order[(start + step * i + 2 * order.length) % order.length];
+      if (isInert(next) || passedRadio(next, order, last)) continue;
+      next.focus();
+      // Hidden or disabled controls refuse.
+      if (root.activeElement === next) return;
+    }
+    landed.blur();
+  };
+
   const onFocusIn = (event: FocusEvent) => {
     const target = event.target as HTMLElement;
-    if (!isInert(target)) {
-      last = target;
-      return;
-    }
-    if (last?.isConnected && !isInert(last)) last.focus({ preventScroll: true });
+    if (!isInert(target)) last = target;
+    else if (tabbing) moveOn(target, tabbing);
+    // A script or a label: focus stays where it was.
+    else if (last?.isConnected && !isInert(last)) last.focus({ preventScroll: true });
     else target.blur();
   };
 
-  // Tab would land inside and bounce back: go to the next reachable control.
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== "Tab" || event.defaultPrevented || !root.querySelector("[inert]")) return;
-    const active = root.activeElement;
-    const host = active?.closest<HTMLElement>('[aria-modal="true"]') ?? root.body;
-    const reachable = getFocusable(host);
-    const following = (element: Element) =>
-      !!active && !!(active.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const next = event.shiftKey
-      ? reachable.filter((element) => element !== active && !following(element)).pop()
-      : reachable.find((element) => element !== active && following(element));
-    if (!next) return;
-    event.preventDefault();
-    next.focus();
+    if (event.key !== "Tab") return;
+    tabbing = event.shiftKey ? -1 : 1;
+    // The browser moves focus right after this event, before any timer.
+    clearTimeout(timer);
+    timer = setTimeout(() => (tabbing = 0));
   };
 
   const blurHidden = () => {
@@ -49,16 +95,15 @@ export function startInertRuntime(root: Document = document): () => void {
     attributeFilter: ["inert"],
   });
 
-  const view = root.defaultView ?? window;
   root.addEventListener("focusin", onFocusIn, true);
-  // Bubbling, on the window: focus traps of the page have had their turn.
-  view.addEventListener("keydown", onKeyDown);
+  root.addEventListener("keydown", onKeyDown, true);
   blurHidden();
 
   return () => {
     observer.disconnect();
+    clearTimeout(timer);
     root.removeEventListener("focusin", onFocusIn, true);
-    view.removeEventListener("keydown", onKeyDown);
+    root.removeEventListener("keydown", onKeyDown, true);
     style.remove();
   };
 }

@@ -417,6 +417,32 @@ const INTERACTIONS = {
     const bar = await solid(page, ".fynns-snackbar");
     expect(bar.alpha > 0.9 && bar.inside, `snackbar: ${JSON.stringify(bar)}`);
   },
+  "Tab passes by inert content in both directions": async (page) => {
+    await page.evaluate(() => {
+      const inert = "<div inert><button>inert</button></div>";
+      const radio = (id, more) => `<input type="radio" name="probe" id="${id}" ${more}>`;
+      const host = document.createElement("div");
+      host.innerHTML =
+        `<button id="first">first</button>${inert}<fieldset disabled><button>off</button></fieldset>` +
+        `<input id="name">${inert}<details><summary id="summary">more</summary><a href="#">closed</a></details>` +
+        `${inert}<div id="editable" contenteditable>text</div>${inert}` +
+        `${radio("one", "")}${radio("two", "checked")}${inert}<button id="last">last</button>`;
+      document.body.prepend(host);
+      document.querySelector("#first").focus();
+    });
+    const walk = async (key) => {
+      const seen = [];
+      for (let i = 0; i < 5; i += 1) {
+        await page.keyboard.press(key);
+        seen.push(await page.evaluate(() => document.activeElement.id));
+      }
+      return seen.join(" ");
+    };
+    const forward = await walk("Tab");
+    expect(forward === "name summary editable two last", `Tab went: ${forward}`);
+    const back = await walk("Shift+Tab");
+    expect(back === "two editable summary name first", `Shift+Tab went: ${back}`);
+  },
 };
 
 /* ------------------------------------------------------------- measuring -- */
