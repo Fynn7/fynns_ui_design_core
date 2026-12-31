@@ -159,15 +159,12 @@ export function asOldEngine(css: string): string {
 }
 
 /**
- * What a current engine must look like to be compared on a wide screen:
- * container queries out (old engines ask the viewport instead), and without a
+ * What a current engine must look like to be compared: itself, without a
  * library defect that the rewritten sheet works around: with reduced motion an
  * auto-growing textarea reads its old height while measuring.
  */
 const asBaseline = (css: string) => {
-  const sheet = postcss.parse(css);
-  sheet.walkAtRules("container", (rule) => void rule.remove());
-  return `${sheet.toString()}
+  return `${css}
 @media (prefers-reduced-motion: reduce) {
   .fynns-textarea--auto-grow { transition-property: none !important; }
 }`;

@@ -126,15 +126,29 @@ describe(":has()", () => {
 });
 
 describe("other newer features", () => {
-  it("rewrites dynamic viewport units, container queries and translate", () => {
-    const { css, report } = build(`
-.a { height: min(90dvh, 100svh); translate: -50% 0; }
-@container list (max-width: 32rem) { .b { display: none; } }
-`);
+  it("rewrites dynamic viewport units and translate", () => {
+    const { css, report } = build(`.a { height: min(90dvh, 100svh); translate: -50% 0; }`);
     expect(report.errors).toEqual([]);
     expect(css).toContain("height: min(90vh, 100vh)");
     expect(css).toContain("transform: translate(-50%, 0)");
-    expect(css).toContain("@media (max-width: 32rem)");
+  });
+
+  it("turns a container query into a rule that asks the runtime's answer", () => {
+    const result = legacy.buildLegacy({
+      css: `
+.host { container: list / inline-size; }
+@container list (max-width: 32rem) { .a .b::after { display: none; } }
+.z { color: red; }
+`,
+    });
+    expect(result.report.errors).toEqual([]);
+    expect(result.containers).toEqual([[".host", "list"]]);
+    const [[id, name, bound, length, unit]] = result.containerQueries;
+    expect([name, bound, length, unit]).toEqual(["list", "max", 32, "rem"]);
+    expect(result.css).toContain(
+      `.a .b:where([data-fynns-cq~="${id}"] *):not(:where([data-fynns-cq~="${id}"] [data-fynns-cq~="!${id}"] *))::after`,
+    );
+    expect(result.css).not.toContain("@container");
   });
 
   it("reports what it cannot rewrite", () => {
@@ -144,8 +158,10 @@ describe("other newer features", () => {
 .c { width: round(down, 10px, 3px); }
 @container (min-width: 1px) and (max-width: 2px) { .d {} }
 @layer x { .e {} }
+@container nowhere (max-width: 2rem) { .f {} }
+.g .h { container-type: inline-size; }
 `);
-    expect(report.errors).toHaveLength(5);
+    expect(report.errors).toHaveLength(7);
   });
 });
 

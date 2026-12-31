@@ -207,8 +207,9 @@ What it does:
   mobile platform;
 - marks the elements each `:has()` matches with `data-fynns-has`, before the
   next paint;
-- turns `dvh` into `vh`, `translate` into `transform` and `@container` into
-  `@media`;
+- turns `dvh` into `vh` and `translate` into `transform`;
+- below Chromium 105, answers the library's `@container` queries itself: it
+  measures each query container and marks it with `data-fynns-cq`;
 - below Chromium 102, stops focus and clicks inside `inert` subtrees.
 
 What stays different on an old engine:
@@ -217,7 +218,8 @@ What stays different on an old engine:
 - **Mixes of `currentColor`** (button press and hover layers, a few dividers and
   rings) use the page's text colour, so on a filled button the layer is lighter
   or darker than it should be.
-- **Container queries** follow the viewport's width, not the component's.
+- **Container queries** (below Chromium 105) follow a resize one frame late, and
+  your own `@container` rules stay unsupported.
 - **Measuring on first render** (below Chromium 105): the marks arrive after
   React's layout effects, so code that reads a size there sees the page without
   them. Watch the element with a `ResizeObserver` instead of measuring once.

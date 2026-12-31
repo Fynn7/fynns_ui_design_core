@@ -48,11 +48,15 @@ export function generateLegacy(css = readLibraryCss()) {
   }));
   const module =
     header +
+    'import type { Container, ContainerQuery } from "./containerRuntime";\n' +
     'import type { HasEntry } from "./hasRuntime";\n\n' +
     "/** The library's last rule: the rewritten sheet goes right after it. */\n" +
     `export const LIBRARY_END = ${JSON.stringify(result.libraryEnd)};\n\n` +
     "/** Attributes a mark can depend on. */\n" +
     `export const HAS_ATTRIBUTES: readonly string[] = ${JSON.stringify(result.hasAttributes)};\n\n` +
+    "/** The library's query containers and the conditions asked of them. */\n" +
+    `export const CONTAINERS: readonly Container[] = ${JSON.stringify(result.containers)};\n` +
+    `export const CONTAINER_QUERIES: readonly ContainerQuery[] = ${JSON.stringify(result.containerQueries)};\n\n` +
     "/** One per distinct `:has()` argument of the library styles. */\n" +
     "export const HAS_ENTRIES: readonly HasEntry[] = [\n" +
     entries.map((entry) => `  ${JSON.stringify(entry)},\n`).join("") +
@@ -84,5 +88,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   );
   console.log(`  currentColor approximated by --fynns-color-text in:\n    ${report.currentColor.join("\n    ")}`);
   console.log(`  rules no engine accepts (:has() inside :has()), left out:\n    ${report.omittedRules.join("\n    ")}`);
-  console.log(`  container queries made media queries:\n    ${report.containers.join("\n    ")}`);
+  console.log(`  container queries answered by the runtime:\n    ${report.containers.join("\n    ")}`);
 }

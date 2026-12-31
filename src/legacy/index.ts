@@ -48,9 +48,11 @@ export function installLegacySupport({
   const css = force || needsStyles();
   const inert = force || !("inert" in HTMLElement.prototype);
   if (!css && !inert) return Promise.resolve(INACTIVE);
+  // With the styles, since Chromium 105–110 need those but answer queries themselves.
+  const containers = force || !CSS.supports("container-type", "inline-size");
   installed = import("./install").then(
     ({ install }) => {
-      const undo = install({ css, inert });
+      const undo = install({ css, inert, containers });
       return {
         active: true,
         uninstall() {

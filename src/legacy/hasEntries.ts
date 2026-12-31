@@ -3,6 +3,7 @@
  * Source: src/theme/theme.css + src/primitives/primitives.css
  * Regenerate with: npm run gen:legacy
  */
+import type { Container, ContainerQuery } from "./containerRuntime";
 import type { HasEntry } from "./hasRuntime";
 
 /** The library's last rule: the rewritten sheet goes right after it. */
@@ -10,6 +11,10 @@ export const LIBRARY_END = ":root[data-fynns-platform=\"mobile\"] .fynns-tab:hov
 
 /** Attributes a mark can depend on. */
 export const HAS_ATTRIBUTES: readonly string[] = ["aria-expanded","checked","class","data-expanded","data-fynns-selected","data-state","disabled","hidden","id","open","type"];
+
+/** The library's query containers and the conditions asked of them. */
+export const CONTAINERS: readonly Container[] = [[".fynns-control-block[data-fynns-has~=\"h1jdoflw\"][data-fynns-has~=\"h4abscy\"]:not([data-fynns-has~=\"h1nyl74x\"][data-fynns-has~=\"h1nyl74x\"])","fynns-control-block"],[".fynns-control-block[data-fynns-has~=\"h1jdoflw\"][data-fynns-has~=\"hrwkup0\"][data-fynns-has~=\"hrwkup0\"][data-fynns-has~=\"hrwkup0\"]","fynns-control-block"],[".fynns-clipped-nav-shell-main","fynns-shell-main"],[".fynns-settings-content",""],[".fynns-workspace-canvas","fynns-workspace-canvas"],[".fynns-chat-composer","fynns-chat-composer-host"],[".fynns-chat-composer-shell","fynns-chat-composer"]];
+export const CONTAINER_QUERIES: readonly ContainerQuery[] = [["ci1nwar","fynns-control-block","max",20,"rem"],["c11rmtvn","fynns-shell-main","max",32,"rem"],["c1qeoieh","","max",24,"rem"],["c1k572yn","fynns-workspace-canvas","max",50,"rem"],["cecr57m","fynns-chat-composer","max",36,"rem"],["c1nwr3gv","fynns-chat-composer","max",26,"rem"]];
 
 /** One per distinct `:has()` argument of the library styles. */
 export const HAS_ENTRIES: readonly HasEntry[] = [

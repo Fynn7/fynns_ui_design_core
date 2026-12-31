@@ -9,13 +9,17 @@
  *   platform from the token blocks;
  * - `:has(X)` becomes `[data-fynns-has~="id"]` with the specificity of `:has(X)`,
  *   set on elements by `src/legacy/hasRuntime.ts` from the returned manifest;
- * - `dvh`/`svh`/`lvh` become `vh`, `translate` becomes `transform`, and
- *   `@container` becomes `@media` with the same width.
+ * - `dvh`/`svh`/`lvh` become `vh` and `translate` becomes `transform`;
+ * - the rules of an `@container` become plain rules that ask for
+ *   `data-fynns-cq` on an ancestor, set by `src/legacy/containerRuntime.ts`
+ *   where the engine has no container queries. Viewport queries would not do:
+ *   a narrow card on a wide screen must still stack.
  * Anything it cannot rewrite is reported as an error, never skipped.
  */
 import postcss from "postcss";
 
 export const HAS_ATTRIBUTE = "data-fynns-has";
+export const CONTAINER_ATTRIBUTE = "data-fynns-cq";
 
 /* ------------------------------------------------------------------ text -- */
 
@@ -218,6 +222,53 @@ function rewriteComplex(selector, register, outer) {
       return `${combinator === " " ? " " : combinator ? ` ${combinator} ` : ""}${text}`;
     })
     .join("");
+}
+
+/**
+ * `selector` as it applies inside `@container` query `id`: some ancestor of the
+ * subject meets it, and no nearer container fails it. Adds no specificity.
+ */
+export function insideContainer(selector, id) {
+  const met = `[${CONTAINER_ATTRIBUTE}~="${id}"]`;
+  const failed = `[${CONTAINER_ATTRIBUTE}~="!${id}"]`;
+  const condition = `:where(${met} *):not(:where(${met} ${failed} *))`;
+  const parts = splitComplex(selector);
+  return parts
+    .map(({ combinator, compound }, index) => {
+      let text = compound;
+      if (index === parts.length - 1) {
+        const simples = splitCompound(compound);
+        const pseudo = simples.findIndex((simple) =>
+          /^::|^:(before|after|first-line|first-letter)$/.test(simple),
+        );
+        simples.splice(pseudo < 0 ? simples.length : pseudo, 0, condition);
+        text = simples.join("");
+      }
+      return `${combinator === " " ? " " : combinator ? ` ${combinator} ` : ""}${text}`;
+    })
+    .join("");
+}
+
+/** The query containers the sheet declares: compound selector → name (or ""). */
+function containersOf(root, fail) {
+  const containers = new Map();
+  root.walkRules((rule) => {
+    const set = {};
+    for (const node of rule.nodes ?? []) {
+      if (node.type === "decl" && /^container(-name|-type)?$/.test(node.prop)) set[node.prop] = squash(node.value);
+    }
+    const [short, shortType] = (set.container ?? "").split("/").map((part) => part.trim());
+    const type = set["container-type"] ?? shortType;
+    if (!type || type === "normal") return;
+    const name = set["container-name"] ?? short ?? "";
+    for (const selector of splitTopLevel(rule.selector).map((item) => item.trim())) {
+      const simple = splitComplex(selector).length === 1 && !selector.includes("::");
+      if (!simple || type !== "inline-size" || /\s/.test(name)) {
+        fail(rule, "a query container must be one compound, inline-size, with at most one name");
+      } else containers.set(selector, name === "none" ? "" : name);
+    }
+  });
+  return containers;
 }
 
 /** `:has()` may not contain `:has()`; a modern engine drops the whole rule. */
@@ -544,16 +595,27 @@ export function buildLegacy({ css, tokens = environmentsFromCss(css), inline = i
   });
 
   /* --- at-rules -------------------------------------------------------- */
+  const containers = containersOf(root, fail);
+  const queries = new Map(); // id → [id, container name, bound, length, unit]
   root.walkAtRules((atRule) => {
     if (atRule.name === "container") {
-      const condition = atRule.params.replace(/^\s*(?!\()[\w-]+\s*/, "");
-      if (!/^\((?:max|min)-width:\s*[\d.]+(?:px|r?em)\)$/.test(condition)) {
-        fail(atRule, `cannot turn "@container ${atRule.params}" into a media query`);
+      const params = squash(atRule.params);
+      const read = params.match(/^(?:(?!not\b)([\w-]+) )?\((max|min)-width: ?([\d.]+)(px|rem|em)\)$/);
+      const name = read?.[1] ?? "";
+      if (!read || (name && ![...containers.values()].includes(name))) {
+        fail(atRule, `cannot rewrite "@container ${atRule.params}"`);
         return;
       }
-      report.containers.push(squash(atRule.params));
-      atRule.name = "media";
-      atRule.params = condition;
+      const id = `c${hash(params)}`;
+      queries.set(id, [id, name, read[2], Number(read[3]), read[4]]);
+      report.containers.push(params);
+      atRule.walkRules((rule) => {
+        if (insideKeyframes(rule)) return;
+        rule.selector = splitTopLevel(rule.selector)
+          .map((selector) => insideContainer(selector, id))
+          .join(",\n");
+      });
+      atRule.replaceWith(atRule.nodes);
     } else if (["layer", "scope", "starting-style", "property"].includes(atRule.name)) {
       fail(atRule, `@${atRule.name} is not handled`);
     }
@@ -678,6 +740,8 @@ export function buildLegacy({ css, tokens = environmentsFromCss(css), inline = i
     css: `${blocks.join("\n")}\n${body}\n`,
     hasEntries,
     hasAttributes: [...attributes].sort(),
+    containers: [...containers],
+    containerQueries: [...queries.values()],
     libraryEnd,
     mixes: [...colors].map(([id, entry]) => ({ id, ...entry })),
     localMixes: [...localMixes].map(([id, { expression, names }]) => ({ id, expression, names })),
