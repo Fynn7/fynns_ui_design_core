@@ -154,6 +154,27 @@ describe("TimelineItem status", () => {
     );
   });
 
+  it("treats `leading={false}` as no figure", () => {
+    const has = (condition: boolean) => condition && h(TrashIcon);
+    render(
+      h(
+        Timeline,
+        null,
+        item("a", { status: "done", leading: has(false) }),
+        item("b", { status: "current", leading: has(false) }),
+        item("c", { status: "upcoming", leading: "" }),
+      ),
+    );
+    const [check, ring, hollow] = all(".fynns-timeline-node-status");
+    expect(check.querySelector("polyline")).toBeTruthy();
+    expect(all(".fynns-timeline-node-status--glyph")).toEqual([]);
+    expect(ring.childElementCount).toBe(0);
+    expect(hollow.childNodes).toHaveLength(0);
+    // Without `status` the slot is drawn as given, as before.
+    render(h(Timeline, null, item("a", { leading: false })));
+    expect(one(".fynns-timeline-node-glyph").childElementCount).toBe(0);
+  });
+
   it("marks the row above an upcoming step, and follows changes", () => {
     const marks = () => all("li").map((li) => li.getAttribute("data-next-status"));
     const list = (middle: "current" | "upcoming") =>
@@ -211,6 +232,35 @@ describe("TimelineItem status", () => {
     expect(marked()).toEqual(["A"]);
     render(steps("DCA"));
     expect(marked()).toEqual([]);
+  });
+
+  it.each([
+    ["an empty array", []],
+    ["an array of blanks", [false, null, "", [undefined, true]]],
+    ["spaces", "   "],
+    ["a line break", "\n\t"],
+  ])("treats %s as no date and no label", (_, blank) => {
+    render(
+      h(
+        Timeline,
+        { wrap: true },
+        item("a", { status: "done", trailingSupportingText: blank, statusLabel: blank }),
+      ),
+    );
+    expect(all(".fynns-timeline-item-meta, .fynns-timeline-item-status")).toEqual([]);
+    expect(one(".fynns-sr-only").textContent).toBe("Done");
+  });
+
+  it("keeps a zero and an array with something in it", () => {
+    render(
+      h(
+        Timeline,
+        { wrap: true },
+        item("a", { trailingSupportingText: 0, statusLabel: [false, "Now"] }),
+      ),
+    );
+    expect(one(".fynns-timeline-item-date").textContent).toBe("0");
+    expect(one(".fynns-timeline-item-status").textContent).toBe("Now");
   });
 
   it.each(["", false, true, null] as const)("treats %j as no date and no label", (blank) => {

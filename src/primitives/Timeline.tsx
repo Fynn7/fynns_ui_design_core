@@ -214,16 +214,18 @@ export const TimelineItem = forwardRef<
     onClick?.(event);
   };
 
+  // With `status`, `leading={false}` is no figure, so `done` keeps its check.
+  const figure = isBlank(leading) ? null : leading;
   const leadingNode = (
     <span className="fynns-timeline-node" aria-hidden>
       {status ? (
         <span
           className={join(
             "fynns-timeline-node-status",
-            leading != null && "fynns-timeline-node-status--glyph",
+            figure != null && "fynns-timeline-node-status--glyph",
           )}
         >
-          {leading ?? (status === "done" ? <CheckIcon /> : null)}
+          {figure ?? (status === "done" ? <CheckIcon /> : null)}
         </span>
       ) : leading != null ? (
         <span className="fynns-timeline-node-glyph">{leading}</span>
