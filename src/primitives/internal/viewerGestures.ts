@@ -43,6 +43,8 @@ const TAP_MAX_MS = 500;
 const KEY_PAN_STEP = 0.15;
 /** A wheel quiet this long has finished zooming. */
 const WHEEL_REST_MS = 200;
+/** An ancestor of the viewer may stop propagation of pointer events. */
+const CAPTURE = { capture: true };
 
 /**
  * The browser's own pinch zoom is in. The viewer's gestures forbid the pinch
@@ -265,9 +267,9 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
     if (first) {
       measureOrigin();
       catchMotion();
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onCancel);
+      window.addEventListener("pointermove", onMove, CAPTURE);
+      window.addEventListener("pointerup", onUp, CAPTURE);
+      window.addEventListener("pointercancel", onCancel, CAPTURE);
     } else if (!stage.hasAttribute("data-dragging")) {
       catchMotion();
     }
@@ -340,9 +342,9 @@ export function createViewerGestures(stage: HTMLElement, host: ViewerGestureHost
   }
 
   function detach() {
-    window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", onUp);
-    window.removeEventListener("pointercancel", onCancel);
+    window.removeEventListener("pointermove", onMove, CAPTURE);
+    window.removeEventListener("pointerup", onUp, CAPTURE);
+    window.removeEventListener("pointercancel", onCancel, CAPTURE);
   }
 
   /** Forget every pointer without acting on the gesture. */

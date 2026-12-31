@@ -186,6 +186,39 @@ describe("viewer gestures", () => {
     expect(media.style.transform).toBe("");
   });
 
+  /** `stopPropagation()` above the stage, as a gesture-owning host would. */
+  function stopAbove(types: string[]) {
+    const host = div(document.body);
+    host.append(stage);
+    for (const type of types) host.addEventListener(type, (event) => event.stopPropagation());
+    return () => host.remove();
+  }
+
+  it.each([
+    ["pointermove", ["pointermove"]],
+    ["pointerup", ["pointerup"]],
+    ["pointermove and pointerup", ["pointermove", "pointerup"]],
+  ])("turns the page when an ancestor stops %s", (_, types) => {
+    const remove = stopAbove(types);
+    down(1, 300, 400);
+    for (const x of [280, 100]) pointer("pointermove", 1, x, 400, stage);
+    frame();
+    expect(track.style.transform).toContain("translate3d(-180px");
+    pointer("pointerup", 1, 100, 400, stage);
+    frame();
+    expect(go).toHaveBeenCalledExactlyOnceWith(1);
+    remove();
+  });
+
+  it("springs back when an ancestor stops pointercancel", () => {
+    const remove = stopAbove(["pointercancel"]);
+    drag();
+    pointer("pointercancel", 1, 150, 400, stage);
+    frame();
+    expect(track.style.transform).toBe("");
+    remove();
+  });
+
   it("keeps the wheel from the page", () => {
     expect(wheel(-100).defaultPrevented).toBe(true);
     expect(wheel(0, 100).defaultPrevented).toBe(true);

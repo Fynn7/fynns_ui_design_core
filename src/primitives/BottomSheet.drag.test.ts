@@ -215,6 +215,40 @@ describe("BottomSheet dragToDismiss", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["onPointerMove", ["onPointerMove"]],
+    ["onPointerUp", ["onPointerUp"]],
+    ["both", ["onPointerMove", "onPointerUp"]],
+    ["onPointerCancel", ["onPointerCancel"]],
+  ])("is not cut off by an ancestor stopping %s", async (name, handlers) => {
+    const onClose = vi.fn();
+    const stop = (event: { stopPropagation(): void }) => event.stopPropagation();
+    act(() =>
+      root.render(
+        createElement(
+          "div",
+          Object.fromEntries(handlers.map((handler) => [handler, stop])),
+          createElement(BottomSheet, { open: true, onClose, title: "Parcel", dragToDismiss: true }),
+        ),
+      ),
+    );
+    await settle();
+    const panel = el(".fynns-dialog-panel--sheet");
+    Object.defineProperty(panel, "offsetHeight", { configurable: true, value: 400 });
+    const header = el(".fynns-sheet-header");
+    pointer("pointerdown", 100, 0, header);
+    pointer("pointermove", 300, 100, header);
+    expect(panel.style.transform).toBe("translateY(200px)");
+    if (name === "onPointerCancel") {
+      pointer("pointercancel", 300, 200, header);
+      expect(panel.style.transform).toBe("");
+      expect(onClose).not.toHaveBeenCalled();
+    } else {
+      pointer("pointerup", 300, 900, header);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it("removes its window listeners when the drag ends or the sheet unmounts", async () => {
     const live = new Set<unknown>();
     const add = window.addEventListener.bind(window);

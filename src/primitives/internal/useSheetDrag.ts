@@ -137,9 +137,11 @@ export function useSheetDrag(enabled: boolean, open: boolean, onClose: () => voi
         if (next.target === region) cancel(next);
       };
 
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-      window.addEventListener("pointercancel", cancel);
+      // Capture: an ancestor of the sheet may stop propagation of pointer events.
+      const capture = { capture: true };
+      window.addEventListener("pointermove", move, capture);
+      window.addEventListener("pointerup", up, capture);
+      window.addEventListener("pointercancel", cancel, capture);
       region.addEventListener("lostpointercapture", lost);
       drag.current = {
         pointerId,
@@ -148,9 +150,9 @@ export function useSheetDrag(enabled: boolean, open: boolean, onClose: () => voi
         offset: 0,
         samples: [{ t: event.timeStamp, y: startY }],
         stop() {
-          window.removeEventListener("pointermove", move);
-          window.removeEventListener("pointerup", up);
-          window.removeEventListener("pointercancel", cancel);
+          window.removeEventListener("pointermove", move, capture);
+          window.removeEventListener("pointerup", up, capture);
+          window.removeEventListener("pointercancel", cancel, capture);
           region.removeEventListener("lostpointercapture", lost);
         },
       };
