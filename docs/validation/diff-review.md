@@ -31,6 +31,11 @@ on port 5175, using unchanged test assertions. They are outside the Diff surface
 no existing tests were modified to suppress them. The aggregate check is therefore
 not fully green.
 
+Since that run, those two assertions were found to be outdated rather than a
+component defect: the gap below the app bar is now equal clearance around the
+divider (8dp) by design, and the spec asserts that with the same tolerance. The
+counts above are from the run on the date of this record.
+
 ## UI review
 
 Applicable Diff-surface score: **10/10** using the
