@@ -464,6 +464,12 @@ Without these props nothing changes. Rules:
 [Mobile platform](mobile.md#long-text-in-timeline-and-list). Live `#timeline`,
 `#list`, sandbox `?demo=mobile`.
 
+**Phones (all opt-in).** `applyFynnsPlatform("mobile")` and
+`applyFynnsTextSize` (read back with `getFynnsPlatform` / `getFynnsTextSize`),
+`BottomSheet dragToDismiss`, `ImageViewer layout="fullscreen"`, and the
+`@fynn7/ui-design-core/legacy` entry for Chromium 99 to 110. See
+[Mobile platform](mobile.md).
+
 Theme exports (`applyFynnsThemeMode`, tokens, scrollbar helpers) remain public.
 `DialogFrame` (`src/primitives/DialogFrame.tsx`), `Spinner`, floating placement
 (`src/primitives/floatingBox.tsx`), Status-tree open

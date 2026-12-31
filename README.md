@@ -12,6 +12,7 @@ publishers only.
 | --- | --- |
 | Install into an app / greenfield skeleton | [`llm/CONSUME.md`](llm/CONSUME.md) |
 | Props of any export | `node scripts/api.mjs <Name>` (`--list`, `--search`, `--tokens`) |
+| Phones, large text, old web views | [`docs/design-system/mobile.md`](docs/design-system/mobile.md) |
 | Design language, Hard rules, keep-set | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) (resident summary: [`AGENTS.md`](AGENTS.md)) |
 | Consumer failure-mode index / pasteable rule | [`llm/CONSUMER_TREATY.md`](llm/CONSUMER_TREATY.md), [`llm/consumer-cursor-rule.mdc`](llm/consumer-cursor-rule.mdc) |
 | Deleted APIs → replacements | [`llm/BREAKING_PURGE.md`](llm/BREAKING_PURGE.md) |
@@ -35,7 +36,7 @@ No `NODE_AUTH_TOKEN`, no git submodule. Details and the app skeleton:
 ```bash
 npm install
 npm run sandbox          # Globals / Layouts / Preview playground (= public surface)
-npm run check            # lint + typecheck + wysiwyg + perf + no-consumer + doc-links + css-vars + unit + e2e
+npm run check            # lint + typecheck + wysiwyg + perf + no-consumer + doc-links + css-vars + compat + unit + prod-parity + e2e
 npm run gen:theme        # tokens.ts → theme.css
 ```
 

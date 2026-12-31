@@ -71,6 +71,7 @@ day-to-day consume. Publish / optional Packages bumps:
 | Session sidebar / context menus | `#sandbox-chat-sessions-drawer` / `#layouts-demo-chat-sessions-drawer` |
 | Scoped list selection / Ctrl+A / batch menus | `#sandbox-list-selection` / `#layouts-demo-list-selection` ([contract](../llm/LIST_SELECTION.md)) |
 | Mode drawer catalog load fail | `#sandbox-navdrawer-mode-catalog-fail` / `#layouts-demo-navigation-drawer` |
+| Phone web app (switches, safe areas, wrap, full-screen viewer) | sandbox `?demo=mobile` ([guide](design-system/mobile.md)) |
 | Command chrome proportion | `#command-palette` |
 | Flush-start overlay | `#fullscreen-flush` |
 | Split / Tree / Chart / Table | `#split-pane`, `#tree`, `#chart`, `#table` |

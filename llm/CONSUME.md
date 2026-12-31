@@ -119,6 +119,12 @@ App code imports only the alias: `import { Button } from "@fynns/ui";` — CSS
 automatically. `vite-env.d.ts` needs `/// <reference types="vite/client" />`
 when `tsc` runs against the sources.
 
+**Phones:** nothing changes until you opt in: `applyFynnsPlatform("mobile")`
+before the first render, `viewport-fit=cover` in the viewport meta, and large
+text, `Timeline` / `List wrap` and the full-screen `ImageViewer` as needed.
+Four steps and every option:
+[`mobile.md`](../docs/design-system/mobile.md#open-it-in-a-minute).
+
 **Old web views (Chromium 99–110):** opt in with
 `import { installLegacySupport } from "@fynn7/ui-design-core/legacy"` — the
 **package name**, not the alias (`@fynns/ui/…` would resolve under

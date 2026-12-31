@@ -9,6 +9,8 @@
 | `src/index.ts` | 公开 barrel（只导出 sandbox 演示过的符号） |
 | `src/primitives/` | 组件实现；样式在 `src/primitives/css/<domain>.css`，chrome / content / chat 三域在 `css/<domain>/<组件>.css`；新文件须加进 `primitives.css`（顺序即层叠） |
 | `src/theme/tokens.ts` → `theme.css` | token 源 → `npm run gen:theme` 生成 |
+| `src/legacy/` | 旧内核入口 `./legacy`（Chromium 99–110）；`legacy.css`、`hasEntries.ts` 是生成物 |
+| `docs/design-system/mobile.md` | 手机开关、大字号、安全区、旧内核、限制 |
 | `examples/sandbox/` | 活示例 = 公开表面（`GlobalsPage.tsx` 300 KB，**勿整读**） |
 | `llm/`、`docs/design-system/` | 消费契约、条约索引、设计 SoT 子页 |
 
@@ -17,8 +19,9 @@
 ```
 npx vitest run <file>        # 单测（全量 npm run test:unit）
 npm run typecheck            # 类型
-npm run check                # 门禁：lint + typecheck + wysiwyg + perf + no-consumer + doc-links + css-vars + unit + e2e
+npm run check                # 门禁：lint + typecheck + wysiwyg + perf + no-consumer + doc-links + css-vars + compat + unit + prod-parity + e2e
 npm run gen:theme            # 改过 tokens.ts / motionTokens.ts 之后
+npm run gen:legacy           # 改过 src/primitives 下的 CSS 之后（check:compat 会查过期）
 npm run check:consumers -- --target <消费包> [--target <消费包> ...] # 逐一检查受影响消费仓
 ```
 

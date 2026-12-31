@@ -24,8 +24,9 @@ Read by role; do not duplicate specs across files — follow the links.
 | Agent interfaces (this file) | [`llm/AGENT_INTERFACES.md`](AGENT_INTERFACES.md) | Full documentation map or custom highlight recipe |
 | Agent interfaces (JSON) | [`llm/agent-interfaces.json`](agent-interfaces.json) | Machine catalog of docs + technical exports |
 | Design system SoT (index) | [`docs/DESIGN_SYSTEM.md`](../docs/DESIGN_SYSTEM.md) | Hard rules / catalog / density — start here, then open **one** subpage |
-| Design system chapters | [`docs/design-system/`](../docs/design-system/) | Split SoT chapters (philosophy, hard-rules, catalog, content-density, form-rhythm, tokens, icons, platform, chrome-proportion, contributing) |
+| Design system chapters | [`docs/design-system/`](../docs/design-system/) | Split SoT chapters (philosophy, hard-rules, catalog, content-density, form-rhythm, tokens, icons, platform, mobile, chrome-proportion, contributing) |
 | Workspace / error feedback | [`docs/design-system/workspace-chrome.md`](../docs/design-system/workspace-chrome.md) | Mandatory greenfield navigation/actions, context rename, snackbar-first failures and InlineAlert geometry |
+| Phones / large text / old web views | [`docs/design-system/mobile.md`](../docs/design-system/mobile.md) | Building for phones: platform and text-size switches, safe areas, `wrap` / `status`, sheet drag, full-screen ImageViewer, `./legacy` entry, limits |
 | UI quality rewards | [`llm/UI_REWARD_SIGNALS.md`](UI_REWARD_SIGNALS.md) | 10-point evidence rubric for clean, complete, accessible layouts; canvas notice stack recipe |
 | Workspace migration task | [`llm/WORKSPACE_MIGRATION_PROMPT.md`](WORKSPACE_MIGRATION_PROMPT.md) | Pasteable consumer upgrade prompt for canvas chrome, feedback stacking and quality verification |
 | Skeleton background migration | [`llm/SKELETON_BACKGROUND_MIGRATION_PROMPT.md`](SKELETON_BACKGROUND_MIGRATION_PROMPT.md) | Pasteable dependency update, transparent loading audit and browser verification task |
