@@ -1,8 +1,9 @@
 /**
- * Size container queries for engines without them (Chromium < 105): every query
- * container says in `data-fynns-cq` which of the library's conditions it meets
- * (`id`) and which it does not (`!id`); `legacy.css` selects on that. A new
- * container is answered before it is first painted, a resized one a frame later.
+ * The library's size container queries, answered by script wherever `legacy.css`
+ * is installed (that sheet has no `@container`): every query container says in
+ * `data-fynns-cq` which of the library's conditions it meets (`id`) and which it
+ * does not (`!id`), and the sheet selects on that. A new container is answered
+ * before it is first painted, a resized one a frame later.
  */
 
 const ATTRIBUTE = "data-fynns-cq";

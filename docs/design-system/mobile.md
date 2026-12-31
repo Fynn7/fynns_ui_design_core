@@ -414,8 +414,9 @@ What it does:
 - marks the elements each `:has()` matches with `data-fynns-has`, before the
   next paint;
 - turns `dvh` into `vh` and `translate` into `transform`;
-- below Chromium 105, answers the library's `@container` queries itself: it
-  measures each query container and marks it with `data-fynns-cq`;
+- wherever it adds the stylesheet (also Chromium 105–110, which have container
+  queries but no `color-mix()`), answers the library's `@container` queries
+  itself: it measures each query container and marks it with `data-fynns-cq`;
 - below Chromium 102, stops focus and clicks inside `inert` subtrees.
 
 What stays different on an old engine:
@@ -424,11 +425,13 @@ What stays different on an old engine:
 - **Mixes of `currentColor`** (button press and hover layers, a few dividers and
   rings) use the page's text colour, so on a filled button the layer is lighter
   or darker than it should be.
-- **Container queries** (below Chromium 105) follow a resize one frame late, and
-  your own `@container` rules stay unsupported.
-- **Measuring on first render** (below Chromium 105): the marks arrive after
-  React's layout effects, so code that reads a size there sees the page without
-  them. Watch the element with a `ResizeObserver` instead of measuring once.
+- **The library's container queries** follow a resize one frame late wherever
+  the stylesheet is added. Below Chromium 105 your own `@container` rules stay
+  unsupported.
+- **Measuring on first render** (wherever the stylesheet is added): the marks
+  arrive after React's layout effects, so code that reads a size there sees the
+  page without them. Watch the element with a `ResizeObserver` instead of
+  measuring once.
 - **`inert`** content is still read by screen readers.
 - **Your own CSS** is not rewritten.
 - Chromium below 99 is not supported.
