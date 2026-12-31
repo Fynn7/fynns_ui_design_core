@@ -1,4 +1,4 @@
-import { act, createElement as h, memo, type ReactElement } from "react";
+import { act, createElement as h, memo, StrictMode, useState, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IconButton } from "./IconButton";
@@ -231,6 +231,33 @@ describe("TimelineItem status", () => {
     render(steps("CAD"));
     expect(marked()).toEqual(["A"]);
     render(steps("DCA"));
+    expect(marked()).toEqual([]);
+  });
+
+  // A row's own wrapper can stop rendering it: neither the timeline nor the
+  // neighbours render then.
+  it.each([false, true])("redoes the marks when a row removes itself (strict: %s)", (strict) => {
+    const hide: Record<string, () => void> = {};
+    function Own({ id, status }: { id: string; status: "done" | "current" | "upcoming" }) {
+      const [shown, setShown] = useState(true);
+      hide[id] = () => setShown(false);
+      return shown ? h(TimelineItem, { headline: id, status }) : null;
+    }
+    const Row = memo(Own);
+    const timeline = h(
+      Timeline,
+      null,
+      h(Row, { id: "A", status: "current" }),
+      h(Row, { id: "B", status: "upcoming" }),
+      h(Row, { id: "C", status: "done" }),
+      h(Row, { id: "D", status: "done" }),
+      h(Row, { id: "E", status: "upcoming" }),
+    );
+    render(strict ? h(StrictMode, null, timeline) : timeline);
+    expect(marked()).toEqual(["A", "D"]);
+    act(() => hide.B!());
+    expect(marked()).toEqual(["D"]);
+    act(() => hide.E!());
     expect(marked()).toEqual([]);
   });
 

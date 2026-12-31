@@ -52,9 +52,12 @@ export type TimelineItemStatus = keyof typeof STATUS_TEXT;
  * The line into an `upcoming` node is dashed, and the row above draws most of
  * it. CSS cannot look at the next sibling without `:has()`, so mark that row.
  */
-function markNextStatus(host: Element | null | undefined) {
+function markNextStatus(
+  host: Element | null | undefined,
+  next: Element | null | undefined = host?.nextElementSibling,
+) {
   if (!host) return;
-  if (host.nextElementSibling?.getAttribute("data-status") === "upcoming") {
+  if (next?.getAttribute("data-status") === "upcoming") {
     host.setAttribute("data-next-status", "upcoming");
   } else {
     host.removeAttribute("data-next-status");
@@ -190,6 +193,13 @@ export const TimelineItem = forwardRef<
     markNextStatus(hostRef.current);
     markNextStatus(hostRef.current?.previousElementSibling);
   });
+  // A row can leave while neither the timeline nor its neighbours render (its
+  // own wrapper stops drawing it): redo the mark of the row above.
+  useLayoutEffect(() => {
+    const row = hostRef.current;
+    // Still in the list when this runs.
+    return () => markNextStatus(row?.previousElementSibling, row?.nextElementSibling ?? null);
+  }, []);
   const nested = detail ?? children;
   const expandable = nested != null && nested !== false;
   const controlled = expandedProp !== undefined;
