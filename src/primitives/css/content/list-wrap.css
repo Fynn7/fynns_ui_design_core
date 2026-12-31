@@ -37,8 +37,18 @@
   --fynns-list-wrap-lead: calc(var(--fynns-size-icon-target) + var(--fynns-list-gap));
 }
 
+/* A picture: its width is the app's, so allow for a wide one. */
+.fynns-list-item-host--wrap-lead-wide {
+  --fynns-list-wrap-lead: calc(var(--fynns-list-wrap-wide-lead) + var(--fynns-list-gap));
+}
+
 .fynns-list-item-host--wrap-chrome {
   --fynns-list-wrap-chrome: calc(var(--fynns-list-icon-size) + var(--fynns-list-gap));
+}
+
+/* Text or a badge at the end, not an icon. */
+.fynns-list-item-host--wrap-chrome-wide {
+  --fynns-list-wrap-chrome: var(--fynns-list-wrap-wide-room);
 }
 
 .fynns-list-item-host--wrap.fynns-list-item-host--with-end {

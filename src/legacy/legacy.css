@@ -664,6 +664,7 @@
   --fynns-list-wrap-pad-inline: var(--fynns-space-md);
   --fynns-list-wrap-meta-max: 40%;
   --fynns-list-wrap-wide-room: 12rem;
+  --fynns-list-wrap-wide-lead: 6rem;
   --fynns-list-height-1: 3.5rem;
   --fynns-list-height-2: 3.5rem;
   --fynns-list-height-3: 5.5rem;
@@ -8131,9 +8132,15 @@ a.fynns-breadcrumb-link:visited {
 .fynns-list-item-host--wrap-figure {
   --fynns-list-wrap-lead: calc(var(--fynns-size-icon-target) + var(--fynns-list-gap));
 }
+.fynns-list-item-host--wrap-lead-wide {
+  --fynns-list-wrap-lead: calc(var(--fynns-list-wrap-wide-lead) + var(--fynns-list-gap));
+}
 
 .fynns-list-item-host--wrap-chrome {
   --fynns-list-wrap-chrome: calc(var(--fynns-list-icon-size) + var(--fynns-list-gap));
+}
+.fynns-list-item-host--wrap-chrome-wide {
+  --fynns-list-wrap-chrome: var(--fynns-list-wrap-wide-room);
 }
 
 .fynns-list-item-host--wrap.fynns-list-item-host--with-end {

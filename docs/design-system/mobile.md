@@ -108,10 +108,23 @@ Both ellipsize by default, which hides most of a title on a phone. Turn on
 - **List:** the title column keeps at least half the row. Trailing text sits
   level with the first line; when it does not fit beside the title it goes under
   it, also with `trailingMetaAlign="start"`. How early depends on the row: a
-  leading icon, avatar or checkbox and end actions all take width, and beside a
-  Select or labeled Button the text usually goes under on a phone. An end action
-  that does not fit takes its own line. Side insets shrink
-  (`--fynns-list-wrap-inset-inline`, `--fynns-list-wrap-pad-inline`).
+  leading icon, avatar or checkbox and end actions all take width. A leading
+  picture, decorative text or a badge at the end, a Select, and a labeled or
+  menu button (with its chevron) are allowed a generous width, so beside them
+  the text usually goes under on a phone. An end action that does not fit takes
+  its own line. Side insets shrink (`--fynns-list-wrap-inset-inline`,
+  `--fynns-list-wrap-pad-inline`).
+- **Where a List title can still get less than half.** The row is sized from
+  what it is given, not measured:
+  - A leading picture is a native `img`, `video` or `canvas` without a numeric
+    `width` of 40 or less. It is allowed 6rem even when narrower. A picture
+    wider than that, or a 96px one in a row narrower than about 280px, takes
+    more than half.
+  - A picture your own component draws is not seen: it counts like an avatar,
+    and a large one squeezes the title or ends up above it.
+  - A Select, an input or a cluster with a labeled Button that is wider than
+    12rem, such as a button beside a long Select, can leave about 42% even on a
+    wide screen.
 - On a 390px screen a Timeline headline gets 300px when the page gutter is
   `--fynns-space-lg` (16px); the default 24px content column leaves about 290px.
 

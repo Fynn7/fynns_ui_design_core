@@ -1,4 +1,5 @@
 import { isValidElement, type ReactNode } from "react";
+import { DropdownMenu } from "./DropdownMenu";
 import { IconButton } from "./IconButton";
 import { elementTypeName, type FynnsNamed } from "./internal/elementTypeName";
 
@@ -115,10 +116,28 @@ export function leadingIsGlyph(node: ReactNode): boolean {
   return isValidElement(node) && (node.type === "svg" || /Icon\d*$/.test(elementName(node.type)));
 }
 
+/** As wide as `--fynns-size-icon-target`, in px. */
+const ICON_TARGET_PX = 40;
+
+/**
+ * A leading picture (`img`, `video`, `canvas`, also inside DOM wrappers) not
+ * declared, through a numeric `width`, to be as small as an icon target. A
+ * component that draws one cannot be seen into.
+ */
+export function leadingIsPicture(node: ReactNode, depth = 0): boolean {
+  if (depth > 5) return false;
+  if (Array.isArray(node)) return node.some((child) => leadingIsPicture(child, depth + 1));
+  if (!isValidElement(node) || typeof node.type !== "string" || node.type === "svg") return false;
+  const { width, children } = node.props as { width?: number | string; children?: ReactNode };
+  if (/^(img|video|canvas)$/.test(node.type)) return !(Number(width) <= ICON_TARGET_PX);
+  return leadingIsPicture(children, depth + 1);
+}
+
 /**
  * True when row actions are only icon-sized ones: `IconButton`s, alone or in
- * wrappers (a cluster, `Tooltip`, a menu's `trigger`). A label anywhere, or
- * anything unrecognized, counts as wide. Component identity, not names, which
+ * wrappers (a cluster, `Tooltip`, the `trigger` of an `iconOnly` menu). A
+ * label anywhere, a menu button with its chevron, or anything unrecognized
+ * counts as wide. Component identity, not names, which
  * bundlers change.
  */
 export function actionsAreIcons(node: ReactNode, depth = 0): boolean {
@@ -127,7 +146,13 @@ export function actionsAreIcons(node: ReactNode, depth = 0): boolean {
   if (Array.isArray(node)) return node.every((child) => actionsAreIcons(child, depth + 1));
   if (!isValidElement(node)) return false;
   if (node.type === IconButton || leadingIsGlyph(node)) return true;
-  const { trigger, children } = node.props as { trigger?: ReactNode; children?: ReactNode };
+  const { trigger, children, iconOnly } = node.props as {
+    trigger?: ReactNode;
+    children?: ReactNode;
+    iconOnly?: boolean;
+  };
+  // Not `iconOnly`, the menu button is a labeled one with a chevron.
+  if (node.type === DropdownMenu && !iconOnly) return false;
   const inner = trigger ?? children;
   return inner != null && actionsAreIcons(inner, depth + 1);
 }

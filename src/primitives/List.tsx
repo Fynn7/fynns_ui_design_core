@@ -10,6 +10,7 @@ import {
 import {
   actionsAreIcons,
   leadingIsGlyph,
+  leadingIsPicture,
   partitionCatalogTrailing,
   type CatalogTrailingMetaAlign,
 } from "./catalogRowGeometry";
@@ -408,7 +409,12 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
           (leadingIsGlyph(leading)
             ? "fynns-list-item-host--wrap-glyph"
             : "fynns-list-item-host--wrap-figure"),
+        wrap && leadingIsPicture(leading) && "fynns-list-item-host--wrap-lead-wide",
         wrap && chromeTrailing != null && "fynns-list-item-host--wrap-chrome",
+        wrap &&
+          !isBlank(chromeTrailing) &&
+          !actionsAreIcons(chromeTrailing) &&
+          "fynns-list-item-host--wrap-chrome-wide",
         wrap && !actionsAreIcons(partition.endAction) && "fynns-list-item-host--wrap-wide",
         hostStateClass,
         endTrailing != null && "fynns-list-item-host--with-end",

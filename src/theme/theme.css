@@ -452,6 +452,7 @@
   --fynns-list-wrap-pad-inline: var(--fynns-space-md);
   --fynns-list-wrap-meta-max: 40%;
   --fynns-list-wrap-wide-room: 12rem;
+  --fynns-list-wrap-wide-lead: 6rem;
   --fynns-list-height-1: 3.5rem;
   --fynns-list-height-2: 3.5rem;
   --fynns-list-height-3: 5.5rem;

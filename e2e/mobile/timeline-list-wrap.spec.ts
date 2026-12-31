@@ -235,6 +235,8 @@ async function listFaults(page: Page, scope: string): Promise<string[]> {
       const name = `row ${index} ${content.textContent!.slice(0, 12)}`;
       const share = box.width / host.getBoundingClientRect().width;
       if (share < 0.5) faults.push(`${name}: title ${Math.round(share * 100)}%`);
+      const leading = host.querySelector(".fynns-list-item-leading")?.getBoundingClientRect();
+      if (leading && leading.bottom <= box.top + 1) faults.push(`${name}: leading above the title`);
       const meta = host.querySelector(".fynns-list-item-trailing--meta .fynns-list-item-trailing-text");
       if (!meta) continue;
       const lines = (el: Element) => {
@@ -291,6 +293,22 @@ async function mountLab(page: Page, kind: "timeline" | "list", align?: "start"):
           value: "am",
           onChange: () => {},
           options: [{ value: "am", label: "上午送达" }],
+        });
+      // A menu button that is not `iconOnly`: labeled-button chrome with a chevron.
+      const menu = () =>
+        h(
+          ui.DropdownMenu,
+          { ariaLabel: "more", trigger: h(ui.MoreHorizontalIcon) },
+          h(ui.DropdownMenuItem, { onSelect: () => {} }, "打开"),
+        );
+      const picture = () =>
+        h("img", {
+          width: 96,
+          height: 64,
+          alt: "",
+          src: `data:image/svg+xml,${encodeURIComponent(
+            "<svg xmlns='http://www.w3.org/2000/svg' width='96' height='64'><rect width='96' height='64' fill='teal'/></svg>",
+          )}`,
         });
       const step = (key: string, props: object) =>
         h(ui.TimelineItem, { key, headline: cjk, status: "upcoming", ...props });
@@ -353,6 +371,25 @@ async function mountLab(page: Page, kind: "timeline" | "list", align?: "start"):
               row("tips", {
                 headline: h(ui.Tooltip, { content: "t" }, h("span", null, cjk)),
                 supportingText: h(ui.OverflowTip, { content: cjk }, cjk),
+              }),
+              row("words", { trailing: h("span", null, "需要签字确认") }),
+              row("words-date", {
+                trailingSupportingText: "6月9日",
+                trailing: h("span", null, "需要签字确认"),
+                onClick: () => {},
+              }),
+              row("picture", { leading: picture(), trailingSupportingText: "6月9日" }),
+              row("picture-icon", { leading: picture(), trailing: icon("l"), onClick: () => {} }),
+              row("picture-chevron", {
+                leading: picture(),
+                trailingSupportingText: "6月9日",
+                trailing: h(ui.ChevronRightIcon),
+              }),
+              row("menu", { trailingSupportingText: "6月9日", trailing: menu() }),
+              row("menu-folder", {
+                leading: h(ui.FolderOpenIcon),
+                trailingSupportingText: "6月9日",
+                trailing: menu(),
               }),
               row("fits", { headline: "样品盒", trailing: button("约时间"), onClick: () => {} }),
             ]);
