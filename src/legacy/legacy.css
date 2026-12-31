@@ -17739,12 +17739,26 @@ a.fynns-chat-activity-artifact:hover {
   background: var(--fynns-color-surface-2);
   touch-action: none;
 }
-.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action:disabled {
-  opacity: 1;
+.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action[aria-disabled="true"] {
+  border-color: var(--fynns-color-border-strong);
+  background: var(--fynns-color-surface-2);
+  box-shadow: var(--fynns-shadow-sm);
+  cursor: not-allowed;
 }
 
-.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action:disabled > * {
+.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action[aria-disabled="true"]::before {
+  opacity: 0;
+}
+
+.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action[aria-disabled="true"] > * {
   opacity: 0.45;
+}
+
+@media (forced-colors: active) {
+  .fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
 }
 .fynns-image-viewer-full-heading {
   display: flex;

@@ -1,4 +1,4 @@
-import { act, createElement, StrictMode } from "react";
+import { act, createElement, StrictMode, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConfirmDialog } from "./Dialog";
@@ -102,10 +102,40 @@ describe('ImageViewer layout="fullscreen"', () => {
     expect(onIndexChange.mock.calls).toEqual([[2], [0], [2], [0]]);
   });
 
-  it("disables the pager at the ends", () => {
-    render({ index: 3 });
-    expect(button("Next image").disabled).toBe(true);
-    expect(button("Previous image").disabled).toBe(false);
+  it("marks the pager at an end as disabled and leaves it focusable", () => {
+    const { onIndexChange } = render({ index: 3 });
+    const next = button("Next image");
+    expect(next.getAttribute("aria-disabled")).toBe("true");
+    // Not `disabled`: the browser would take its focus away.
+    expect(next.disabled).toBe(false);
+    expect(button("Previous image").hasAttribute("aria-disabled")).toBe(false);
+    act(() => next.click());
+    expect(onIndexChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps focus on the pager when it reaches the end", () => {
+    const requested: number[] = [];
+    function Owner() {
+      const [index, setIndex] = useState(2);
+      return createElement(ImageViewer, {
+        layout: "fullscreen",
+        images: IMAGES,
+        index,
+        onIndexChange: (next) => {
+          requested.push(next);
+          setIndex(next);
+        },
+        open: true,
+        onOpenChange: () => undefined,
+      });
+    }
+    act(() => root.render(createElement(Owner)));
+    const next = button("Next image");
+    act(() => next.focus());
+    act(() => next.click());
+    act(() => next.click());
+    expect(requested).toEqual([3]);
+    expect(document.activeElement).toBe(next);
   });
 
   it("has no pager for a single image", () => {

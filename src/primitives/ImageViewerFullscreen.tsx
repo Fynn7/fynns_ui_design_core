@@ -273,7 +273,8 @@ function Viewer({
     };
   }, []);
 
-  // A page turn can disable or remove what has focus: keep it in the viewer.
+  // A page turn can remove or disable what has focus (a link in the caption):
+  // keep the focus in the viewer.
   useLayoutEffect(() => {
     const last = focused.current;
     const root = rootRef.current;
@@ -282,10 +283,7 @@ function Viewer({
     const nowhere = now == null || now === document.body;
     const disabled = last.matches(":disabled") && (now === last || nowhere);
     if (!disabled && !(nowhere && !last.isConnected)) return;
-    const pager = disabled
-      ? root.querySelector<HTMLElement>(".fynns-image-viewer-full-bottom button:enabled")
-      : null;
-    (pager ?? root.closest<HTMLElement>('[role="dialog"]'))?.focus();
+    root.closest<HTMLElement>('[role="dialog"]')?.focus();
   });
 
   const counter = total > 0 ? `${activeIndex + 1} / ${total}` : null;
@@ -353,12 +351,14 @@ function Viewer({
           className="fynns-image-viewer-full-bottom"
           data-caption-row={captionRow && image.caption != null ? "own" : undefined}
         >
+          {/* At an end a pager is `aria-disabled`, not `disabled`, which would
+              send its focus, and a held Enter with it, somewhere else. */}
           {total > 1 ? (
             <IconButton
               variant="elevated"
               className="fynns-image-viewer-full-action fynns-image-viewer-full-prev"
               aria-label={previousAriaLabel}
-              disabled={activeIndex === 0}
+              aria-disabled={activeIndex === 0 || undefined}
               onClick={() => move(-1)}
             >
               <ChevronLeftIcon aria-hidden />
@@ -381,7 +381,7 @@ function Viewer({
               variant="elevated"
               className="fynns-image-viewer-full-action fynns-image-viewer-full-next"
               aria-label={nextAriaLabel}
-              disabled={activeIndex >= total - 1}
+              aria-disabled={activeIndex >= total - 1 || undefined}
               onClick={() => move(1)}
             >
               <ChevronRightIcon aria-hidden />

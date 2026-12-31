@@ -165,6 +165,9 @@ for documents and photos; it needs neither switch.
   back to a failed page requests it again. The two neighbouring pages are
   loaded ahead.
 - `index` is yours: if `onIndexChange` is ignored the page springs back.
+- At the first and last page the pager button on that side is
+  `aria-disabled`, not `disabled`: it keeps the focus, so a held `Enter` stops
+  there.
 - Zoom needs the loaded picture, and resets when another picture is shown.
 - Controls clear the safe areas in mobile mode (see above); captions scroll past
   30% of the screen height. Under 30rem wide, a caption that does not fit one

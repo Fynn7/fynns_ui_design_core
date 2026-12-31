@@ -766,23 +766,69 @@ test("quickly repeated arrow keys never leave the screen blank", async ({ page }
 
 /* ---------- focus ---------- */
 
-test("focus stays in the viewer when a page turn takes its element away", async ({ page }) => {
-  await openFixture(page, { images: [A4, A4, A4], captionLink: true });
+test("a held Enter stops at the last picture and the first, and keeps its button", async ({
+  page,
+}) => {
+  await openFixture(page, { images: [A4, A4, A4] });
   const previous = page.getByRole("button", { name: "Previous image" });
   const next = page.getByRole("button", { name: "Next image" });
+  /** One press, then thirteen auto-repeats. */
+  const hold = async () => {
+    for (let i = 0; i < 14; i++) await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+  };
+
   await next.focus();
-  await page.keyboard.press("Enter");
+  await hold();
+  await expect(counter(page)).toHaveText("3 / 3");
+  await expect(next).toBeFocused();
+  await expect(next).toBeDisabled();
   await page.keyboard.press("Enter");
   await expect(counter(page)).toHaveText("3 / 3");
-  await expect(previous).toBeFocused();
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await expect(counter(page)).toHaveText("1 / 3");
-  await expect(next).toBeFocused();
+  expect(await requested(page)).toEqual([1, 2]);
 
+  await previous.focus();
+  await hold();
+  await expect(counter(page)).toHaveText("1 / 3");
+  await expect(previous).toBeFocused();
+  expect(await requested(page)).toEqual([1, 2, 1, 0]);
+});
+
+test("the pager at an end looks disabled, hovered and pressed too", async ({ page }) => {
+  await openFixture(page, { images: [A4, A4] });
+  const previous = page.getByRole("button", { name: "Previous image" });
+  const look = () =>
+    previous.evaluate((el) => {
+      const own = getComputedStyle(el);
+      return {
+        cursor: own.cursor,
+        opacity: own.opacity,
+        background: own.backgroundColor,
+        border: own.borderTopColor,
+        shadow: own.boxShadow,
+        color: own.color,
+        layer: getComputedStyle(el, "::before").opacity,
+        glyph: getComputedStyle(el.firstElementChild!).opacity,
+      };
+    });
+  await settled(page);
+  const resting = await look();
+  expect(resting).toMatchObject({ cursor: "not-allowed", opacity: "1", layer: "0", glyph: "0.45" });
+  const box = (await previous.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await settled(page);
+  expect(await look()).toEqual(resting);
+  await page.mouse.down();
+  await settled(page);
+  expect(await look()).toEqual(resting);
+  await page.mouse.up();
+});
+
+test("focus stays in the viewer when a page turn takes its element away", async ({ page }) => {
+  await openFixture(page, { images: [A4, A4], captionLink: true });
   await page.getByRole("link", { name: "the packing list" }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(counter(page)).toHaveText("2 / 3");
+  await expect(counter(page)).toHaveText("2 / 2");
   await expect(viewer(page)).toBeFocused();
 });
 
