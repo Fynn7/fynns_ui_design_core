@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { CheckIcon } from "./icons";
+import { useKeepInView } from "./internal/useKeepInView";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
 import { Tooltip, type TooltipSide } from "./Tooltip";
 
@@ -72,10 +73,12 @@ export type ToggleGroupProps<V extends string> =
  * hidden` clips that translate so it cannot bleed into the neighbor segment).
  * When the **label itself** is a mark glyph (SyncSideFilter C/O), pass
  * `showCheck={false}` — do not reserve an empty leading slot beside the mark.
- * Narrow hosts, content-sized or `fullWidth`: the group stops at the host
+ * Narrow desktop hosts, content-sized or `fullWidth`: the group stops at the host
  * width, segments shrink with their equal columns and labels ellipsize with a
  * Tooltip (`tip` replaces it when set) — still prefer **short** visible labels;
  * for many or long options use `ChipSet` + filter `Chip`, or `Select`.
+ * On the mobile platform no segment is narrower than its label: a group too
+ * long for its host scrolls sideways and keeps the selected segment in view.
  *
  * Default: single-select (`radiogroup` / `radio`, arrows select).
  * `multiple`: multi-select (`group` / `aria-pressed`, Space toggles, arrows
@@ -101,6 +104,14 @@ export function ToggleGroup<V extends string>({
   multiple = false,
 }: ToggleGroupProps<V>) {
   const baseId = useId();
+  const groupRef = useRef<HTMLDivElement>(null);
+  // Multi-select: only on mount and option changes, so toggling a segment never
+  // scrolls back to an earlier selected one.
+  useKeepInView(
+    groupRef,
+    '[aria-checked="true"], [aria-pressed="true"]',
+    multiple ? options.length : `${options.length}:${value as V}`,
+  );
   const enabled = options
     .map((o, i) => ({ o, i }))
     .filter(({ o }) => !o.disabled);
@@ -191,6 +202,7 @@ export function ToggleGroup<V extends string>({
 
   return (
     <div
+      ref={groupRef}
       className={[
         "fynns-toggle-group",
         fullWidth ? "fynns-toggle-group--full" : "",

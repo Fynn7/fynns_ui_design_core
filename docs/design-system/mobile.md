@@ -93,8 +93,11 @@ applyFynnsPlatform("mobile", { root: frame.contentDocument!.documentElement });
 - Tabs scroll sideways instead of squeezing, also next to another control, and
   keep the current tab in view unless the user has scrolled away from it. Tabs
   in TopAppBar `trailing` take at most half the screen.
-- ToggleGroup segments are at least 44px wide; a group too long for its host
-  scrolls sideways.
+- ToggleGroup segments are at least 44px wide and never narrower than their
+  label; columns stay equal while they fit. A group too long for its host
+  scrolls sideways and keeps the selected segment in view. In a `ControlRow`
+  it scrolls inside the control column. A wrapper of your own that is a flex or
+  grid item needs `min-width: 0`, or it widens with the group.
 - Pagination wraps onto more lines instead of leaving the screen.
 - ChatComposer fits a host narrower than its 20rem floor, and its action row
   wraps, so Send stays visible.

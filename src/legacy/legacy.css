@@ -18093,7 +18093,7 @@ a.fynns-chat-activity-artifact:hover {
   height: calc(var(--fynns-segmented-height-compact) + 2 * var(--fynns-segmented-outline));
 }
 :root[data-fynns-platform="mobile"] .fynns-toggle-group {
-  grid-auto-columns: minmax(2.75rem, 1fr);
+  grid-auto-columns: minmax(max-content, 1fr);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -18102,6 +18102,12 @@ a.fynns-chat-activity-artifact:hover {
 
 :root[data-fynns-platform="mobile"] .fynns-toggle-group::-webkit-scrollbar {
   display: none;
+}
+:root[data-fynns-platform="mobile"] .fynns-toggle-group__segment {
+  min-width: 2.75rem;
+}
+:root[data-fynns-platform="mobile"] .fynns-control-row__controls[data-fynns-has~="h1edfqss"] {
+  max-width: 100%;
 }
 :root[data-fynns-platform="mobile"] .fynns-pagination-list {
   flex-wrap: wrap;

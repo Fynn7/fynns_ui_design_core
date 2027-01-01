@@ -145,4 +145,5 @@ export const HAS_ENTRIES: readonly HasEntry[] = [
   {"id":"hep7c2a","scopes":[".fynns-tooltip-trigger"],"branches":[["",".fynns-chat-composer-toggle",".fynns-chat-composer-toggle"]]},
   {"id":"h1y3flot","scopes":[".fynns-menu-root"],"branches":[["",".fynns-menu-trigger-label",".fynns-menu-trigger-label"]]},
   {"id":"h1h9h5gs","scopes":[".fynns-field-shell--sm"],"branches":[["",".fynns-btn",".fynns-btn"]]},
+  {"id":"h1edfqss","scopes":[".fynns-control-row__controls"],"branches":[[">",".fynns-toggle-group","> .fynns-toggle-group"]]},
 ];

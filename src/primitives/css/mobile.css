@@ -303,9 +303,12 @@
   height: calc(var(--fynns-segmented-height-compact) + 2 * var(--fynns-segmented-outline));
 }
 
-/* Icon-only segments; a group too long for its host scrolls sideways. */
+/*
+ * Columns stay equal while every label fits; a column is never narrower than its
+ * content, so a group too long for its host scrolls sideways.
+ */
 :root[data-fynns-platform="mobile"] .fynns-toggle-group {
-  grid-auto-columns: minmax(2.75rem, 1fr);
+  grid-auto-columns: minmax(max-content, 1fr);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -314,6 +317,16 @@
 
 :root[data-fynns-platform="mobile"] .fynns-toggle-group::-webkit-scrollbar {
   display: none;
+}
+
+/* Icon-only segments are narrower than a touch target by content alone. */
+:root[data-fynns-platform="mobile"] .fynns-toggle-group__segment {
+  min-width: 2.75rem;
+}
+
+/* A ControlRow sizes its controls to content: hold them to the row. */
+:root[data-fynns-platform="mobile"] .fynns-control-row__controls:has(> .fynns-toggle-group) {
+  max-width: 100%;
 }
 
 /* ---------- Pagination: wrap rather than leave the screen ---------- */
