@@ -60,6 +60,7 @@ export const HAS_ENTRIES: readonly HasEntry[] = [
   {"id":"hep83g4","scopes":[".fynns-tooltip-trigger"],"branches":[["",".fynns-menu-root--match-trigger",".fynns-menu-root--match-trigger"]]},
   {"id":"hfhh5eu","scopes":[".fynns-sheet-body"],"branches":[["+",".fynns-sheet-actions","+ .fynns-sheet-actions"]]},
   {"id":"hjfhi5k","scopes":[".fynns-chat-citation-card-snippet",".fynns-snackbar__message"],"branches":[[">",".fynns-overflow-tip","> .fynns-overflow-tip"]]},
+  {"id":"h8ix7b3","scopes":[".fynns-card-lead"],"branches":[[">",".fynns-card-disclose","> .fynns-card-disclose"]]},
   {"id":"h1cxfmhi","scopes":[".fynns-collapsible"],"branches":[[">",".fynns-collapsible-head","> .fynns-collapsible-head > .fynns-collapsible-trigger:focus-visible"]]},
   {"id":"h14eurdv","scopes":[".fynns-card",".fynns-card-head"],"branches":[["",".fynns-card-actions",".fynns-card-actions .fynns-search-bar[data-expanded=\"true\"]:not(.fynns-select)"]]},
   {"id":"heopw8t","scopes":[".fynns-collapsible",".fynns-collapsible-head"],"branches":[["",".fynns-collapsible-actions",".fynns-collapsible-actions .fynns-search-bar[data-expanded=\"true\"]:not(.fynns-select)"]]},

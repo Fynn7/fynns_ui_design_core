@@ -879,7 +879,7 @@
   --fynns-navdrawer-item-height: 2.75rem;
   --fynns-layout-snackbar-dismiss-size: 2.75rem;
   --fynns-navbar-height: 5.25rem;
-  --fynns-navbar-pad-inline: 0.25rem;
+  --fynns-navbar-pad-inline: 0px;
   --fynns-navbar-indicator-pad-inline: 0;
   --fynns-navbar-indicator-size-labeled: 4.25rem;
   --fynns-navbar-icon-size: 1.5rem;

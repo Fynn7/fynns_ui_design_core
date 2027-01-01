@@ -1091,7 +1091,7 @@
   --fynns-navdrawer-item-height: 2.75rem;
   --fynns-layout-snackbar-dismiss-size: 2.75rem;
   --fynns-navbar-height: 5.25rem;
-  --fynns-navbar-pad-inline: 0.25rem;
+  --fynns-navbar-pad-inline: 0px;
   --fynns-navbar-indicator-pad-inline: 0;
   --fynns-navbar-indicator-size-labeled: 4.25rem;
   --fynns-navbar-icon-size: 1.5rem;
@@ -6250,7 +6250,7 @@ input.fynns-input:focus::-webkit-scrollbar {
   display: flex;
   align-items: center;
   gap: var(--fynns-space-3);
-  flex: 1 1 0;
+  flex: 1 1 calc(2 * var(--fynns-layout-content-inset) + 4rem);
   min-width: 0;
   min-height: calc(var(--fynns-size-icon-target) + 2 * var(--fynns-space-xs));
   padding-block: 0;
@@ -6258,6 +6258,13 @@ input.fynns-input:focus::-webkit-scrollbar {
   padding-inline-end: var(--fynns-layout-content-inset);
   color: var(--fynns-color-text);
   text-align: left;
+}
+.fynns-collapsible-trigger,
+.fynns-card-lead[data-fynns-has~="h8ix7b3"] {
+  flex-basis: calc(
+    2 * var(--fynns-layout-content-inset) + var(--fynns-size-icon) +
+      var(--fynns-space-3) + 4rem
+  );
 }
 
 .fynns-collapsible-trigger {
