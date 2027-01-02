@@ -1,19 +1,23 @@
 import {
+  createContext,
   forwardRef,
+  useContext,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   type ReactNode,
   type Ref,
 } from "react";
 import {
+  actionsAreIcons,
+  leadingIsGlyph,
+  leadingIsPicture,
   partitionCatalogTrailing,
   type CatalogTrailingMetaAlign,
 } from "./catalogRowGeometry";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { isBlank } from "./internal/isBlank";
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type ListTrailingMetaAlign = CatalogTrailingMetaAlign;
 
@@ -30,7 +34,17 @@ export type ListProps = HTMLAttributes<HTMLUListElement> & {
    * (`start`) vs Applications-style status+delete (default).
    */
   trailingMetaAlign?: ListTrailingMetaAlign;
+  /**
+   * Rows grow instead of ellipsizing: overline, headline, supporting and
+   * trailing text wrap, and the side insets shrink. Trailing text sits level
+   * with the first line, or under the title when both do not fit; end actions
+   * take their own line where the title would get under half the row. Row
+   * minimum height is unchanged. For narrow screens. Default false.
+   */
+  wrap?: boolean;
 };
+
+const ListWrapContext = createContext(false);
 
 /**
  * M3 content List — vertical index of text / images for main content,
@@ -52,16 +66,19 @@ export type ListProps = HTMLAttributes<HTMLUListElement> & {
  * @see https://m3.material.io/components/lists/overview
  */
 export const List = forwardRef<HTMLUListElement, ListProps>(function List(
-  { className, trailingMetaAlign, ...rest },
+  { className, trailingMetaAlign, wrap = false, ...rest },
   ref,
 ) {
   return (
-    <ul
-      {...rest}
-      ref={ref}
-      data-trailing-meta-align={trailingMetaAlign || undefined}
-      className={join("fynns-list", className)}
-    />
+    <ListWrapContext.Provider value={wrap}>
+      <ul
+        {...rest}
+        {...(wrap ? { "data-wrap": "true" } : null)}
+        ref={ref}
+        data-trailing-meta-align={trailingMetaAlign || undefined}
+        className={join("fynns-list", className)}
+      />
+    </ListWrapContext.Provider>
   );
 });
 
@@ -199,6 +216,7 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
   },
   ref,
 ) {
+  const wrap = useContext(ListWrapContext);
   const lines = resolveLines(linesProp, overline, supportingText);
   const interactive = interactiveProp ?? onClick != null;
   const detailOpen =
@@ -210,6 +228,8 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
     selected && "fynns-list-item--selected",
     interactive && "fynns-list-item--interactive",
     disabled && "fynns-list-item--disabled",
+    wrap && "fynns-list-item--wrap",
+    wrap && overline != null && "fynns-list-item--overline",
     className,
   );
 
@@ -218,10 +238,11 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
       <span className="fynns-list-item-leading">{leading}</span>
     ) : null;
 
-  const headlineTip = overflowTipText(headline);
-  const supportingTip = overflowTipText(supportingText);
-  const trailingTextTip = overflowTipText(trailingSupportingText);
-  const overlineTip = overflowTipText(overline);
+  // `wrap` shows the full text, so there is nothing for a tooltip to reveal.
+  const headlineTip = wrap ? null : overflowTipText(headline);
+  const supportingTip = wrap ? null : overflowTipText(supportingText);
+  const trailingTextTip = wrap ? null : overflowTipText(trailingSupportingText);
+  const overlineTip = wrap ? null : overflowTipText(overline);
 
   const contentNode = (
     <span className="fynns-list-item-content">
@@ -253,8 +274,10 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
     </span>
   );
 
+  // `wrap` has no trailing text for an empty or boolean value.
+  const hasMeta = wrap ? !isBlank(trailingSupportingText) : trailingSupportingText != null;
   const metaTrailing =
-    trailingSupportingText != null ? (
+    hasMeta ? (
       <span className="fynns-list-item-trailing-text">
         {trailingTextTip != null ? (
           <OverflowTip content={trailingTextTip}>
@@ -268,8 +291,9 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
 
   const partition = partitionCatalogTrailing({
     trailing,
-    hasTrailingSupportingText: trailingSupportingText != null,
-    pinInspectorMeta: true,
+    hasTrailingSupportingText: hasMeta,
+    // `wrap` keeps end actions in the flow, so the text never has to move there.
+    pinInspectorMeta: !wrap,
   });
   const endMeta = partition.placeMetaInEnd ? metaTrailing : null;
   const rowMeta = partition.placeMetaInRow ? metaTrailing : null;
@@ -281,6 +305,26 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
         {chromeTrailing}
       </span>
     ) : null;
+  // With `wrap`, trailing text shares a column with the title so it can drop
+  // under it; decorative trailing stays at the row end.
+  const body = wrap ? (
+    <>
+      <span className="fynns-list-item-main">
+        {contentNode}
+        {rowMeta != null ? (
+          <span className="fynns-list-item-trailing fynns-list-item-trailing--meta">{rowMeta}</span>
+        ) : null}
+      </span>
+      {chromeTrailing != null ? (
+        <span className="fynns-list-item-trailing">{chromeTrailing}</span>
+      ) : null}
+    </>
+  ) : (
+    <>
+      {contentNode}
+      {innerTrailing}
+    </>
+  );
 
   const endTrailing =
     partition.endAction != null ? (
@@ -306,8 +350,7 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
       onClick={onClick}
     >
       {leadingNode}
-      {contentNode}
-      {innerTrailing}
+      {body}
     </button>
   ) : (
     <div
@@ -318,8 +361,7 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
       aria-expanded={ariaExpanded}
     >
       {leadingNode}
-      {contentNode}
-      {innerTrailing}
+      {body}
     </div>
   );
 
@@ -362,6 +404,19 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
     <li
       className={join(
         "fynns-list-item-host",
+        wrap && "fynns-list-item-host--wrap",
+        wrap &&
+          leading != null &&
+          (leadingIsGlyph(leading)
+            ? "fynns-list-item-host--wrap-glyph"
+            : "fynns-list-item-host--wrap-figure"),
+        wrap && leadingIsPicture(leading) && "fynns-list-item-host--wrap-lead-wide",
+        wrap && chromeTrailing != null && "fynns-list-item-host--wrap-chrome",
+        wrap &&
+          !isBlank(chromeTrailing) &&
+          !actionsAreIcons(chromeTrailing) &&
+          "fynns-list-item-host--wrap-chrome-wide",
+        wrap && !actionsAreIcons(partition.endAction) && "fynns-list-item-host--wrap-wide",
         hostStateClass,
         endTrailing != null && "fynns-list-item-host--with-end",
         hasDetail && "fynns-list-item-host--with-detail",
@@ -374,3 +429,6 @@ export const ListItem = forwardRef<HTMLButtonElement | HTMLDivElement, ListItemP
     </li>
   );
 });
+
+(List as FynnsNamed).fynnsName = "List";
+(ListItem as FynnsNamed).fynnsName = "ListItem";

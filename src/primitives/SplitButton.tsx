@@ -3,6 +3,7 @@ import { Button, type ButtonSize } from "./Button";
 import { DropdownMenu } from "./DropdownMenu";
 import { ChevronDownIcon } from "./icons";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type SplitButtonVariant = "primary" | "tonal" | "default" | "elevated";
 export type SplitButtonSize = ButtonSize;
@@ -133,3 +134,5 @@ export function SplitButton({
     </div>
   );
 }
+
+(SplitButton as FynnsNamed).fynnsName = "SplitButton";

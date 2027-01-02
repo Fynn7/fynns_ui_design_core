@@ -10,6 +10,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useReducer,
   useRef,
   useState,
 } from "react";
@@ -23,6 +24,8 @@ import {
   type ChatActivityStepStatus,
 } from "./chatActivityPolicy";
 import { useStatusTreeOpen } from "./useStatusTreeOpen";
+import { join } from "./internal/join";
+import { prefersReducedMotion } from "./internal/motion";
 
 export type { ChatActivityStepStatus };
 
@@ -103,10 +106,6 @@ export type ChatActivityArtifactProps = Omit<
   href?: string;
 };
 
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
 type ChatActivityStreamValue = {
   streaming: boolean;
   /** Increments each time `streaming` goes false → true so done steps replay the min-busy hold. */
@@ -140,10 +139,18 @@ const ChatActivityStream = createContext<ChatActivityStreamValue>({
   reportHold: () => {},
 });
 
-function childKey(child: ReactNode, index: number): string {
-  return isValidElement(child) && child.key != null
-    ? String(child.key)
-    : String(index);
+/**
+ * One distinct key per child. Steps are compared with the previous paint by key,
+ * so a repeated consumer key would mix up two steps' statuses.
+ */
+function childStepKeys(children: ReactNode[]): string[] {
+  const used = new Map<string, number>();
+  return children.map((child, index) => {
+    const key = isValidElement(child) && child.key != null ? String(child.key) : String(index);
+    const repeat = used.get(key) ?? 0;
+    used.set(key, repeat + 1);
+    return repeat === 0 ? key : `${key}\u0002${repeat}`;
+  });
 }
 
 function childStepStatus(child: ReactNode): ChatActivityStepStatus | undefined {
@@ -168,13 +175,6 @@ function readTokenMs(
     return Math.max(0, (Number.parseFloat(raw) || fallback / 1000) * 1000);
   }
   return fallback;
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
 }
 
 /**
@@ -277,20 +277,27 @@ export function ChatActivityStep({
   enteringRef.current = entering;
   const pendingCompleteRef = useRef(false);
 
+  // A queued step counts as busy so that a batch opens one row at a time: when
+  // the first settles, only the second may leave the queue.
   const busy =
-    !queued &&
-    (holding || completing || (entering && status === "done"));
+    queued || holding || completing || (entering && status === "done");
   const priorBusy =
     stream.priorHolding || stream.priorWillHold || stream.priorWillComplete;
   const waitForPrior = stream.streaming && priorBusy;
 
-  const clearCompleteTimer = () => {
+  // Refs and setters only, so both keep one identity for the step's lifetime
+  // and never re-run the status effect below.
+  const clearCompleteTimer = useCallback(() => {
     if (completeTimerRef.current == null) return;
     window.clearTimeout(completeTimerRef.current);
     completeTimerRef.current = null;
-  };
+  }, []);
 
-  const beginComplete = () => {
+  const { index: streamIndex, reportHold } = stream;
+  const streamIndexRef = useRef(streamIndex);
+  streamIndexRef.current = streamIndex;
+
+  const beginComplete = useCallback(() => {
     setHolding(false);
     seenActiveRef.current = true;
     const ms = readTokenMs(
@@ -303,19 +310,22 @@ export function ChatActivityStep({
       return;
     }
     setCompleting(true);
+    // Report with the decision, not one render later through `busy`: whatever
+    // else re-renders the tree in between would let the next step out early.
+    reportHold(streamIndexRef.current, true);
     clearCompleteTimer();
     completeTimerRef.current = window.setTimeout(() => {
       completeTimerRef.current = null;
       setCompleting(false);
     }, ms);
-  };
+  }, [clearCompleteTimer, reportHold]);
 
   useEffect(() => {
-    stream.reportHold(stream.index, busy);
-    return () => stream.reportHold(stream.index, false);
-  }, [busy, stream.index, stream.reportHold]);
+    reportHold(streamIndex, busy);
+    return () => reportHold(streamIndex, false);
+  }, [busy, streamIndex, reportHold]);
 
-  useEffect(() => () => clearCompleteTimer(), []);
+  useEffect(() => clearCompleteTimer, [clearCompleteTimer]);
 
   useLayoutEffect(() => {
     if (waitForPrior) {
@@ -416,7 +426,6 @@ export function ChatActivityStep({
       setHolding(false);
       return;
     }
-    setHolding(true);
     const holdMs = readTokenMs(
       rootRef.current,
       "--fynns-chatmessage-activity-step-min-busy",
@@ -426,6 +435,8 @@ export function ChatActivityStep({
       beginComplete();
       return () => clearCompleteTimer();
     }
+    setHolding(true);
+    reportHold(streamIndexRef.current, true);
     const id = window.setTimeout(() => {
       beginComplete();
     }, holdMs);
@@ -433,7 +444,7 @@ export function ChatActivityStep({
       window.clearTimeout(id);
       clearCompleteTimer();
     };
-  }, [stream.cycle, status, queued]);
+  }, [stream.cycle, status, queued, beginComplete, clearCompleteTimer, reportHold]);
 
   const visualStatus: ChatActivityStepStatus = holding ? "active" : status;
   const currentDescription =
@@ -635,6 +646,7 @@ export function ChatActivity({
     onOpenChange,
   });
   const [holds, setHolds] = useState<ReadonlySet<number>>(() => new Set());
+  const [, releasePrediction] = useReducer((count: number) => count + 1, 0);
   const prevKeysRef = useRef<Set<string>>(new Set());
   const prevStatusByKeyRef = useRef<Map<string, ChatActivityStepStatus>>(
     new Map(),
@@ -652,9 +664,9 @@ export function ChatActivity({
   }, []);
 
   const childList = Children.toArray(children);
-  const childKeys = childList.map((child, index) => childKey(child, index));
+  const childKeys = childStepKeys(childList);
   const { holdIndices: predictedHold, completeIndices: predictedComplete } =
-    streaming
+    streaming && !prefersReducedMotion()
       ? predictStepSettle({
           keys: childKeys,
           statuses: childList.map(
@@ -668,6 +680,10 @@ export function ChatActivity({
           completeIndices: new Set<number>(),
         };
 
+  // Record every commit, not only when the key list changes: `predictStepSettle`
+  // compares with the *previous paint*. A step that went active → done under an
+  // unchanged key list would otherwise read as "just completed" forever and
+  // leave the next step queued (invisible) with nothing left to release it.
   useLayoutEffect(() => {
     prevKeysRef.current = new Set(childKeys);
     const next = new Map<string, ChatActivityStepStatus>();
@@ -675,7 +691,18 @@ export function ChatActivity({
       next.set(childKeys[index], childStepStatus(child) ?? "done");
     });
     prevStatusByKeyRef.current = next;
-  }, [childKeys.join("\u0001")]);
+  });
+
+  // A prediction covers the one render before steps report for themselves (their
+  // effects run before this one). Render again without it, so that a step which
+  // turned out not to settle cannot keep later ones queued.
+  const predicted = predictedHold.size + predictedComplete.size > 0;
+  useEffect(() => {
+    if (predicted) releasePrediction();
+  });
+
+  /** Step identity as one string — re-observes rows when the list changes. */
+  const childKeySignature = childKeys.join("\u0001");
 
   /*
    * Form-like list rhythm: natural height per open step-row → take max →
@@ -735,7 +762,7 @@ export function ChatActivity({
       root.style.removeProperty("--fynns-chat-activity-step-row-height");
       delete root.dataset.equalMeasuring;
     };
-  }, [isOpen, childKeys.join("\u0001"), streaming]);
+  }, [isOpen, childKeySignature, streaming]);
 
   const labelKey =
     typeof label === "string" || typeof label === "number"

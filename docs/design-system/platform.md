@@ -18,6 +18,9 @@ never unlabeled rail intermediate); overlay → `modal`. Live composed default:
 sandbox **Layout templates** (`#layouts-demo-shell`). Standalone Rail/Bar demos
 on that page are parts — not a desktop greenfield root.
 
+Safe areas, 44px targets and larger text are not tied to a breakpoint: they are
+opt-in switches, described in [Mobile platform](mobile.md).
+
 | Symbol | Platform | Notes |
 | --- | --- | --- |
 | DestinationAppShell | adaptive | Default greenfield; binary drawer/hidden; flat roots only — drill-in → hand-compose ClippedNavShell (`#layouts-demo-drill-in`) |

@@ -1,0 +1,347 @@
+/* Domain: chat — ChatThinking */
+
+.fynns-chat-thinking {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  /* Resolve against the message column, never the (growing) thought body. */
+  align-self: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 0;
+  max-width: 100%;
+  min-width: 0;
+  margin-block-end: var(--fynns-chatmessage-thinking-gap);
+}
+
+.fynns-chat-thinking-row,
+.fynns-chat-thinking-trigger {
+  display: inline-flex;
+  /* Keep the chevron next to the label as the answer/body grows. */
+  align-self: flex-start;
+  width: max-content;
+  align-items: center;
+  gap: var(--fynns-chatmessage-thinking-trigger-gap);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted));
+  font: inherit;
+  font-size: var(--fynns-chatmessage-name-size);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-line-height-snug);
+  text-align: start;
+  transition: color var(--fynns-duration-fast) var(--fynns-ease-out);
+}
+
+.fynns-chat-thinking-trigger {
+  cursor: pointer;
+  border-radius: var(--fynns-radius-22);
+}
+
+.fynns-chat-thinking-trigger:focus {
+  outline: none;
+}
+
+.fynns-chat-thinking-trigger:focus-visible {
+  outline: var(--fynns-focus-ring-width) solid var(--fynns-color-focus);
+  outline-offset: var(--fynns-focus-ring-offset-control);
+}
+
+/* Hover = ink lift only (no state-layer / toolbar wash). */
+.fynns-chat-thinking-trigger:hover {
+  color: var(--fynns-chat-secondary-hover);
+}
+
+.fynns-chat-thinking-leading {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.fynns-chat-thinking-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Entry/lifecycle motion only. Text, counters and clock ticks update in place;
+ * they must not remount this span or restart either animation. */
+.fynns-chat-thinking-label--swap {
+  animation: fynns-chat-thinking-label-swap var(--fynns-duration-base)
+    var(--fynns-ease-emphasized) both;
+}
+
+.fynns-chat-thinking-label--streaming {
+  /* VS Code Copilot / Nuxt / AI Elements modal: muted rest + mid highlight.
+   * Peak is soft accent-into-muted — never full `--fynns-color-text` (reads as
+   * white flash on dark teal). Sweep ≈2s linear (`thinking-shimmer`). */
+  background-image: linear-gradient(
+    90deg,
+    var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted)) 0%,
+    var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted)) 30%,
+    color-mix(
+      in srgb,
+      var(--fynns-chat-thinking-highlight, var(--fynns-color-accent)) 55%,
+      var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted))
+    )
+      50%,
+    var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted)) 70%,
+    var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted)) 100%
+  );
+  background-size: 400% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation:
+    fynns-chat-thinking-label-swap var(--fynns-duration-base)
+      var(--fynns-ease-emphasized) both,
+    fynns-chat-thinking-shimmer var(--fynns-duration-thinking-shimmer) linear
+      infinite;
+  animation-delay: 0s, var(--fynns-duration-base);
+}
+
+.fynns-chat-thinking-chevron {
+  flex-shrink: 0;
+  color: inherit;
+  transition: transform var(--fynns-duration-base) var(--fynns-ease-out);
+}
+
+.fynns-chat-thinking--open > .fynns-chat-thinking-trigger > .fynns-chat-thinking-chevron,
+.fynns-chat-thinking[data-state="open"] > .fynns-chat-thinking-trigger > .fynns-chat-thinking-chevron {
+  transform: rotate(90deg);
+}
+
+.fynns-chat-thinking-body {
+  padding-block: var(--fynns-chatmessage-thinking-body-pad-block);
+  padding-inline: var(--fynns-chatmessage-thinking-body-pad-inline);
+  font-size: var(--fynns-chatmessage-name-size);
+  line-height: var(--fynns-line-height-snug);
+  color: var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Copilot reference anatomy: a quiet root guide, icon rows, and one rounded
+ * branch into each child group. These are decorative nesting guides, not a
+ * ChatActivity rail or an independent timeline. CSS owns all dimensions. */
+.fynns-chat-thinking--structured,
+.fynns-chat-thinking--nested {
+  font-family: var(--fynns-chatmessage-thinking-font);
+  --fynns-chat-thinking-ink: var(--fynns-color-chat-thinking-text);
+  --fynns-chat-thinking-highlight: var(--fynns-color-chat-thinking-heading);
+  --fynns-chat-secondary-hover: var(--fynns-color-chat-thinking-heading);
+}
+
+.fynns-chat-thinking--structured > .fynns-chat-thinking-row,
+.fynns-chat-thinking--structured > .fynns-chat-thinking-trigger,
+.fynns-chat-thinking--nested > .fynns-chat-thinking-row,
+.fynns-chat-thinking--nested > .fynns-chat-thinking-trigger {
+  font-size: var(--fynns-chatmessage-thinking-detail-size);
+  font-weight: var(--fynns-font-weight-regular);
+  line-height: var(--fynns-chatmessage-thinking-detail-line-height);
+  border-radius: 0;
+  min-height: calc(var(--fynns-chatmessage-thinking-detail-size) * var(--fynns-chatmessage-thinking-detail-line-height));
+}
+
+.fynns-chat-thinking--structured[data-thinking-depth="0"] > .fynns-chat-thinking-trigger,
+.fynns-chat-thinking--structured[data-thinking-depth="0"] > .fynns-chat-thinking-row {
+  color: var(--fynns-color-chat-thinking-heading);
+}
+
+.fynns-chat-thinking-body:has(> .fynns-chat-thinking--nested),
+.fynns-chat-thinking--structured > .fynns-expand > .fynns-expand-inner > .fynns-chat-thinking-body,
+.fynns-chat-thinking--nested > .fynns-expand > .fynns-expand-inner > .fynns-chat-thinking-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-chatmessage-thinking-child-gap);
+  padding-block: var(--fynns-chatmessage-thinking-detail-gap) 0;
+  padding-inline: var(--fynns-chatmessage-thinking-detail-indent) 0;
+  font-size: var(--fynns-chatmessage-thinking-detail-size);
+  line-height: var(--fynns-chatmessage-thinking-detail-line-height);
+  white-space: normal;
+  min-width: 0;
+}
+
+.fynns-chat-thinking--structured[data-thinking-depth="0"] > .fynns-expand > .fynns-expand-inner > .fynns-chat-thinking-body {
+  margin-block-start: var(--fynns-chatmessage-thinking-root-gap);
+  margin-inline-start: var(--fynns-chatmessage-thinking-guide-inset);
+  padding-inline-start: var(--fynns-chatmessage-thinking-group-inset);
+  padding-block-start: var(--fynns-chatmessage-thinking-group-top);
+  gap: var(--fynns-chatmessage-thinking-static-gap);
+  border-inline-start: var(--fynns-chatmessage-thinking-connector-stroke) solid var(--fynns-chatmessage-thinking-connector-color);
+}
+
+.fynns-chat-thinking--structured[data-thinking-depth="0"] > .fynns-expand > .fynns-expand-inner > .fynns-chat-thinking-body > .fynns-chat-thinking--open {
+  margin-block-end: calc(var(--fynns-chatmessage-thinking-group-gap) - var(--fynns-chatmessage-thinking-static-gap));
+}
+
+.fynns-chat-thinking--nested {
+  position: relative;
+  margin-block-end: 0;
+}
+
+/* Only the first child connects to its parent's icon center. The 8dp circular
+ * quarter-turn leaves a short straight stem and ends before the child's dot. */
+.fynns-chat-thinking--nested[data-thinking-marker="dot"]:first-child::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline-start: calc(var(--fynns-chatmessage-thinking-icon-size) / 2 - var(--fynns-chatmessage-thinking-detail-indent));
+  inset-block-start: calc(-1 * var(--fynns-chatmessage-thinking-detail-gap));
+  width: var(--fynns-chatmessage-thinking-connector-width);
+  height: calc(var(--fynns-chatmessage-thinking-detail-gap) + var(--fynns-chatmessage-thinking-detail-size) * var(--fynns-chatmessage-thinking-detail-line-height) / 2);
+  border-inline-start: var(--fynns-chatmessage-thinking-connector-stroke) solid var(--fynns-chatmessage-thinking-connector-color);
+  border-block-end: var(--fynns-chatmessage-thinking-connector-stroke) solid var(--fynns-chatmessage-thinking-connector-color);
+  border-end-start-radius: var(--fynns-chatmessage-thinking-connector-radius);
+}
+
+.fynns-chat-thinking--nested > .fynns-chat-thinking-trigger,
+.fynns-chat-thinking--nested > .fynns-chat-thinking-row {
+  gap: var(--fynns-chatmessage-thinking-trigger-gap);
+}
+
+.fynns-chat-thinking--nested .fynns-chat-thinking-leading {
+  width: var(--fynns-chatmessage-thinking-icon-size);
+  height: var(--fynns-chatmessage-thinking-icon-size);
+  flex: 0 0 var(--fynns-chatmessage-thinking-icon-size);
+  margin-inline-end: calc(var(--fynns-chatmessage-thinking-label-inset) - var(--fynns-chatmessage-thinking-icon-size) - var(--fynns-chatmessage-thinking-trigger-gap));
+}
+
+.fynns-chat-thinking-leading > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fynns-chat-thinking-dot {
+  width: var(--fynns-chatmessage-thinking-dot-size);
+  height: var(--fynns-chatmessage-thinking-dot-size);
+  flex: 0 0 var(--fynns-chatmessage-thinking-dot-size);
+  background: var(--fynns-color-chat-thinking-text);
+  border-radius: var(--fynns-radius-pill);
+  margin-inline-end: calc(var(--fynns-chatmessage-thinking-label-inset) - var(--fynns-chatmessage-thinking-dot-size) - var(--fynns-chatmessage-thinking-trigger-gap));
+}
+
+.fynns-chat-thinking[data-thinking-marker="dot"] > .fynns-chat-thinking-trigger,
+.fynns-chat-thinking[data-thinking-marker="dot"] > .fynns-chat-thinking-row {
+  font-weight: var(--fynns-font-weight-semibold);
+}
+
+.fynns-chat-thinking[data-thinking-marker="dot"] > .fynns-expand > .fynns-expand-inner > .fynns-chat-thinking-body {
+  margin-inline-start: var(--fynns-chatmessage-thinking-body-guide-inset);
+  padding-block-start: var(--fynns-chatmessage-thinking-text-top);
+  padding-inline-start: calc(var(--fynns-chatmessage-thinking-label-inset) - var(--fynns-chatmessage-thinking-body-guide-inset) - var(--fynns-chatmessage-thinking-connector-stroke));
+  border-inline-start: var(--fynns-chatmessage-thinking-connector-stroke) solid var(--fynns-chatmessage-thinking-connector-color);
+  font-weight: var(--fynns-font-weight-regular);
+}
+
+.fynns-chat-thinking--structured .fynns-chat-thinking-label { line-height: inherit; }
+.fynns-chat-thinking[data-thinking-depth="1"] > .fynns-chat-thinking-trigger .fynns-chat-thinking-title,
+.fynns-chat-thinking[data-thinking-depth="1"] > .fynns-chat-thinking-row .fynns-chat-thinking-title { color: var(--fynns-color-chat-thinking-heading); }
+.fynns-chat-thinking[data-thinking-marker="dot"] > .fynns-chat-thinking-trigger > .fynns-chat-thinking-chevron { display: none; }
+
+.fynns-chat-thinking-summary {
+  margin-inline-start: var(--fynns-space-xs);
+  color: var(--fynns-color-chat-thinking-text);
+}
+
+.fynns-chat-thinking-label:has(> .fynns-chat-thinking-artifact) {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.fynns-chat-thinking-label:has(> .fynns-chat-thinking-artifact) > .fynns-chat-thinking-title { flex-shrink: 0; }
+
+.fynns-chat-thinking-artifact {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: var(--fynns-chatmessage-thinking-artifact-gap);
+  margin-inline-start: var(--fynns-chatmessage-thinking-artifact-gap);
+  padding: var(--fynns-chatmessage-thinking-artifact-pad-block) var(--fynns-chatmessage-thinking-artifact-pad-inline);
+  border: var(--fynns-chatmessage-thinking-connector-stroke) solid var(--fynns-chatmessage-thinking-connector-color);
+  border-radius: var(--fynns-chatmessage-thinking-artifact-radius);
+  line-height: var(--fynns-chatmessage-thinking-artifact-line-height);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.fynns-chat-thinking-artifact-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--fynns-chatmessage-thinking-icon-size);
+  height: var(--fynns-chatmessage-thinking-icon-size);
+}
+
+.fynns-chat-thinking-artifact-icon > svg { width: 100%; height: 100%; }
+.fynns-chat-thinking-artifact > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.fynns-chat-thinking-text {
+  margin: 0;
+  color: var(--fynns-color-chat-thinking-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fynns-chat-thinking-text > code {
+  font-family: var(--fynns-font-mono);
+  color: var(--fynns-color-chat-thinking-code);
+  background: var(--fynns-color-chat-inline-code-bg);
+  border-radius: var(--fynns-radius-xs);
+  padding: var(--fynns-chatmessage-thinking-inline-code-pad-block) var(--fynns-chatmessage-thinking-inline-code-pad-inline);
+  font-size: inherit;
+  font-weight: var(--fynns-font-weight-semibold);
+}
+
+@keyframes fynns-chat-thinking-mark-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes fynns-chat-thinking-label-swap {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fynns-chat-thinking-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-chat-thinking-label--swap,
+  .fynns-chat-thinking-label--streaming {
+    animation: none;
+    background-image: none;
+    background-clip: border-box;
+    -webkit-background-clip: border-box;
+    -webkit-text-fill-color: var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted));
+    color: var(--fynns-chat-thinking-ink, var(--fynns-color-text-muted));
+  }
+
+  .fynns-chat-thinking-chevron {
+    transition: none;
+  }
+}

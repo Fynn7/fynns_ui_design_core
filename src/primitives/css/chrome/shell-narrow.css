@@ -1,0 +1,101 @@
+/* Domain: chrome — ClippedNavShell / EndAside on narrow viewports */
+
+/*
+ * Narrow viewport (≤56.25rem): destinations stay a **side column** for both
+ * drawer and rail. Do **not** stack a labeled drawer above main as a rem-capped
+ * ribbon (legacy 9rem clip → SearchBar + footer only). DestinationAppShell
+ * stays binary open `drawer` or fully `hidden` — crowding closes destinations
+ * (`onNavCrowded`); never densify to an icon-only rail. Intentional phone
+ * roots may still mount standalone `NavigationRail` via ClippedNavShell.
+ * EndAside still becomes a bottom sheet on this breakpoint.
+ */
+@media (max-width: 56.25rem) {
+  .fynns-clipped-nav-shell[data-nav="drawer"] > .fynns-clipped-nav-shell-body {
+    grid-template-columns: var(--fynns-navdrawer-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .fynns-clipped-nav-shell[data-nav="rail"] > .fynns-clipped-nav-shell-body {
+    grid-template-columns: var(--fynns-navrail-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .fynns-clipped-nav-shell[data-nav="hidden"] > .fynns-clipped-nav-shell-body {
+    grid-template-columns: 0px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .fynns-clipped-nav-shell[data-nav="hidden"]
+    > .fynns-clipped-nav-shell-body
+    > .fynns-clipped-nav-shell-nav
+    .fynns-nav-drawer,
+  .fynns-clipped-nav-shell[data-nav="hidden"]
+    > .fynns-clipped-nav-shell-body
+    > .fynns-clipped-nav-shell-nav
+    .fynns-nav-rail {
+    pointer-events: none;
+    border-inline-end-color: transparent;
+  }
+
+  .fynns-clipped-nav-shell-nav {
+    height: 100%;
+    align-self: stretch;
+  }
+
+  .fynns-clipped-nav-shell-main {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .fynns-clipped-nav-shell-main:has(.fynns-end-aside-track) {
+    position: relative;
+  }
+
+  .fynns-end-aside-track {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: auto;
+    bottom: 0;
+    z-index: 3;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: var(--fynns-layout-end-aside-sheet-height);
+    max-height: min(
+      var(--fynns-layout-end-aside-sheet-max-height),
+      var(--fynns-layout-end-aside-sheet-viewport-max-height)
+    );
+    overflow: hidden;
+    box-shadow: var(--fynns-shadow-md);
+    transition:
+      max-height var(--fynns-duration-flyout) var(--fynns-ease-emphasized),
+      box-shadow var(--fynns-duration-fast) var(--fynns-ease-emphasized);
+  }
+
+  .fynns-end-aside {
+    border-inline-start: none;
+    border-block-start: var(--fynns-border-hairline) solid var(--fynns-color-outline-subtle);
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .fynns-end-aside-track .fynns-end-aside > *:not(.fynns-end-aside-resize) {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .fynns-end-aside-resize {
+    display: none;
+  }
+
+  .fynns-end-aside-track[data-state="closing"] {
+    width: 100%;
+    max-width: none;
+    max-height: 0;
+    box-shadow: var(--fynns-shadow-none);
+    transition:
+      max-height var(--fynns-duration-flyout) var(--fynns-ease-emphasized),
+      box-shadow var(--fynns-duration-fast) var(--fynns-ease-emphasized);
+  }
+}

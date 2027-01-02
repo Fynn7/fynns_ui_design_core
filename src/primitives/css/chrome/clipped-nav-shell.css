@@ -1,0 +1,313 @@
+/* Domain: chrome — ClippedNavShell */
+
+/* ---------- ClippedNavShell (full-bleed top bar + nav | main) ---------- */
+.fynns-clipped-nav-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
+  min-width: 0;
+  /* Clip chrome without creating a scroll container. With hidden, focus /
+   * scrollIntoView can scroll the shell during layout overflow: the sticky
+   * bar stays at the top while nav + main lift away from the bottom edge.
+   * Scrolling belongs to the descendant canvas / drawer body only. */
+  overflow: clip;
+  background: var(--fynns-color-app-bg);
+  color: var(--fynns-color-text);
+}
+
+/* No topBar: body is the only direct child — fill the shell (new-chat landing). */
+.fynns-clipped-nav-shell:has(> .fynns-clipped-nav-shell-body:first-child) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Prefer clipped chrome: surface-1 + hairline under the bar (no crosshair).
+ * Keep radius 0 / no side borders — bar stays flush with the viewport top. */
+.fynns-clipped-nav-shell > .fynns-top-app-bar {
+  background: var(--fynns-color-surface-1);
+  box-shadow: var(--fynns-shadow-none);
+  border: none;
+  border-radius: 0;
+  border-bottom: var(--fynns-border-hairline) solid var(--fynns-color-outline-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.fynns-clipped-nav-shell-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--fynns-navdrawer-width) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  transition: grid-template-columns var(--fynns-duration-flyout) var(--fynns-ease-emphasized);
+}
+
+.fynns-clipped-nav-shell[data-drawer-resizing="true"] > .fynns-clipped-nav-shell-body {
+  transition: none;
+}
+
+.fynns-clipped-nav-shell-resize {
+  position: absolute;
+  z-index: 4;
+  inset-block: 0;
+  inset-inline-start: calc(var(--fynns-navdrawer-width) - 0.1875rem);
+  /* Wide hit target; visible cue is a Cursor-like 2dp muted seam ::before. */
+  width: 0.375rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.fynns-clipped-nav-shell-resize::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  /* Seam sits at the hit-target center (drawer track | main). */
+  inset-inline-start: 50%;
+  width: calc(3 * var(--fynns-border-hairline));
+  transform: translateX(-50%);
+  background: transparent;
+  pointer-events: none;
+}
+
+.fynns-clipped-nav-shell-resize:focus-visible {
+  outline: var(--fynns-focus-ring-width) solid var(--fynns-color-focus);
+  outline-offset: calc(-1 * var(--fynns-focus-ring-width));
+}
+
+/*
+ * Cursor panel-seam hover: ~3px, low-luma teal (not full accent).
+ * Sampled ~rgb(14 36 40) → `--fynns-color-border` (not accent / border-strong).
+ */
+.fynns-clipped-nav-shell-resize:hover::before,
+.fynns-clipped-nav-shell[data-drawer-resizing="true"]
+  > .fynns-clipped-nav-shell-body
+  > .fynns-clipped-nav-shell-resize::before {
+  background: var(--fynns-color-border);
+}
+
+.fynns-clipped-nav-shell[data-nav="rail"] > .fynns-clipped-nav-shell-body {
+  grid-template-columns: var(--fynns-navrail-width) minmax(0, 1fr);
+}
+
+/*
+ * Keep two tracks so width can interpolate (1-track `1fr` cannot morph from
+ * `drawer|rail + main`). Permanent `.fynns-clipped-nav-shell-nav` slot holds
+ * the first track even when empty so main never falls into the 0px column.
+ */
+.fynns-clipped-nav-shell[data-nav="hidden"] > .fynns-clipped-nav-shell-body {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+.fynns-clipped-nav-shell-nav {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/*
+ * In-column Shared Axis X (navKey drill-in) — fixed track width; ~30dp slide +
+ * staggered fade-through. Forward = leftward; back = rightward. Not drawer
+ * enter/exit and not width collapse.
+ */
+.fynns-clipped-nav-shell-nav-axis {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  --fynns-nav-axis-slide: 1.875rem;
+}
+
+.fynns-clipped-nav-shell-nav-axis-layer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  flex: 1 1 auto;
+  /* Opaque layer fill so the incoming surface occludes outgoing text once it
+   * reaches opacity 1 — avoids “ghost catalog under root” if out lags. */
+  background: var(--fynns-color-surface-1);
+}
+
+.fynns-clipped-nav-shell-nav-axis-layer--in {
+  position: relative;
+  /* Incoming on top: as it fades in it covers outgoing even if out opacity
+   * stalls mid-morph (previous out-on-top left a lasting double-image). */
+  z-index: 1;
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: var(--fynns-duration-slow);
+  transition-timing-function: var(--fynns-ease-emphasized);
+}
+
+.fynns-clipped-nav-shell-nav-axis-layer--out {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  /* Outgoing does **not** cross-fade and must not paint even one prepare
+   * frame. Portal overlay Y rails escape axis `overflow: hidden`; a visible
+   * `--out` during double-rAF prepare→run read as a brief dual catalog /
+   * twin Y flash on Back (≥ 0.5.201 — hide on bare `--out`, not only
+   * `--out-run`). Incoming still uses prepare→run for transform commit. */
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+.fynns-clipped-nav-shell-nav-axis[data-direction="forward"]
+  > .fynns-clipped-nav-shell-nav-axis-layer--in {
+  transform: translate3d(var(--fynns-nav-axis-slide), 0, 0);
+}
+
+.fynns-clipped-nav-shell-nav-axis[data-direction="back"]
+  > .fynns-clipped-nav-shell-nav-axis-layer--in {
+  transform: translate3d(calc(-1 * var(--fynns-nav-axis-slide)), 0, 0);
+}
+
+.fynns-clipped-nav-shell-nav-axis[data-direction="forward"]
+  > .fynns-clipped-nav-shell-nav-axis-layer--in-run,
+.fynns-clipped-nav-shell-nav-axis[data-direction="back"]
+  > .fynns-clipped-nav-shell-nav-axis-layer--in-run {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Keep `--out-run` as an explicit alias of the bare `--out` hide (belt +
+ * suspenders if a host ever mounts out without the base opacity rule). */
+.fynns-clipped-nav-shell-nav-axis-layer--out.fynns-clipped-nav-shell-nav-axis-layer--out-run,
+.fynns-clipped-nav-shell-nav-axis[data-direction="forward"]
+  > .fynns-clipped-nav-shell-nav-axis-layer--out-run,
+.fynns-clipped-nav-shell-nav-axis[data-direction="back"]
+  > .fynns-clipped-nav-shell-nav-axis-layer--out-run {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-clipped-nav-shell-nav-axis-layer--in,
+  .fynns-clipped-nav-shell-nav-axis-layer--out {
+    transition: none;
+  }
+}
+
+.fynns-clipped-nav-shell[data-nav="hidden"]
+  > .fynns-clipped-nav-shell-body
+  > .fynns-clipped-nav-shell-nav
+  .fynns-nav-drawer,
+.fynns-clipped-nav-shell[data-nav="hidden"]
+  > .fynns-clipped-nav-shell-body
+  > .fynns-clipped-nav-shell-nav
+  .fynns-nav-rail {
+  pointer-events: none;
+  border-inline-end-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-clipped-nav-shell-body {
+    transition: none;
+  }
+}
+
+/* Permanent destinations clipped under the top bar. */
+.fynns-clipped-nav-shell-nav > .fynns-nav-drawer,
+.fynns-clipped-nav-shell-nav > .fynns-nav-rail,
+.fynns-clipped-nav-shell-nav-axis-layer > .fynns-nav-drawer,
+.fynns-clipped-nav-shell-nav-axis-layer > .fynns-nav-rail {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--fynns-color-surface-1);
+  border-inline-end: var(--fynns-border-hairline) solid var(--fynns-color-outline-subtle);
+}
+
+/*
+ * Column width is owned by the body grid track. Fill the track — strip the
+ * drawer/rail’s own width/min/max so they cannot fight resize or the close morph.
+ */
+.fynns-clipped-nav-shell-nav > .fynns-nav-drawer,
+.fynns-clipped-nav-shell-nav-axis-layer > .fynns-nav-drawer {
+  width: 100%;
+  max-width: none;
+  padding-block-start: 0;
+}
+
+.fynns-clipped-nav-shell-nav > .fynns-nav-drawer .fynns-nav-drawer-body,
+.fynns-clipped-nav-shell-nav-axis-layer > .fynns-nav-drawer .fynns-nav-drawer-body {
+  padding-block-start: var(--fynns-navdrawer-body-pad-block-start);
+}
+
+/*
+ * Tip-fill only for destination rows (Item wrapped in Tooltip). A broad
+ * `.fynns-tooltip-trigger { width: 100% }` also hit IconButton toolbars in
+ * SearchBar/tools hosts — each tip became a full-bleed 32dp strip and
+ * stacked vertically inside column tools (archived sidebar lesson).
+ */
+.fynns-clipped-nav-shell-nav
+  .fynns-nav-drawer
+  .fynns-nav-drawer-body
+  .fynns-tooltip-trigger:has(.fynns-nav-drawer-item) {
+  display: block;
+  width: 100%;
+}
+
+.fynns-clipped-nav-shell-nav > .fynns-nav-rail,
+.fynns-clipped-nav-shell-nav-axis-layer > .fynns-nav-rail {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  align-self: stretch;
+  padding-block-start: var(--fynns-navrail-destinations-pad-block-start);
+}
+
+.fynns-clipped-nav-shell-nav > .fynns-nav-rail .fynns-nav-rail-destinations,
+.fynns-clipped-nav-shell-nav-axis-layer > .fynns-nav-rail .fynns-nav-rail-destinations {
+  flex: 1 1 auto;
+}
+
+.fynns-clipped-nav-shell-nav > .fynns-nav-rail .fynns-tooltip-trigger,
+.fynns-clipped-nav-shell-nav-axis-layer > .fynns-nav-rail .fynns-tooltip-trigger {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.fynns-clipped-nav-shell-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* Drive EndAside overlay when the main track is too narrow for both floors. */
+  container-type: inline-size;
+  container-name: fynns-shell-main;
+}
+
+.fynns-clipped-nav-shell-main > .fynns-busy-region--fill,
+.fynns-clipped-nav-shell-main > .fynns-empty-state--fill,
+.fynns-destination-app-shell-canvas > .fynns-busy-region--fill,
+.fynns-destination-app-shell-canvas > .fynns-empty-state--fill {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}

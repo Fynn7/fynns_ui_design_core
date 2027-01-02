@@ -11,7 +11,7 @@
 src/index.ts          ← 公开 barrel（仅 sandbox 演示过的符号）
         │
         ├── src/theme/       tokens / motionTokens → theme.css；scrollbar、themeMode
-        ├── src/primitives/  React 控件 + css/<domain>.css
+        ├── src/primitives/  React 控件 + css/<domain>.css、css/{chrome,content,chat}/<组件>.css
         ├── src/layout/      溢出与几何辅助（overflowBounds 等）
         └── src/scheduling/  BusyScrim / BusyRegion 所用 busyTask
         │

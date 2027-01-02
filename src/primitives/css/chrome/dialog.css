@@ -1,0 +1,218 @@
+/* Domain: chrome — Dialog head, body, foot; FullscreenDialog body */
+
+/* Basic / confirm: no chrome title-bar strip and **no** head|body divider
+ * (M3 basic dialog is a single surface — do not paint a Card-like hairline).
+ * Outer inline → `--fynns-layout-dialog-inset`. Non-confirm head: block-start
+ * **content-inset** (18dp) so title ink top clearance matches body
+ * `padding-block-end` / trailing primary IconButton bottom clearance on
+ * form Dialogs without a foot (≥ **0.5.280** — was dialog-inset/2 = 12dp).
+ * Confirm head overrides block-start to full dialog-inset. `head + body`
+ * pad-top space-sm (close row already leaves optical space under the title);
+ * foot block-end space-lg (optical under Buttons). Body
+ * block-end / no-head bodies keep content-inset. Never full four-side 24dp
+ * (~88dp). Do not change the optical margin-inline-end on `.fynns-dialog-close`. */
+.fynns-dialog-panel--centered > .fynns-dialog-head {
+  background: transparent;
+  border-bottom: none;
+  padding-inline: var(--fynns-layout-dialog-inset);
+  padding-block-start: var(--fynns-layout-content-inset);
+  padding-block-end: 0;
+  align-items: center;
+}
+
+.fynns-dialog-panel--centered > .fynns-dialog-description {
+  padding: var(--fynns-space-sm) var(--fynns-layout-dialog-inset) 0;
+  font-size: var(--fynns-font-size-sm);
+}
+
+.fynns-dialog-panel--centered > .fynns-dialog-body {
+  padding-block: var(--fynns-layout-content-inset);
+  padding-inline: var(--fynns-layout-dialog-inset);
+}
+
+/* Head height is owned by the 40dp close — title is vertically centered, so
+ * body start only needs a light step (matches description pad), not space-md. */
+.fynns-dialog-panel--centered > .fynns-dialog-head + .fynns-dialog-body {
+  padding-top: var(--fynns-space-sm);
+}
+
+/* Body/description before actions: drop bottom pad so foot owns the outer inset. */
+.fynns-dialog-panel--centered > .fynns-dialog-body:has(+ .fynns-dialog-foot),
+.fynns-dialog-panel--centered
+  > .fynns-dialog-description:has(+ .fynns-dialog-foot) {
+  padding-bottom: 0;
+}
+
+/* Outer optical symmetry with confirm head: title ink sits ~dialog-inset
+ * below the panel top, but action labels sit inside a 40dp Button — equal
+ * `dialog-inset` under the hit box leaves ~12dp extra under the glyphs.
+ * block-end = space-lg (between space-md optical-flush and full dialog-inset). */
+.fynns-dialog-panel--centered > .fynns-dialog-foot {
+  padding-block-start: var(--fynns-space-lg);
+  padding-inline: var(--fynns-layout-dialog-inset);
+  padding-block-end: var(--fynns-space-lg);
+  gap: var(--fynns-layout-action-cluster-gap);
+}
+
+.fynns-dialog-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fynns-space-md);
+  /* Base for FullscreenDialog / non-centered shells. Overlay heads are a
+   * single surface with the body — no Card-like hairline, no surface-head
+   * strip (PR #65 pollution). Centered Dialog overrides padding below. */
+  padding: var(--fynns-layout-content-inset);
+  border-bottom: none;
+  background: transparent;
+}
+
+.fynns-dialog-title {
+  margin: 0;
+  font-size: var(--fynns-font-size-root);
+  font-weight: var(--fynns-font-weight-semibold);
+  line-height: var(--fynns-line-height-snug);
+  color: var(--fynns-color-text);
+}
+
+.fynns-dialog-head-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--fynns-space-15);
+  flex-shrink: 0;
+}
+
+.fynns-dialog-close {
+  line-height: var(--fynns-line-height-tight);
+}
+
+/*
+ * Optical end align: 40dp IconButton sits inside dialog-inset, but the 16dp
+ * CloseIcon ink must share the Switch track’s end edge (not the hover disk).
+ * Same glyph-inset math as ChatComposer: (target − icon) / 2.
+ */
+.fynns-dialog-panel--centered > .fynns-dialog-head .fynns-dialog-close {
+  margin-inline-end: calc(
+    (var(--fynns-size-icon-target) - var(--fynns-size-icon)) / -2
+  );
+}
+
+/* Confirm: start-aligned title (M3 centers only with dialog icon).
+ * Full dialog-inset on block-start so the larger confirm title clears the
+ * panel radius (non-confirm heads use content-inset to match body end). */
+.fynns-dialog-panel--centered > .fynns-dialog-head--confirm {
+  padding-block-start: var(--fynns-layout-dialog-inset);
+}
+
+.fynns-dialog-head--confirm {
+  justify-content: flex-start;
+}
+
+.fynns-dialog-head--confirm .fynns-dialog-title {
+  font-weight: var(--fynns-font-weight-medium);
+  font-size: var(--fynns-font-size-lg);
+}
+
+/* Date/Time picker dialogs: centered title with trailing close. */
+.fynns-dialog-head--centered {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.fynns-dialog-head--centered .fynns-dialog-title {
+  grid-column: 2;
+  text-align: center;
+  font-weight: var(--fynns-font-weight-bold);
+}
+
+.fynns-dialog-head--centered .fynns-dialog-close {
+  grid-column: 3;
+  justify-self: end;
+}
+
+/* Confirm dialog footer: right-aligned Cancel + Confirm buttons. */
+.fynns-dialog-foot {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--fynns-layout-action-cluster-gap);
+  padding: 0 var(--fynns-layout-dialog-inset) var(--fynns-layout-dialog-inset);
+}
+
+.fynns-dialog-description {
+  margin: 0;
+  padding: var(--fynns-space-md) var(--fynns-layout-dialog-inset) 0;
+  font-size: var(--fynns-font-size-form-label);
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-dialog-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  /* Pin x so `overflow-y: auto` does not promote x→auto (CSS overflow pairing)
+     and invent a horizontal scrollbar for wrapping text. */
+  overflow-x: clip;
+  overflow-y: auto;
+  /* Same sibling rhythm as Card / Collapsible body: FieldStack → Checkbox /
+     InlineAlert / actions use unit-stack-gap (16dp). Adjacent FieldStacks keep
+     form-cluster-gap via margin compensation below. */
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-layout-unit-stack-gap);
+  /* FullscreenDialog + other non-centered shells; centered overrides inset. */
+  padding: var(--fynns-layout-content-inset);
+}
+
+/* Direct dialog-body siblings stay content-sized on the **block** axis —
+ * same contract as `.fynns-unit-stack > *` / `.fynns-list > *`. Without this,
+ * height-capped centered panels (`max-height: min(90vh, 48rem)`) flex-shrink
+ * Card / Collapsible shells (`overflow: hidden`) into ~head-height pills
+ * instead of scrolling the body. */
+.fynns-dialog-body > * {
+  flex-shrink: 0;
+}
+
+/*
+ * FullscreenDialog body: stretch **inline** so Card / unit / hub-col stacks
+ * fill the viewport (≥ **0.5.186**). Cross-axis stretch alone is not enough
+ * when a consumer column sizes to max-content / sheet-max. Keep flex-shrink:0
+ * from the rule above so tall Cards still scroll the body.
+ */
+.fynns-dialog--fullscreen > .fynns-dialog-body > * {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+/*
+ * Flush-start (FullscreenDialog — hard): do not pad above the first
+ * ceiling-flush bordered well. Title chrome stays content-inset; the well
+ * frame sits under the head — not an 18dp vacant band. Keep inline /
+ * block-end inset. One unpadded fill wrapper is allowed (the well is still
+ * that host’s first child). Not Card/Collapsible Field* crush; not
+ * chrome="plain" flush (plain ≠ flush still holds inside Card).
+ * Wells: CodeBlock, Surface, .fynns-table-wrap.
+ */
+.fynns-dialog--fullscreen > .fynns-dialog-body:has(
+    > :is(.fynns-code-block, .fynns-surface, .fynns-table-wrap):first-child
+  ),
+.fynns-dialog--fullscreen > .fynns-dialog-body:has(
+    > :first-child
+      > :is(.fynns-code-block, .fynns-surface, .fynns-table-wrap):first-child
+  ) {
+  padding-block-start: 0;
+}
+
+.fynns-dialog--fullscreen
+  > .fynns-dialog-body
+  > :is(.fynns-code-block, .fynns-surface, .fynns-table-wrap):first-child,
+.fynns-dialog--fullscreen
+  > .fynns-dialog-body
+  > :first-child
+  > :is(.fynns-code-block, .fynns-surface, .fynns-table-wrap):first-child {
+  margin-block-start: 0;
+}

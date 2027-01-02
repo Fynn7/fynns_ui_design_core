@@ -65,3 +65,26 @@ for (const theme of ["dark", "light"]) {
     await expect(demo.locator(".fynns-collapsible-actions").getByRole("button", { name: "Review this version" })).toBeVisible();
   });
 }
+
+// The widths where actions only just fit move with the font, so try them all.
+test("the title keeps room at every host width", async ({ page }) => {
+  await resetSandboxSession(page);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await openGlobalsDemo(page, "card");
+  const narrowest = await page.locator("#sandbox-header-actions-responsive").evaluate(async el => {
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const found: Record<string, { title: number; width: number }> = {};
+    for (let width = 240; width <= 1000; width += 2) {
+      (el as HTMLElement).style.width = `${width}px`;
+      await frame();
+      for (const name of ["card", "collapsible"]) {
+        const title = el.querySelector(`.fynns-${name}-title`)!.getBoundingClientRect().width;
+        if (!found[name] || title < found[name].title) found[name] = { title, width };
+      }
+    }
+    return found;
+  });
+  for (const [name, { title, width }] of Object.entries(narrowest)) {
+    expect(title, `${name} title at ${width}`).toBeGreaterThan(48);
+  }
+});

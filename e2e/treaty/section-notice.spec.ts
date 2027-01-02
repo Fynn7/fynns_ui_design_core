@@ -6,6 +6,9 @@ test("section notice supports keyboard details, recovery, dismissal and narrow p
   await page.setViewportSize({ width: 1440, height: 1100 });
   await openGlobalsDemo(page, "section-notice");
   const demo = globalsDemo(page, "section-notice");
+  // The catalog jump focuses the demo host about 300 ms after it appears, which
+  // would take the focus from the button between two key presses.
+  await expect(demo).toBeFocused();
   const notice = demo.locator(".fynns-section-notice").first();
   const disclosure = notice.getByRole("button", { name: /View details|Hide details/ });
   await expect(notice.locator(".fynns-section-notice__details")).toBeHidden();

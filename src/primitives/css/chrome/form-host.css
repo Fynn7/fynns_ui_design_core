@@ -1,0 +1,679 @@
+/* Domain: chrome — ControlRow / ControlStack inside form hosts (Dialog, Card, Surface, Collapsible) */
+
+/*
+ * Form hosts (centered Dialog + Card body + padded Surface + Collapsible
+ * body *direct* ControlStack / ControlBlock): label eats remaining space so
+ * trailing Switch tracks share one end edge. Do **not** use a descendant
+ * `.fynns-collapsible-body .fynns-control-stack` — sandbox Globals wraps
+ * every demo in a category Collapsible and would force toolbar stacks into
+ * Preferences layout. Row recipe (AGENTS): ControlRow label + track-only
+ * Switch. Toolbar / page chrome outside these hosts keep the fixed label
+ * track and the tight `control-stack-gap` (8dp).
+ *
+ * Preference rows use `--fynns-layout-control-stack-form-gap` (12dp /
+ * aliases `space-md`) — between toolbar-tight `control-stack-gap` (8dp)
+ * and sibling-unit `unit-stack-gap` (16dp).
+ */
+.fynns-dialog-panel--centered .fynns-control-stack,
+.fynns-card-body .fynns-control-stack,
+.fynns-surface--padded .fynns-control-stack,
+.fynns-collapsible-body > .fynns-control-stack,
+.fynns-collapsible-body > .fynns-control-block .fynns-control-stack {
+  width: 100%;
+  max-width: 100%;
+  gap: var(--fynns-layout-control-stack-form-gap);
+  /*
+   * Label floor ≥ control-row-label (7.5rem) — never `minmax(0, 1fr)` alone.
+   * Long meta / Button clusters in a bare `max-content` track used to inflate
+   * past the Card and crush the label to ~0–2px (SetupReady “就绪” sliver,
+   * ≥ **0.5.159**). Controls stay shrinkable so path meta ellipsis + end-pack.
+   */
+  grid-template-columns:
+    minmax(var(--fynns-layout-control-row-label), 1fr)
+    repeat(var(--fynns-control-stack-cols, 2), minmax(0, max-content));
+}
+
+.fynns-dialog-panel--centered .fynns-control-row,
+.fynns-card-body .fynns-control-row,
+.fynns-surface--padded .fynns-control-row,
+.fynns-collapsible-body > .fynns-control-row,
+.fynns-collapsible-body > .fynns-control-block > .fynns-control-row {
+  width: 100%;
+  max-width: 100%;
+  /* Same label floor as form-host ControlStack (≥ **0.5.159**). */
+  grid-template-columns:
+    minmax(var(--fynns-layout-control-row-label), 1fr) minmax(0, max-content);
+}
+
+/*
+ * Keep ControlStack subgrid (≥ **0.5.154**): the form-host 2-column ControlRow
+ * rule above must not override `.fynns-control-stack > .fynns-control-row`
+ * `subgrid` — otherwise `columns={N}` cells wrap into the label track
+ * (path / outcome marks misalign).
+ */
+.fynns-dialog-panel--centered .fynns-control-stack > .fynns-control-row,
+.fynns-card-body .fynns-control-stack > .fynns-control-row,
+.fynns-surface--padded .fynns-control-stack > .fynns-control-row,
+.fynns-collapsible-body > .fynns-control-stack > .fynns-control-row,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack
+  > .fynns-control-row {
+  grid-template-columns: subgrid;
+}
+
+/* Without `subgrid` (Chromium < 117): the stack's own tracks, per row. Control
+ * columns are content-sized per row, so only their end edge is shared. */
+@supports not (grid-template-columns: subgrid) {
+  .fynns-dialog-panel--centered .fynns-control-stack > .fynns-control-row,
+  .fynns-card-body .fynns-control-stack > .fynns-control-row,
+  .fynns-surface--padded .fynns-control-stack > .fynns-control-row,
+  .fynns-collapsible-body > .fynns-control-stack > .fynns-control-row,
+  .fynns-collapsible-body
+    > .fynns-control-block
+    .fynns-control-stack
+    > .fynns-control-row {
+    grid-template-columns:
+      minmax(var(--fynns-layout-control-row-label), 1fr)
+      repeat(var(--fynns-control-stack-cols, 2), minmax(0, max-content));
+  }
+}
+
+/* Form-host preference rows share FieldHeader label type (not toolbar caption). */
+.fynns-dialog-panel--centered .fynns-control-row__label,
+.fynns-card-body .fynns-control-row__label,
+.fynns-surface--padded .fynns-control-row__label,
+.fynns-collapsible-body > .fynns-control-row__label,
+.fynns-collapsible-body > .fynns-control-block .fynns-control-row__label {
+  font-size: var(--fynns-font-size-sm);
+  line-height: var(--fynns-line-height-snug);
+  letter-spacing: normal;
+}
+
+/*
+ * Form title text-start (≥ 0.5.58) — FieldHeader + ControlRow labels share
+ * one flush start edge. Select / Input *value* ink stays inset inside the
+ * control shell (capsule + field-pad + hairline) — do **not** pad ControlRow
+ * labels to chase that value column (0.4.138 did; preference / probe rows
+ * then sat ~17dp right of Provider / Model titles). Align title glyphs with
+ * titles; leave value glyphs inside fields.
+ */
+
+.fynns-dialog-panel--centered .fynns-control-row__controls,
+.fynns-card-body .fynns-control-row__controls,
+.fynns-surface--padded .fynns-control-row__controls,
+.fynns-collapsible-body > .fynns-control-row > .fynns-control-row__controls,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-row__controls {
+  min-width: 0;
+  justify-self: end;
+}
+
+.fynns-dialog-panel--centered
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-dialog-panel--centered .fynns-control-stack .fynns-grid > *,
+.fynns-card-body
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-card-body .fynns-control-stack .fynns-grid > *,
+.fynns-surface--padded
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-surface--padded .fynns-control-stack .fynns-grid > *,
+.fynns-collapsible-body
+  > .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-collapsible-body > .fynns-control-stack .fynns-grid > *,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack
+  .fynns-grid
+  > * {
+  min-width: 0;
+  max-width: 100%;
+  /* Subgrid control tracks size to the widest sibling; pack shorter
+     switches / clusters to the shared end edge (Preferences). */
+  justify-self: end;
+}
+
+/*
+ * Form-host ControlRow clusters default to `width: 100%` of the shared
+ * max-content track. Without flex-end, shorter status+InfoHint rows
+ * (OK vs Fail) start-pack and leave the trailing “i” inset from FieldHeader /
+ * Select refresh — Card body trailing icon column breaks (≥ 0.4.136).
+ */
+.fynns-dialog-panel--centered
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-card-body
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-surface--padded
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-collapsible-body
+  > .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster {
+  justify-content: flex-end;
+}
+
+/*
+ * Probe / path / outcome meta (≥ **0.5.154**): form-host end-hug packs unequal
+ * clusters to the trailing edge so path vs status+hint cells do not share a
+ * start column. `controlsAlign="start"` flips packing — subgrid cells align
+ * start-to-start (true value grid). Preference Switch stacks keep default end.
+ *
+ * Also pin a **fixed label track** (toolbar token) — label `1fr` + several
+ * `max-content` control columns would crush “Backend” / “Available” when the
+ * value cells are wide.
+ */
+.fynns-dialog-panel--centered .fynns-control-stack[data-controls-align="start"],
+.fynns-card-body .fynns-control-stack[data-controls-align="start"],
+.fynns-surface--padded .fynns-control-stack[data-controls-align="start"],
+.fynns-collapsible-body > .fynns-control-stack[data-controls-align="start"],
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"] {
+  grid-template-columns:
+    var(--fynns-layout-control-row-label)
+    repeat(var(--fynns-control-stack-cols, 2), minmax(0, max-content));
+}
+
+/* Without `subgrid`, a value grid needs equal tracks to stay a grid. */
+@supports not (grid-template-columns: subgrid) {
+  .fynns-dialog-panel--centered .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row,
+  .fynns-card-body .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row,
+  .fynns-surface--padded .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row,
+  .fynns-collapsible-body
+    > .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row,
+  .fynns-collapsible-body
+    > .fynns-control-block
+    .fynns-control-stack[data-controls-align="start"]
+    > .fynns-control-row {
+    grid-template-columns:
+      var(--fynns-layout-control-row-label)
+      repeat(var(--fynns-control-stack-cols, 2), minmax(0, 1fr));
+  }
+}
+
+.fynns-dialog-panel--centered .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls,
+.fynns-card-body .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls,
+.fynns-surface--padded .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls,
+.fynns-collapsible-body
+  > .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"]
+  .fynns-control-row__controls {
+  justify-self: start;
+}
+
+.fynns-dialog-panel--centered
+  .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-dialog-panel--centered
+  .fynns-control-stack[data-controls-align="start"]
+  .fynns-grid
+  > *,
+.fynns-card-body
+  .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-card-body
+  .fynns-control-stack[data-controls-align="start"]
+  .fynns-grid
+  > *,
+.fynns-surface--padded
+  .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-surface--padded
+  .fynns-control-stack[data-controls-align="start"]
+  .fynns-grid
+  > *,
+.fynns-collapsible-body
+  > .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-collapsible-body
+  > .fynns-control-stack[data-controls-align="start"]
+  .fynns-grid
+  > *,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"]
+  .fynns-grid
+  > * {
+  justify-self: start;
+}
+
+.fynns-dialog-panel--centered
+  .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-card-body
+  .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-surface--padded
+  .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-collapsible-body
+  > .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"]
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster {
+  justify-content: flex-start;
+}
+
+/*
+ * Labeled Button CTAs never start-pack (≥ **0.5.205**).
+ * `controlsAlign="start"` is for probe / path / outcome meta value grids only.
+ * Misplacing an install / service Button under start fixed the label track to
+ * `control-row-label` (no `1fr`) so max-content cells sat under the label with
+ * a dead trailing gutter. When the stack hosts any labeled `.fynns-btn` (not
+ * icon-only), restore the form-host `1fr` label track + end-pack children so
+ * CTAs hug the trailing edge even if the consumer forgot to drop `start`.
+ */
+.fynns-dialog-panel--centered
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  ),
+.fynns-card-body
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  ),
+.fynns-surface--padded
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  ),
+.fynns-collapsible-body
+  > .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  ),
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  ) {
+  grid-template-columns:
+    minmax(var(--fynns-layout-control-row-label), 1fr)
+    repeat(var(--fynns-control-stack-cols, 2), minmax(0, max-content));
+}
+
+.fynns-dialog-panel--centered
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-dialog-panel--centered
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  .fynns-grid
+  > *,
+.fynns-card-body
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-card-body
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  .fynns-grid
+  > *,
+.fynns-surface--padded
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-surface--padded
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  .fynns-grid
+  > *,
+.fynns-collapsible-body
+  > .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-collapsible-body
+  > .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  .fynns-grid
+  > *,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > :not(.fynns-grid),
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  .fynns-grid
+  > * {
+  justify-self: end;
+}
+
+.fynns-dialog-panel--centered
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-card-body
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-surface--padded
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-collapsible-body
+  > .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack[data-controls-align="start"]:has(
+    .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster {
+  justify-content: flex-end;
+}
+
+/*
+ * Narrow Card / EndAside (≥ 0.5.88): labeled Button clusters in ControlRow wrap
+ * inside the shrinkable controls track. IconButton-only catalog strips keep
+ * nowrap end-hug.
+ */
+.fynns-dialog-panel--centered
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-card-body
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-surface--padded
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-collapsible-body
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-dialog-panel--centered
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-card-body
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-surface--padded
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-collapsible-body
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)),
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:has(.fynns-btn:not(.fynns-btn--icon)) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  gap: var(--fynns-layout-action-cluster-gap);
+}
+
+.fynns-dialog-panel--centered
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:not(:has(.fynns-btn:not(.fynns-btn--icon))),
+.fynns-card-body
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:not(:has(.fynns-btn:not(.fynns-btn--icon))),
+.fynns-surface--padded
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:not(:has(.fynns-btn:not(.fynns-btn--icon))),
+.fynns-collapsible-body
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster:not(:has(.fynns-btn:not(.fynns-btn--icon))) {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Empty label → full-width controls band (inspector Card body action rows). */
+.fynns-dialog-panel--centered
+  > .fynns-control-row:has(> .fynns-control-row__label:empty),
+.fynns-card-body > .fynns-control-row:has(> .fynns-control-row__label:empty),
+.fynns-surface--padded
+  > .fynns-control-row:has(> .fynns-control-row__label:empty),
+.fynns-collapsible-body
+  > .fynns-control-row:has(> .fynns-control-row__label:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fynns-dialog-panel--centered
+  > .fynns-control-row:has(> .fynns-control-row__label:empty)
+  > .fynns-control-row__controls,
+.fynns-card-body
+  > .fynns-control-row:has(> .fynns-control-row__label:empty)
+  > .fynns-control-row__controls,
+.fynns-surface--padded
+  > .fynns-control-row:has(> .fynns-control-row__label:empty)
+  > .fynns-control-row__controls,
+.fynns-collapsible-body
+  > .fynns-control-row:has(> .fynns-control-row__label:empty)
+  > .fynns-control-row__controls {
+  grid-column: 1;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 100%;
+}
+
+/*
+ * Form trailing chrome column (≥ 0.4.137) — not “icons only”.
+ * Lone `.fynns-table-meta` (—, OK / Fail without InfoHint) is the same *cell*
+ * as IconButton / InfoHint: fixed trail box, content centered. Content-width
+ * em-dash glued to the end edge leaves a thin glyph under a 32/40dp disk and
+ * reads as a broken column next to Select+refresh. When meta + InfoHint share
+ * a cluster, InfoHint keeps the trail box; meta stays content-width to the left.
+ * Trail size follows the Card’s IconButton/InfoHint size lock (sm →
+ * field-header-action-row-min-height 32dp, else icon-target 40dp).
+ */
+.fynns-dialog-panel--centered,
+.fynns-card-body,
+.fynns-surface--padded,
+.fynns-collapsible-body {
+  --fynns-form-trail-chrome: var(--fynns-size-icon-target);
+}
+
+.fynns-dialog-panel--centered:has(.fynns-btn--sm.fynns-btn--icon),
+.fynns-card-body:has(.fynns-btn--sm.fynns-btn--icon),
+.fynns-surface--padded:has(.fynns-btn--sm.fynns-btn--icon),
+.fynns-collapsible-body:has(.fynns-btn--sm.fynns-btn--icon) {
+  /* IconButton sm = field-header action band (32dp), not bare 2rem */
+  --fynns-form-trail-chrome: var(--fynns-layout-field-header-action-row-min-height);
+}
+
+.fynns-dialog-panel--centered
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster
+  > .fynns-table-meta:only-child,
+.fynns-card-body
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster
+  > .fynns-table-meta:only-child,
+.fynns-surface--padded
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster
+  > .fynns-table-meta:only-child,
+.fynns-collapsible-body
+  > .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster
+  > .fynns-table-meta:only-child,
+.fynns-collapsible-body
+  > .fynns-control-block
+  .fynns-control-stack
+  > .fynns-control-row
+  > .fynns-control-row__controls
+  > .fynns-control-cluster
+  > .fynns-table-meta:only-child {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--fynns-form-trail-chrome);
+  min-height: var(--fynns-form-trail-chrome);
+}
+
+.fynns-dialog-panel--centered .fynns-dialog-body > .fynns-switch {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Dialog body action footers: end-align clusters must wrap inside the clipped
+   scroll host — nowrap + justify-end overflows left and clips the first
+   button when several labeled actions exceed the panel width. */
+.fynns-dialog-body > .fynns-control-cluster--end-align {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Inside ControlRow, size to the track — the row grid (1fr | max-content)
+ * already pins the controls column to the panel end edge. */
+.fynns-dialog-panel--centered .fynns-control-stack .fynns-switch,
+.fynns-dialog-panel--centered .fynns-control-row .fynns-switch {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.fynns-dialog-panel--centered .fynns-switch-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

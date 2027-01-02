@@ -40,6 +40,8 @@ const HOST_ATTR = "data-fynns-overlay-scroll";
 const HOST_ID_ATTR = "data-fynns-scroll-host";
 /** Opt out of vertical-wheel → horizontal pan (`"off"`). Default enabled. */
 const WHEEL_X_ATTR = "data-fynns-wheel-x";
+/** `"off"` while a host's surface is faded out: its portal rail would stay. */
+const RAIL_ATTR = "data-fynns-scroll-rail";
 const BORDER_ATTR = "data-fynns-scroll-border";
 const RAIL_CLASS = "fynns-scroll-rail";
 const THUMB_CLASS = "fynns-scroll-thumb";
@@ -404,6 +406,7 @@ function prefersFineHover(): boolean {
  */
 function shouldPaintOverlayRail(host: HTMLElement): boolean {
   if (typeof document === "undefined") return true;
+  if (host.getAttribute(RAIL_ATTR) === "off") return false;
   if (host.closest(".fynns-clipped-nav-shell-nav-axis")) {
     return false;
   }
@@ -1005,7 +1008,7 @@ function attach(host: HTMLElement) {
     // Re-read fade metrics without observing our own data-fade/rail attributes.
     state.mo.observe(host, {
       childList: true, characterData: true, subtree: true,
-      attributes: true, attributeFilter: ["dir", "style"],
+      attributes: true, attributeFilter: ["dir", "style", RAIL_ATTR],
     });
   }
 

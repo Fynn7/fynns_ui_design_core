@@ -1,0 +1,142 @@
+/* Domain: chrome — Dialog size presets, contained body */
+
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-sm {
+  max-width: min(100%, var(--fynns-layout-dialog-max-width-sm));
+}
+
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-md {
+  max-width: min(100%, var(--fynns-layout-dialog-max-width-md));
+}
+
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-lg {
+  max-width: min(100%, var(--fynns-layout-dialog-max-width-lg));
+}
+
+/* Large, still-inset workspace dialog for code/configuration surfaces. Unlike
+ * FullscreenDialog it keeps centered-dialog radius, scrim margin, and feet. */
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-viewport {
+  width: min(100%, var(--fynns-layout-dialog-viewport-width));
+  max-width: min(100%, var(--fynns-layout-dialog-viewport-width));
+  height: var(--fynns-layout-dialog-viewport-height);
+  max-height: var(--fynns-layout-dialog-viewport-height);
+}
+
+/*
+ * Form-host centered Dialog: stretch panel width to the `size` ceiling when
+ * body hosts FieldStack / FieldBlock / multiline fields / CodeBlock file
+ * editors. `width: max-content` alone shrinks to the M3 min (~280px) while
+ * tall Textarea / editable CodeBlock stacks read as a skinny column — fill to
+ * max-width instead (M3 basic max 560dp via lg). ControlStack-only preference
+ * dialogs keep content-fit width.
+ */
+.fynns-dialog-panel--centered:has(
+  > .fynns-dialog-body
+    :is(
+      .fynns-field-stack,
+      .fynns-field-block,
+      .fynns-textarea,
+      .fynns-otp-input,
+      .fynns-code-block
+    )
+) {
+  width: min(100%, var(--fynns-layout-dialog-max-width));
+}
+
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-sm:has(
+  > .fynns-dialog-body
+    :is(
+      .fynns-field-stack,
+      .fynns-field-block,
+      .fynns-textarea,
+      .fynns-otp-input,
+      .fynns-code-block
+    )
+) {
+  width: min(100%, var(--fynns-layout-dialog-max-width-sm));
+}
+
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-md:has(
+  > .fynns-dialog-body
+    :is(
+      .fynns-field-stack,
+      .fynns-field-block,
+      .fynns-textarea,
+      .fynns-otp-input,
+      .fynns-code-block
+    )
+) {
+  width: min(100%, var(--fynns-layout-dialog-max-width-md));
+}
+
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-lg:has(
+  > .fynns-dialog-body
+    :is(
+      .fynns-field-stack,
+      .fynns-field-block,
+      .fynns-textarea,
+      .fynns-otp-input,
+      .fynns-code-block
+    )
+) {
+  width: min(100%, var(--fynns-layout-dialog-max-width-lg));
+}
+
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-viewport:has(
+  > .fynns-dialog-body
+    :is(
+      .fynns-field-stack,
+      .fynns-field-block,
+      .fynns-textarea,
+      .fynns-otp-input,
+      .fynns-code-block
+    )
+) {
+  width: min(100%, var(--fynns-layout-dialog-viewport-width));
+}
+
+/* A direct CodeBlock is the viewport preset's primary workspace: stretch its
+ * frame and editor into the body's resolved height. Consumers only opt out of
+ * content-driven editor sizing with `autoGrow={false}`; no private host CSS. */
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-viewport
+  > .fynns-dialog-body
+  > .fynns-code-block {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fynns-dialog-panel--centered.fynns-dialog-panel--size-viewport
+  > .fynns-dialog-body
+  > .fynns-code-block--editable
+  .fynns-code-block-input {
+  height: 100%;
+}
+
+.fynns-dialog-panel--centered .fynns-field-stack,
+.fynns-dialog-panel--centered .fynns-field-block,
+.fynns-dialog-panel--centered .fynns-code-block {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  align-self: stretch;
+}
+
+/*
+ * Contained body: never grow a horizontal scrollbar from long Switch /
+ * ControlStack labels. `overflow-y: auto` alone promotes overflow-x to auto
+ * (CSS overflow pairing) — pin overflow-x to clip. Vertical scroll only when
+ * body exceeds the panel max-height.
+ *
+ * ControlStack defaults use `min-width: min-content` so toolbar rows don't
+ * ellipsis; that must lose inside a sized dialog or labels refuse to wrap.
+ */
+.fynns-dialog-panel--centered > .fynns-dialog-body {
+  min-width: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+.fynns-dialog-panel--centered .fynns-control-stack,
+.fynns-dialog-panel--centered .fynns-control-row {
+  width: 100%;
+  max-width: 100%;
+}

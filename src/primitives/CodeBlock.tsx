@@ -20,6 +20,7 @@ import {
   syncScrollEdgeFade,
   syncScrollEdgeFadeOnto,
 } from "./scrollEdgeFade";
+import { measureContentHeight } from "./autoGrowMeasure";
 import {
   highlightCode,
   highlightWithProfile,
@@ -27,6 +28,8 @@ import {
   type CodeSegment,
   type SimpleHighlightProfile,
 } from "./codeHighlight";
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type CodeBlockVariant = "default" | "plain" | "editable";
 
@@ -142,10 +145,6 @@ const PLAIN_WITH_LABEL =
 
 const EMPTY_EDITABLE_LABEL =
   '[fynns] CodeBlock: `variant="editable"` with `label` requires a non-empty string. Omit `label` for reserved-column copy chrome, or pass a real filename/title.';
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 function omitKnownKeys<T extends object>(
   obj: T,
@@ -269,6 +268,8 @@ export function CodeBlock(props: CodeBlockProps) {
   const emittedRef = useRef(editableText);
   const lastNotifiedRef = useRef(editableText);
   const focusedRef = useRef(false);
+  /* True between compositionstart and compositionend (CJK IME). */
+  const composingRef = useRef(false);
   const notifyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onChangeProp = editable ? props.onChange : undefined;
   const valueProp = editable ? props.value : undefined;
@@ -339,7 +340,7 @@ export function CodeBlock(props: CodeBlockProps) {
     pre.scrollLeft = input.scrollLeft;
   };
 
-  const syncEdgeFade = (scrollSource: HTMLElement) => {
+  const syncEdgeFade = useCallback((scrollSource: HTMLElement) => {
     if (showEditorOverlay && highlightRef.current) {
       /* Fade the visible glyph layer only. Masking the transparent caret
          textarea sticks Chromium ::selection while text scrolls (selection
@@ -349,7 +350,7 @@ export function CodeBlock(props: CodeBlockProps) {
     } else {
       syncScrollEdgeFade(scrollSource);
     }
-  };
+  }, [showEditorOverlay]);
 
   /* Opt into overflow auto only when content actually exceeds the host.
      Default CSS keeps overflow hidden so sub-pixel / trailing-newline
@@ -365,6 +366,9 @@ export function CodeBlock(props: CodeBlockProps) {
   useLayoutEffect(() => {
     const el = showEditorOverlay ? inputRef.current : preRef.current;
     if (!el) return;
+    /* The glyph layer this run writes to. On an overlay toggle the ref already
+       points elsewhere by cleanup time. */
+    const highlightEl = highlightRef.current;
 
     let padRaf = 0;
 
@@ -480,12 +484,12 @@ export function CodeBlock(props: CodeBlockProps) {
       ro?.disconnect();
       updateScrollableRef.current = () => {};
       clearScrollEdgeFade(el);
-      if (highlightRef.current) {
-        highlightRef.current.style.paddingInlineEnd = "";
-        clearScrollEdgeFade(highlightRef.current);
+      if (highlightEl) {
+        highlightEl.style.paddingInlineEnd = "";
+        clearScrollEdgeFade(highlightEl);
       }
     };
-  }, [showEditorOverlay, wrap, maxHeightCss]);
+  }, [showEditorOverlay, wrap, maxHeightCss, syncEdgeFade]);
 
   const disabled = editable ? props.disabled : undefined;
   const placeholder = editable ? props.placeholder : undefined;
@@ -523,8 +527,12 @@ export function CodeBlock(props: CodeBlockProps) {
       return;
     }
 
-    el.style.height = "0px";
-    const contentBox = el.scrollHeight + borderY;
+    /* Measure with the collapsed probe, but keep the page where it is: the
+       0px probe shrinks every ancestor scroll range, so the browser clamps
+       their offsets and the page jumped back to the top on every keystroke.
+       An active IME composition skips the probe: collapsing the focused
+       field under the IME cancels the composition. */
+    const contentBox = measureContentHeight(el, borderY, composingRef.current);
     const next = Math.min(Math.max(contentBox, floor), cap);
     el.style.height = `${next}px`;
   }, [autoGrow, rows, showEditorOverlay]);
@@ -588,6 +596,18 @@ export function CodeBlock(props: CodeBlockProps) {
 
   const onInputFocus = () => {
     focusedRef.current = true;
+  };
+
+  /* CJK IME: the field must not be resized while a composition runs — a
+     collapsed probe under the IME cancels the composed text. Measure again
+     once the composition landed. */
+  const onInputCompositionStart = () => {
+    composingRef.current = true;
+  };
+
+  const onInputCompositionEnd = () => {
+    composingRef.current = false;
+    syncEditableHeightRef.current();
   };
 
   const onInputBlur = () => {
@@ -720,6 +740,8 @@ export function CodeBlock(props: CodeBlockProps) {
             onChange={onInputChange}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
+            onCompositionStart={onInputCompositionStart}
+            onCompositionEnd={onInputCompositionEnd}
             onScroll={onInputScroll}
             spellCheck={false}
             autoComplete="off"
@@ -756,3 +778,5 @@ export function CodeBlock(props: CodeBlockProps) {
     </div>
   );
 }
+
+(CodeBlock as FynnsNamed).fynnsName = "CodeBlock";

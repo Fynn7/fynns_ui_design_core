@@ -1,0 +1,88 @@
+/* Domain: content — InlineAlert */
+
+/* ---------- InlineAlert (in-panel severity; not chrome Banner) ---------- */
+/* Soft tonal fill. Icon carries severity; body is on-surface (readable).
+   Pad rhythm shared with Banner strip tokens. Not M3 — maps to Banner / Snackbar. */
+.fynns-inline-alert {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  justify-self: start;
+  gap: var(--fynns-banner-gap);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-block: var(--fynns-banner-pad-block);
+  padding-inline: var(--fynns-banner-pad-inline);
+  border: 0;
+  border-radius: var(--fynns-radius-md);
+  background: transparent;
+  color: var(--fynns-color-text);
+  line-height: var(--fynns-line-height-body);
+  font-size: var(--fynns-font-size-sm);
+}
+
+.fynns-inline-alert__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--fynns-banner-icon-size);
+  height: var(--fynns-banner-icon-size);
+  line-height: 0;
+}
+
+.fynns-inline-alert__icon svg {
+  display: block;
+  width: var(--fynns-banner-icon-size);
+  height: var(--fynns-banner-icon-size);
+}
+
+.fynns-inline-alert__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.fynns-inline-alert__dismiss {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  /* Icon→text stays Banner gap; text→X opens to the 16dp unit rhythm. */
+  margin-inline-start: calc(var(--fynns-layout-unit-stack-gap) - var(--fynns-banner-gap));
+}
+
+.fynns-inline-alert--info {
+  background: color-mix(in srgb, var(--fynns-color-info) 12%, transparent);
+}
+
+.fynns-inline-alert--info .fynns-inline-alert__icon {
+  color: var(--fynns-color-info);
+}
+
+.fynns-inline-alert--success {
+  background: color-mix(in srgb, var(--fynns-color-success) 12%, transparent);
+}
+
+.fynns-inline-alert--success .fynns-inline-alert__icon {
+  color: var(--fynns-color-success);
+}
+
+.fynns-inline-alert--warning {
+  background: color-mix(in srgb, var(--fynns-color-warning) 12%, transparent);
+}
+
+.fynns-inline-alert--warning .fynns-inline-alert__icon {
+  color: var(--fynns-color-warning);
+}
+
+.fynns-inline-alert--error {
+  background: color-mix(in srgb, var(--fynns-color-danger) 12%, transparent);
+}
+
+.fynns-inline-alert--error .fynns-inline-alert__icon {
+  color: var(--fynns-color-danger);
+}

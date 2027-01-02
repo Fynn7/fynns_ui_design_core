@@ -1,4 +1,7 @@
 import { isValidElement, type ReactNode } from "react";
+import { DropdownMenu } from "./DropdownMenu";
+import { IconButton } from "./IconButton";
+import { elementTypeName, type FynnsNamed } from "./internal/elementTypeName";
 
 /**
  * Shared catalog-row geometry for ListItem and TimelineItem.
@@ -12,15 +15,13 @@ import { isValidElement, type ReactNode } from "react";
  * Internal seam — not a public Consumer API.
  */
 
+/** As {@link elementTypeName}, plus DOM tags and a consumer's `forwardRef` render name. */
 function elementName(type: unknown): string {
   if (typeof type === "string") return type;
-  if (typeof type === "function") {
-    const fn = type as { displayName?: string; name?: string };
-    return fn.displayName || fn.name || "";
-  }
+  const own = elementTypeName(type);
+  if (own) return own;
   if (type && typeof type === "object" && "render" in type) {
-    const render = (type as { render?: { displayName?: string; name?: string } }).render;
-    return render?.displayName || render?.name || "";
+    return elementTypeName((type as { render?: unknown }).render);
   }
   return "";
 }
@@ -74,7 +75,7 @@ export function trailingIsRowAction(node: ReactNode, depth = 0): boolean {
 
 /**
  * True when `--with-end` must pin in-flow (Select / labeled Button) instead of
- * IconButton overlay reveal. Mirrors content.css `:has(.fynns-select)` /
+ * IconButton overlay reveal. Mirrors list-item-trailing.css `:has(.fynns-select)` /
  * `.fynns-btn:not(.fynns-btn--icon)`. Used so gap meta
  * (`trailingSupportingText`) can co-locate in the end strip without hiding
  * under IconButton opacity:0 reveal.
@@ -97,13 +98,63 @@ export function trailingIsPinnedInspectorEnd(node: ReactNode, depth = 0): boolea
 
   const name = elementName(node.type);
   if (/^Select$|Select\b/.test(name) && !/IconButton/.test(name)) return true;
-  if (/^Button$|SplitButton/.test(name)) return true;
+  // The library's `Button` never matched by name (bundlers call it `Button2`):
+  // its meta stays in the row and CSS alone pins the strip. Keep it that way.
+  const libraryButton = (node.type as FynnsNamed).fynnsName === "Button";
+  if (!libraryButton && /^Button$|SplitButton/.test(name)) return true;
 
   const children = (node.props as { children?: ReactNode }).children;
   if (children != null) {
     return trailingIsPinnedInspectorEnd(children, depth + 1);
   }
   return false;
+}
+
+/** A leading `<svg>` or `*Icon`, no wider than the list's icon slot. */
+export function leadingIsGlyph(node: ReactNode): boolean {
+  // Bundlers may number a renamed function: `ArchiveIcon2`.
+  return isValidElement(node) && (node.type === "svg" || /Icon\d*$/.test(elementName(node.type)));
+}
+
+/** As wide as `--fynns-size-icon-target`, in px. */
+const ICON_TARGET_PX = 40;
+
+/**
+ * A leading picture (`img`, `video`, `canvas`, also inside DOM wrappers) not
+ * declared, through a numeric `width`, to be as small as an icon target. A
+ * component that draws one cannot be seen into.
+ */
+export function leadingIsPicture(node: ReactNode, depth = 0): boolean {
+  if (depth > 5) return false;
+  if (Array.isArray(node)) return node.some((child) => leadingIsPicture(child, depth + 1));
+  if (!isValidElement(node) || typeof node.type !== "string" || node.type === "svg") return false;
+  const { width, children } = node.props as { width?: number | string; children?: ReactNode };
+  if (/^(img|video|canvas)$/.test(node.type)) return !(Number(width) <= ICON_TARGET_PX);
+  return leadingIsPicture(children, depth + 1);
+}
+
+/**
+ * True when row actions are only icon-sized ones: `IconButton`s, alone or in
+ * wrappers (a cluster, `Tooltip`, the `trigger` of an `iconOnly` menu). A
+ * label anywhere, a menu button with its chevron, or anything unrecognized
+ * counts as wide. Component identity, not names, which
+ * bundlers change.
+ */
+export function actionsAreIcons(node: ReactNode, depth = 0): boolean {
+  if (node == null || typeof node === "boolean") return true;
+  if (depth > 5) return false;
+  if (Array.isArray(node)) return node.every((child) => actionsAreIcons(child, depth + 1));
+  if (!isValidElement(node)) return false;
+  if (node.type === IconButton || leadingIsGlyph(node)) return true;
+  const { trigger, children, iconOnly } = node.props as {
+    trigger?: ReactNode;
+    children?: ReactNode;
+    iconOnly?: boolean;
+  };
+  // Not `iconOnly`, the menu button is a labeled one with a chevron.
+  if (node.type === DropdownMenu && !iconOnly) return false;
+  const inner = trigger ?? children;
+  return inner != null && actionsAreIcons(inner, depth + 1);
 }
 
 /** Shared min-width trailing meta column (`"start"`) for date / timestamp catalogs. */

@@ -1,0 +1,41 @@
+/* Domain: chat — ChatQuestion */
+
+/* ---------- ChatQuestion — chronological in-thread question well ---------- */
+.fynns-chat-question {
+  font-family: var(--fynns-font-ui);
+}
+
+.fynns-chat-question-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.fynns-chat-question-prompt {
+  padding: 0;
+  margin-block-end: var(--fynns-layout-field-label-control-gap);
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-form-label);
+  line-height: var(--fynns-line-height-compact);
+  overflow-wrap: anywhere;
+}
+
+.fynns-chat-question-option {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--fynns-space-xs);
+  overflow-wrap: anywhere;
+}
+
+.fynns-chat-question-description {
+  color: var(--fynns-color-text-muted);
+  font-weight: var(--fynns-font-weight-regular);
+}
+
+.fynns-chat-question-actions {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -125,7 +125,8 @@ export function initialStepMotion(
   }
   const priorBusy = input.priorWillHold || input.priorWillComplete;
   const queued = priorBusy;
-  const holding = input.status === "done" && !priorBusy;
+  const holding =
+    input.status === "done" && !priorBusy && !input.prefersReducedMotion;
   const entering = !queued && !input.prefersReducedMotion;
   return {
     holding,

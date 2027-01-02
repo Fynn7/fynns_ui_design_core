@@ -1,10 +1,9 @@
 # ChatGPT user-message edit UX (parity target)
 
 Authoritative reference for implementing ChatGPT-parity **edit** on
-`Chat` / `ChatMessage`. Visual anatomy for Copy/Edit chrome:
-[`scripts/_focus-verify/chatgpt-user-actions.html`](../scripts/_focus-verify/chatgpt-user-actions.html).
-Edit-surface mock:
-[`scripts/_focus-verify/chatgpt-user-edit.html`](../scripts/_focus-verify/chatgpt-user-edit.html).
+`Chat` / `ChatMessage`. The Copy/Edit anatomy and the edit-surface mock it was
+drawn from (`chatgpt-user-actions.html`, `chatgpt-user-edit.html`) are not in
+the repository.
 
 Sources (2026-08): [assistant-ui ChatGPT clone](https://github.com/assistant-ui/assistant-ui/blob/main/apps/docs/components/examples/chatgpt.tsx)
 (mirrors chatgpt.com), [Editing guide](https://www.assistant-ui.com/docs/guides/editing),

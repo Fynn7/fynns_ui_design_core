@@ -1,0 +1,250 @@
+/* Domain: chat — Chat citations */
+
+/* ---------- Chat citations / source chips ---------- */
+.fynns-chat-citations {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fynns-chatmessage-citation-gap);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.fynns-chat-citations-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fynns-chatmessage-citation-gap);
+  max-width: 100%;
+}
+
+.fynns-chat-citation-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fynns-chatmessage-citation-chip-gap);
+  max-width: 100%;
+  margin: 0;
+  padding-inline: var(--fynns-chatmessage-citation-pad-inline);
+  padding-block: var(--fynns-chatmessage-citation-pad-block);
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-pill);
+  background: var(--fynns-color-surface-1);
+  color: var(--fynns-color-text-muted);
+  font: inherit;
+  font-size: var(--fynns-chatmessage-name-size);
+  font-weight: var(--fynns-font-weight-medium);
+  line-height: var(--fynns-line-height-snug);
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fynns-chat-citation-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fynns-color-text);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-chat-citation-chip:hover::before {
+  opacity: var(--fynns-state-hover);
+}
+
+.fynns-chat-citation-chip:active::before {
+  opacity: var(--fynns-state-pressed);
+}
+
+.fynns-chat-citation-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--fynns-focus-ring-width) var(--fynns-color-accent-ring);
+}
+
+.fynns-chat-citation-favicon,
+.fynns-chat-citation-chip-label {
+  position: relative;
+  z-index: 1;
+}
+
+.fynns-chat-citation-favicon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--fynns-chatmessage-citation-favicon);
+  height: var(--fynns-chatmessage-citation-favicon);
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-chat-citation-favicon img,
+.fynns-chat-citation-favicon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--fynns-radius-2xs);
+}
+
+.fynns-chat-citation-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: var(--fynns-line-height-snug);
+}
+
+.fynns-chat-citation-chip--more {
+  color: var(--fynns-color-text);
+}
+
+.fynns-chat-citations-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-chatmessage-citation-list-gap);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.fynns-chat-citation-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fynns-chatmessage-citation-card-gap);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--fynns-chatmessage-citation-card-pad);
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  /* Chat container floor = user bubble (`radius-22`); never squarer. */
+  border-radius: var(--fynns-radius-22);
+  background: var(--fynns-color-surface-1);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fynns-chat-citation-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fynns-color-text);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-chat-citation-card:hover::before {
+  opacity: var(--fynns-state-hover);
+}
+
+.fynns-chat-citation-card:active::before {
+  opacity: var(--fynns-state-pressed);
+}
+
+.fynns-chat-citation-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--fynns-focus-ring-width) var(--fynns-color-accent-ring);
+}
+
+.fynns-chat-citation-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.fynns-chat-citation-card .fynns-chat-citation-favicon {
+  margin-block-start: 0.125rem;
+}
+
+.fynns-chat-citation-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-space-2xs);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fynns-chat-citation-card-publisher {
+  font-size: var(--fynns-chatmessage-name-size);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text-muted);
+  line-height: var(--fynns-line-height-snug);
+}
+
+.fynns-chat-citation-card-title {
+  font-size: var(--fynns-chatmessage-body-size);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text);
+  line-height: var(--fynns-chatmessage-body-line);
+}
+
+.fynns-chat-citation-card-snippet {
+  font-size: var(--fynns-chatmessage-name-size);
+  color: var(--fynns-color-text-muted);
+  line-height: var(--fynns-line-height-snug);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.fynns-chat-citation-card-snippet:has(> .fynns-overflow-tip) {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.fynns-chat-citation-card-snippet > .fynns-overflow-tip.fynns-tooltip-trigger {
+  display: block;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+}
+
+.fynns-chat-citation-card-snippet .fynns-overflow-tip-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.fynns-chat-citation-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-space-2xs);
+  text-align: start;
+}
+
+.fynns-chat-citation-preview-publisher {
+  font-size: var(--fynns-font-size-xs);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-chat-citation-preview-title {
+  font-size: var(--fynns-font-size-sm);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text);
+}
+
+.fynns-chat-citation-preview-snippet {
+  font-size: var(--fynns-font-size-xs);
+  color: var(--fynns-color-text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}

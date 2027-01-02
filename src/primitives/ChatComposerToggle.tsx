@@ -4,10 +4,8 @@ import {
   type ReactNode,
 } from "react";
 import { BrainIcon } from "./icons";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type ChatComposerToggleProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -90,3 +88,5 @@ export const ChatComposerToggle = forwardRef<
 });
 
 ChatComposerToggle.displayName = "ChatComposerToggle";
+
+(ChatComposerToggle as FynnsNamed).fynnsName = "ChatComposerToggle";

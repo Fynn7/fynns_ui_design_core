@@ -35,6 +35,7 @@ day-to-day consume. Publish / optional Packages bumps:
 | Tokens | [`design-system/tokens.md`](design-system/tokens.md) |
 | Component catalog (Keep set) | [`design-system/catalog.md`](design-system/catalog.md) |
 | Platform targeting | [`design-system/platform.md`](design-system/platform.md) |
+| Mobile platform / large text / safe areas | [`design-system/mobile.md`](design-system/mobile.md) |
 | Content expansion | [`design-system/content-expansion.md`](design-system/content-expansion.md) |
 | Content density | [`design-system/content-density.md`](design-system/content-density.md) |
 | Body / caption / gallery spacing | [`design-system/content-rhythm.md`](design-system/content-rhythm.md) |
@@ -70,6 +71,7 @@ day-to-day consume. Publish / optional Packages bumps:
 | Session sidebar / context menus | `#sandbox-chat-sessions-drawer` / `#layouts-demo-chat-sessions-drawer` |
 | Scoped list selection / Ctrl+A / batch menus | `#sandbox-list-selection` / `#layouts-demo-list-selection` ([contract](../llm/LIST_SELECTION.md)) |
 | Mode drawer catalog load fail | `#sandbox-navdrawer-mode-catalog-fail` / `#layouts-demo-navigation-drawer` |
+| Phone web app (switches, safe areas, wrap, full-screen viewer) | sandbox `?demo=mobile` ([guide](design-system/mobile.md)) |
 | Command chrome proportion | `#command-palette` |
 | Flush-start overlay | `#fullscreen-flush` |
 | Split / Tree / Chart / Table | `#split-pane`, `#tree`, `#chart`, `#table` |

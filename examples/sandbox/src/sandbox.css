@@ -2219,3 +2219,9 @@
   border-inline-start: var(--fynns-border-hairline) solid var(--fynns-color-border);
   background: var(--fynns-color-surface-1);
 }
+
+/* Phone-width column for the `wrap` samples in #list / #timeline. */
+.sandbox-wrap-narrow-host {
+  max-width: 22.5rem;
+  min-width: 0;
+}

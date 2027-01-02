@@ -15,10 +15,8 @@ import {
 import { IconButton } from "./IconButton";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 import { Tooltip } from "./Tooltip";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type CarouselVariant = "hero" | "multi";
 
@@ -101,6 +99,7 @@ export function Carousel({
   const trackRef = useRef<HTMLDivElement>(null);
   const ignoreScrollRef = useRef(false);
   const clearIgnoreTimerRef = useRef(0);
+  const scrollFrameRef = useRef(0);
   const activeRef = useRef(0);
   const slides = collectSlides(children);
   const count = slides.length;
@@ -195,7 +194,6 @@ export function Carousel({
     const track = trackRef.current;
     if (!track || count === 0) return;
 
-    let ticking = false;
     const syncFromScroll = () => {
       if (ignoreScrollRef.current) return;
       const nodes = Array.from(
@@ -231,10 +229,9 @@ export function Carousel({
     };
 
     const onScroll = () => {
-      if (ignoreScrollRef.current || ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
+      if (ignoreScrollRef.current || scrollFrameRef.current) return;
+      scrollFrameRef.current = requestAnimationFrame(() => {
+        scrollFrameRef.current = 0;
         syncFromScroll();
       });
     };
@@ -253,7 +250,12 @@ export function Carousel({
   }, [commit, count]);
 
   useEffect(() => {
-    return () => window.clearTimeout(clearIgnoreTimerRef.current);
+    return () => {
+      window.clearTimeout(clearIgnoreTimerRef.current);
+      // A detached track measures as 0 and would report slide 0 to the parent.
+      cancelAnimationFrame(scrollFrameRef.current);
+      scrollFrameRef.current = 0;
+    };
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -372,3 +374,5 @@ export function Carousel({
     </div>
   );
 }
+
+(Carousel as FynnsNamed).fynnsName = "Carousel";

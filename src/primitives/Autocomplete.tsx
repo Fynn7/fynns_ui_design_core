@@ -12,6 +12,7 @@ import { ChevronDownIcon } from "./icons";
 import { mergeScrollSurfaceClass } from "../theme/scrollbar";
 import { observeInputEllipsisRefresh } from "./inputEllipsis";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import { join } from "./internal/join";
 
 export type AutocompleteOption = {
   value: string;
@@ -35,10 +36,6 @@ export type AutocompleteProps = {
   className?: string;
 };
 
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
 function normalize(option: string | AutocompleteOption): AutocompleteOption {
   return typeof option === "string" ? { value: option } : option;
 }
@@ -48,18 +45,15 @@ function optionLabel(option: AutocompleteOption): string {
 }
 
 /**
- * @deprecated Soft-deprecated ≥ **0.5.236** — still exported and taught on
- * Globals `#autocomplete`, but **strongly discouraged** for new consumer UI.
- * Prefer **`SearchBar`** (`#search-bar`) for type-to-filter, or
- * **`CommandPalette`** for command pickers. Do **not** start new screens on
- * Autocomplete. Failure: CONSUMER_TREATY Select Autocomplete deprecated prefer
- * Menu SearchBar.
- *
- * M3 Autocomplete — filterable text field + docked suggestion list.
+ * M3 Autocomplete — 正文区（表单 / 正文行）可筛选选择器：filterable text
+ * field + docked suggestion list, 表单密度（40dp field-shell），不是 chrome
+ * SearchBar。全局 / 顶栏搜索仍用 `SearchBar`（`#search-bar`），命令式
+ * 点选用 `CommandPalette`，离散选项用 `DropdownMenu`（`#menu`）。
  * Reuses the same SearchBar expand shell as `Select` (field hairline +
  * `.fynns-expand`); form density matches Input (40dp outlined), not chrome
- * SearchBar 56dp. Opens on click / type / ArrowDown (like Select), not on
- * focus alone.
+ * SearchBar. Opens on click / type / ArrowDown (like Select), not on
+ * focus alone. Failure: CONSUMER_TREATY picker region mismatch (new Select
+ * use / chrome SearchBar for form filter).
  */
 export function Autocomplete({
   value,
@@ -187,6 +181,13 @@ export function Autocomplete({
         event.preventDefault();
         setOpen(true);
       }
+      return;
+    }
+    // Here as well as on `document`: a surrounding dialog handles the key first
+    // and must see that this Escape only closes the list.
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
       return;
     }
     if (event.key === "ArrowDown") {

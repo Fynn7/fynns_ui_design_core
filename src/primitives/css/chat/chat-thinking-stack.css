@@ -1,0 +1,36 @@
+/* Domain: chat — Ink shared by ChatThinking / ChatActivity; ChatThinking stack */
+
+/*
+ * ChatThinking / ChatActivity — secondary ink band.
+ * Authentic: VS Code descriptionForeground + hover→foreground; Vercel
+ * muted→foreground; assistant-ui Reasoning panel ≈ foreground/55→/90.
+ * Full `--fynns-color-text` on our dark teal reads as a white flash — keep
+ * soft mixes for hover / active emphasis (no state-layer wash on triggers).
+ */
+.fynns-chat-thinking,
+.fynns-chat-activity {
+  --fynns-chat-secondary-hover: color-mix(
+    in srgb,
+    var(--fynns-color-text) 42%,
+    var(--fynns-color-text-muted)
+  );
+  --fynns-chat-secondary-emphasis: color-mix(
+    in srgb,
+    var(--fynns-color-text) 55%,
+    var(--fynns-color-text-muted)
+  );
+}
+
+/* ---------- ChatThinking — single-block reasoning disclosure ---------- */
+.fynns-chat-thinking-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  gap: var(--fynns-chatmessage-thinking-stack-gap);
+}
+
+.fynns-chat-thinking-stack > .fynns-chat-thinking {
+  margin-block-end: 0;
+}

@@ -1,0 +1,96 @@
+/* Domain: content — Dropzone */
+
+/* ---------- Dropzone ---------- */
+.fynns-dropzone {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: var(--fynns-space-md);
+  padding: var(--fynns-space-xl);
+  border: var(--fynns-border-hairline) dashed var(--fynns-color-border-strong);
+  border-radius: var(--fynns-radius-xl);
+  background: var(--fynns-color-surface-1);
+  color: var(--fynns-color-text);
+  cursor: pointer;
+  transition: background var(--fynns-duration-fast) var(--fynns-ease-standard),
+    border-color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-dropzone:hover:not(.fynns-dropzone--disabled):not(.fynns-dropzone--busy) {
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-text) var(--fynns-state-hover),
+    var(--fynns-color-surface-1)
+  );
+}
+
+.fynns-dropzone--active {
+  border-color: color-mix(
+    in srgb,
+    var(--fynns-color-accent) var(--fynns-focus-border-mix),
+    var(--fynns-color-border-strong)
+  );
+  background: color-mix(
+    in srgb,
+    var(--fynns-color-accent) var(--fynns-state-hover),
+    var(--fynns-color-surface-1)
+  );
+}
+
+.fynns-dropzone--disabled,
+.fynns-dropzone--busy {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.fynns-dropzone-label {
+  font-weight: var(--fynns-font-weight-medium);
+}
+
+.fynns-dropzone-hint {
+  font-size: var(--fynns-font-size-sm);
+  color: var(--fynns-color-text-muted);
+  text-align: center;
+}
+
+.fynns-dropzone-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fynns-space-sm);
+}
+
+.fynns-dropzone-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fynns-space-sm);
+}
+
+.fynns-dropzone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fynns-space-sm);
+}
+
+.fynns-dropzone-progress {
+  width: 100%;
+}
+
+.fynns-dropzone-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

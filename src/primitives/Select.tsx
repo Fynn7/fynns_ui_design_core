@@ -12,9 +12,9 @@ import { ChevronDownIcon } from "./icons";
 import { mergeScrollSurfaceClass } from "../theme/scrollbar";
 import { useFloatingBoxPosition } from "./floatingBox";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
-
-/** Keep in sync with `--fynns-duration-flyout` / DropdownMenu `FLYOUT_TRANSITION_MS`. */
-const FLYOUT_TRANSITION_MS = 160;
+import { join } from "./internal/join";
+import { flyoutExitMs } from "./internal/motion";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type SelectOption = {
   value: string;
@@ -42,22 +42,8 @@ export type SelectProps = {
   trailing?: ReactNode;
 };
 
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
 function normalize(option: string | SelectOption): SelectOption {
   return typeof option === "string" ? { value: option } : option;
-}
-
-function flyoutExitMs(): number {
-  if (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return 0;
-  }
-  return FLYOUT_TRANSITION_MS;
 }
 
 /**
@@ -242,6 +228,13 @@ export function Select({
         event.preventDefault();
         setOpen(true);
       }
+      return;
+    }
+    // Here as well as on `document`: a surrounding dialog handles the key first
+    // and must see that this Escape only closes the list.
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
       return;
     }
     if (event.key === "ArrowDown") {
@@ -444,3 +437,5 @@ export function Select({
     </div>
   );
 }
+
+(Select as FynnsNamed).fynnsName = "Select";

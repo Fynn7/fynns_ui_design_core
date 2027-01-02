@@ -1,6 +1,7 @@
 import { forwardRef, useRef, useState } from "react";
 import { Chip, ChipSet } from "./Chip";
 import { Input, type InputProps } from "./Input";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type TagInputProps = Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "children"> & {
   /** Controlled tag list. Entries are trimmed and deduplicated when added. */
@@ -54,3 +55,5 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
       onBlur={event => { onBlur?.(event); if (!event.defaultPrevented) commit(); }} />
   </div>;
 });
+
+(TagInput as FynnsNamed).fynnsName = "TagInput";

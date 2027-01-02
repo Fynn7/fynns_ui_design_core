@@ -1,4 +1,5 @@
-﻿import type { HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 function clamp01(value: number): number {
   if (Number.isNaN(value)) return 0;
@@ -153,3 +154,6 @@ export function CircularProgress({
     </div>
   );
 }
+
+(LinearProgress as FynnsNamed).fynnsName = "LinearProgress";
+(CircularProgress as FynnsNamed).fynnsName = "CircularProgress";

@@ -1,0 +1,70 @@
+/* Domain: content — EmptyState */
+
+/* ---------- EmptyState ---------- */
+.fynns-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--fynns-space-md);
+  padding: var(--fynns-space-xl) var(--fynns-space-lg);
+  max-width: 24rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.fynns-empty-state--sm {
+  gap: var(--fynns-space-sm);
+  padding: var(--fynns-space-lg) var(--fynns-space-md);
+}
+
+/*
+ * Pane sole zero-result: stretch in a height-resolved flex parent and center
+ * the copy block (BusyRegion fill parity). Host wires flex growth below.
+ */
+.fynns-empty-state--fill {
+  flex: 1 1 auto;
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  margin-inline: 0;
+  justify-content: center;
+}
+
+.fynns-empty-state--fill > .fynns-empty-state-icon,
+.fynns-empty-state--fill > .fynns-empty-state-title,
+.fynns-empty-state--fill > .fynns-empty-state-description,
+.fynns-empty-state--fill > .fynns-empty-state-actions {
+  max-width: 24rem;
+}
+
+.fynns-empty-state-icon {
+  display: inline-flex;
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-empty-state-title {
+  font-size: var(--fynns-font-size-lg);
+  font-weight: var(--fynns-font-weight-medium);
+  color: var(--fynns-color-text);
+}
+
+.fynns-empty-state--sm .fynns-empty-state-title {
+  font-size: var(--fynns-font-size-md);
+}
+
+.fynns-empty-state-description {
+  font-size: var(--fynns-font-size-sm);
+  color: var(--fynns-color-text-muted);
+  line-height: var(--fynns-line-height-body);
+}
+
+.fynns-empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fynns-layout-control-cluster-gap);
+}

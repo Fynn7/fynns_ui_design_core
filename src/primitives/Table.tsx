@@ -12,12 +12,10 @@ import type {
 } from "react";
 import { FieldHint } from "./FieldHint";
 import { OverflowTip } from "./OverflowTip";
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type TableAlign = "start" | "center" | "end";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 export type TableProps = HTMLAttributes<HTMLTableElement> & {
   /** Sticky `<thead>` while the table scrolls. */
@@ -169,3 +167,5 @@ export function TableCaption({ className, ...rest }: TableCaptionProps) {
     <caption {...rest} className={join("fynns-table-caption", className)} />
   );
 }
+
+(Table as FynnsNamed).fynnsName = "Table";

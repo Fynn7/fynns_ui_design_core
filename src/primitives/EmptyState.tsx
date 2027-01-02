@@ -1,4 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type EmptyStateSize = "sm" | "md";
 
@@ -21,10 +23,6 @@ export type EmptyStateProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
    */
   fill?: boolean;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 /**
  * Layout-only empty / zero-result placeholder (icon + title + description +
@@ -67,3 +65,5 @@ export function EmptyState({
     </div>
   );
 }
+
+(EmptyState as FynnsNamed).fynnsName = "EmptyState";

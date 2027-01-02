@@ -1,5 +1,21 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { openGlobalsDemo, resetSandboxSession } from "../helpers/sandbox";
+
+/**
+ * The catalog jump smooth-scrolls only after the category has expanded, so the
+ * button can still move away from under a pointer. Wait for the jump to issue
+ * its scroll (it focuses the demo then) and for the button to hold still.
+ */
+async function stoppedMoving(page: Page, target: Locator) {
+  await expect(page.locator("#globals-demo-info-hint")).toBeFocused();
+  let last = "";
+  await expect.poll(async () => {
+    const now = JSON.stringify(await target.boundingBox());
+    const still = now === last;
+    last = now;
+    return still;
+  }, { intervals: [250] }).toBe(true);
+}
 
 test.beforeEach(async ({ page }) => {
   await resetSandboxSession(page);
@@ -15,6 +31,7 @@ test("completion details retain a circular hover target and keyboard tooltip", a
   expect(glyph?.width).toBe(16);
   expect(glyph?.height).toBe(16);
   const resting = await hint.evaluate(el => getComputedStyle(el).backgroundColor);
+  await stoppedMoving(page, hint);
   await hint.hover();
   await expect.poll(() => hint.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(resting);
   expect(await hint.evaluate(el => getComputedStyle(el).borderRadius)).toBe("50%");

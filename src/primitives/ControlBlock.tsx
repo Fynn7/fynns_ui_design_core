@@ -1,9 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { FieldHint } from "./FieldHint";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 export type ControlBlockProps = HTMLAttributes<HTMLDivElement> & {
   /**

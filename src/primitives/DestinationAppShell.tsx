@@ -15,6 +15,7 @@ import {
 } from "./NavigationDrawer";
 import { TopAppBar } from "./TopAppBar";
 import { Tooltip } from "./Tooltip";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type DestinationAppShellDestination = {
   id: string;
@@ -276,3 +277,5 @@ export const DestinationAppShell = forwardRef<
     </ClippedNavShell>
   );
 });
+
+(DestinationAppShell as FynnsNamed).fynnsName = "DestinationAppShell";

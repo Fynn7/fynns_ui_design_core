@@ -11,6 +11,11 @@
       "summary": "Mandatory greenfield chrome: one canvas editing toolbar, one top-bar document menu, continuous inspector panes, snackbar-first errors and core WorkspaceNoticeStack recovery/motion."
     },
     {
+      "path": "docs/design-system/mobile.md",
+      "role": "mobile",
+      "summary": "Phone web apps: opt-in platform and text-size switches, safe areas, Timeline/List wrap and status, sheet drag, full-screen ImageViewer, old web view entry, limits."
+    },
+    {
       "path": "llm/UI_REWARD_SIGNALS.md",
       "role": "ui-quality-rewards",
       "summary": "10-point evidence rubric for clean, complete, accessible UI; hard violations invalidate acceptance."

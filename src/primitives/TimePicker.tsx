@@ -10,6 +10,8 @@ import {
 import { Button } from "./Button";
 import { DialogFrame } from "./DialogFrame";
 import { CloseIcon } from "./icons";
+import { join } from "./internal/join";
+import { clamp, pad2 } from "./internal/number";
 
 /** Clock time as `HH:mm` (24-hour, local). */
 export type TimeValue = string;
@@ -23,14 +25,6 @@ export type TimePickerLabels = {
   pm?: string;
   periodAria?: string;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
-function pad2(n: number): string {
-  return n < 10 ? `0${n}` : String(n);
-}
 
 /** Format hours (0–23) and minutes (0–59) as `HH:mm`. */
 export function formatTimeValue(hours: number, minutes: number): TimeValue {
@@ -64,10 +58,6 @@ function toDisplay12(hours23: number): { hour12: number; period: "am" | "pm" } {
 function fromDisplay12(hour12: number, period: "am" | "pm"): number {
   if (period === "am") return hour12 === 12 ? 0 : hour12;
   return hour12 === 12 ? 12 : hour12 + 12;
-}
-
-function clamp(n: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, n));
 }
 
 function wrap(n: number, min: number, max: number): number {

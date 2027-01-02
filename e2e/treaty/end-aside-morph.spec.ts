@@ -36,12 +36,19 @@ test(`${SLUG}: track stays mounted and width morphs on close`, async ({
   expect(openWidth, `${SLUG}: open width > 0`).toBeGreaterThan(80);
   await expect(track, `${SLUG}: track still mounted when open`).toHaveCount(1);
 
-  // Sample width concurrently with close — flyout duration is ~160ms.
+  // Sample width from before the click until the track is closed. The flyout
+  // lasts ~160ms, which a busy machine can draw in one frame: play it at a
+  // quarter speed. Without a morph there is still nothing between open and 0.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.25 });
   const samplesPromise = track.evaluate(async (el) => {
     const widths: number[] = [];
-    const end = performance.now() + 350;
+    const end = performance.now() + 10_000;
     while (performance.now() < end) {
-      widths.push(el.getBoundingClientRect().width);
+      const { width } = el.getBoundingClientRect();
+      widths.push(width);
+      if (width < 8) break;
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => resolve());
       });

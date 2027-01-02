@@ -7,10 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Tooltip, type TooltipSide } from "./Tooltip";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 export type OverflowTipAxis = "x" | "y" | "both";
 

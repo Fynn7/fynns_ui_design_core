@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { useRef } from "react";
+import { useKeepInView } from "./internal/useKeepInView";
 
 export type TabItem<Id extends string> = {
   id: Id;
@@ -34,6 +35,8 @@ export function Tabs<Id extends string>({
   fullWidth = false,
 }: TabsProps<Id>) {
   const listRef = useRef<HTMLDivElement>(null);
+
+  useKeepInView(listRef, '[role="tab"][aria-selected="true"]', activeId);
 
   const select = (id: Id) => {
     onChange(id);

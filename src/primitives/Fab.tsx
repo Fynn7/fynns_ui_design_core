@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ForwardedRef, ReactNode } from "react";
 import { forwardRef } from "react";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type FabSize = "sm" | "md" | "lg";
 
@@ -73,3 +74,5 @@ export const Fab = forwardRef(function Fab(
     </button>
   );
 });
+
+(Fab as FynnsNamed).fynnsName = "Fab";

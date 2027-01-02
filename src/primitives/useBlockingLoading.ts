@@ -1,17 +1,15 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
-
-const FOCUSABLE_SELECTOR =
-  'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+import { lockBodyScroll } from "./internal/bodyScrollLock";
+import { enterBlockingLayer } from "./internal/dialogStack";
+import { trapTab } from "./internal/focusable";
 
 /** Shared focus / scroll lifecycle for non-dismissible loading layers. */
 export function useBlockingLoading(open: boolean) {
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    rootRef.current?.focus();
+    if (!open || !rootRef.current) return;
+    const unlock = lockBodyScroll();
+    const leave = enterBlockingLayer(rootRef.current);
     const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -20,9 +18,9 @@ export function useBlockingLoading(open: boolean) {
     };
     window.addEventListener("keydown", onWindowKeyDown, true);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener("keydown", onWindowKeyDown, true);
-      previous?.focus?.();
+      leave();
     };
   }, [open]);
 
@@ -33,29 +31,7 @@ export function useBlockingLoading(open: boolean) {
       return;
     }
     if (event.key !== "Tab") return;
-    const container = rootRef.current;
-    if (!container) return;
-    const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-    if (focusable.length === 0) {
-      event.preventDefault();
-      container.focus();
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement as HTMLElement | null;
-    if (!active || !container.contains(active)) {
-      event.preventDefault();
-      first.focus();
-      return;
-    }
-    if (event.shiftKey && (active === first || active === container)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    if (rootRef.current) trapTab(event, rootRef.current);
   };
   return { rootRef, onKeyDown };
 }

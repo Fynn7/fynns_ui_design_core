@@ -20,8 +20,25 @@ Groups: `color`, `space`, `size`, `radius`, `shadow`, `state`, `font`,
 `appbar`, `bottomappbar`, `toolbar`, `searchbar`, `banner`, `chatmessage`,
 `chat`, `list`, `datepicker`, `timepicker`, `carousel`, `breadcrumb`,
 `pagination`, `navrail`, `navbar`, `navdrawer`, `focus`, `layout`, `scrollbar`,
-`code` (CodeBlock highlight roles), plus `misc` (`--fynns-border-hairline`,
-`--fynns-opacity-muted`).
+`code` (CodeBlock highlight roles), `safe-area`, plus `misc`
+(`--fynns-border-hairline`, `--fynns-opacity-muted`,
+`--fynns-snackbar-offset-bottom`).
+
+**Phones and large text:** `--fynns-safe-area-{top,right,bottom,left}` are `0px`
+until the mobile switch points them at `env()`. The same switch overrides some
+sizes and, in the light theme, deepens muted, accent and status colors
+(`MOBILE_PLATFORM_OVERRIDES`, `MOBILE_LIGHT_THEME_OVERRIDES`); text sizes change
+only the root font size (`TEXT_SIZE_OVERRIDES`). `npm run gen:theme` also
+rewrites the old-engine stylesheet. See [Mobile platform](mobile.md).
+
+**Only reference tokens the core defines.** Invented names (e.g. a remembered
+`--fynns-color-bg-canvas` / `-text-primary` / `-text-secondary` / `-text-link` /
+`-border-subtle` / `-bg-surface` — none of these exist) silently drop the
+declaration, so surfaces collapse to one wash with no region split. Verify
+before writing CSS: `node scripts/api.mjs --tokens "<name>"`. Missing values
+belong in core (`tokens.ts` + `npm run gen:theme`), never in consumer CSS.
+Static gate: consumer gate `unknown-token` (all consumers via
+`check:consumers`).
 
 Color tokens (`--fynns-color-*`):
 

@@ -1,0 +1,758 @@
+/* Domain: content — ListItem trailing meta, end actions, expandable row and detail */
+
+.fynns-list-item-trailing {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  align-self: center;
+  gap: var(--fynns-space-sm);
+  margin-inline-start: auto;
+  color: var(--fynns-color-text-muted);
+  min-height: var(--fynns-list-icon-size);
+}
+
+/*
+ * Opt-in date / kind / timestamp column: List trailingMetaAlign="start"
+ * floors a **fixed** meta column so sibling rows share one grid band
+ * (box **and** glyph start edges align — **start-ink** ≥ **0.5.13**;
+ * fixed width not bare min-width ≥ **0.5.223** — content longer than the
+ * token used to grow the box and restagger starts while end-hugged).
+ * End-ink inside the band (≥ 0.4.148) staggered short dates (`2026-04`)
+ * far right of long ranges and fought Timeline catalogs without row
+ * actions. `--with-end` actions still dock at the row end; do not use
+ * end-ink to fake proximity. Ellipsis / overflow still apply (≥ 0.4.145).
+ * Default (no data attr) = content-width meta hugged to the trailing
+ * edge — short status (“Current”) stays next to actions. Exclude
+ * trailing-stats (fixed tracks of their own — start-aligned cells).
+ * Put **dates only** in this slot — status / kind → `overline` (never glue
+ * `Done, 2025-10 - 2026-03` into trailing). Live: `#list` org+dates.
+ */
+.fynns-list[data-trailing-meta-align="start"]
+  .fynns-list-item-trailing:has(> .fynns-list-item-trailing-text):not(
+    :has(.fynns-list-item-trailing-stats)
+  ) {
+  flex: 0 0 var(--fynns-list-trailing-meta-min-width);
+  width: var(--fynns-list-trailing-meta-min-width);
+  min-width: var(--fynns-list-trailing-meta-min-width);
+  max-width: var(--fynns-list-trailing-meta-min-width);
+  justify-content: flex-start;
+}
+
+.fynns-list-item-trailing-text {
+  font-size: var(--fynns-font-size-sm);
+  line-height: var(--fynns-list-icon-size);
+  color: inherit;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fynns-list[data-trailing-meta-align="start"]
+  .fynns-list-item-trailing:has(> .fynns-list-item-trailing-text):not(
+    :has(.fynns-list-item-trailing-stats)
+  )
+  > .fynns-list-item-trailing-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-list-item-trailing-text:has(.fynns-list-item-trailing-stats) {
+  white-space: normal;
+  line-height: inherit;
+}
+
+/*
+ * Multi-metric trailing meta (elapse | tokens | cost | count). Fixed column
+ * tracks so sibling rows share vertical column edges — not a flex
+ * `.fynns-control-cluster` (content-width cells drift per row). Cells are
+ * **start**-aligned (tabular digit columns — same start-ink as plain
+ * `trailingMetaAlign` date columns ≥ **0.5.13**). Live: `#list`.
+ */
+.fynns-list-item-trailing-stats {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns:
+    var(--fynns-list-stats-col-elapse)
+    var(--fynns-list-stats-col-tokens)
+    var(--fynns-list-stats-col-cost)
+    var(--fynns-list-stats-col-count);
+  column-gap: var(--fynns-layout-control-cluster-gap);
+  align-items: center;
+  justify-items: start;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fynns-list-item-trailing-stats--pair {
+  grid-template-columns:
+    var(--fynns-list-stats-col-elapse)
+    var(--fynns-list-stats-col-count);
+}
+
+.fynns-list-item-trailing-stats > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+}
+
+.fynns-list-item-trailing-stats > .fynns-tooltip-trigger {
+  display: inline-flex;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+/*
+ * Left copy | right stats as an explicit grid when trailing-stats is present
+ * (leading | content | stats, or content | stats when no leading).
+ */
+.fynns-list-item:has(.fynns-list-item-trailing-stats) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) max-content;
+  align-items: center;
+  column-gap: var(--fynns-list-gap);
+}
+
+.fynns-list-item:has(.fynns-list-item-trailing-stats):not(
+    :has(> .fynns-list-item-leading)
+  ) {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+
+.fynns-list-item:has(.fynns-list-item-trailing-stats) > .fynns-list-item-trailing {
+  margin-inline-start: 0;
+  grid-column: -1;
+}
+
+.fynns-list-item-trailing-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fynns-list-icon-size);
+  height: var(--fynns-list-icon-size);
+  color: inherit;
+}
+
+.fynns-list-item-trailing-icon svg {
+  width: var(--fynns-list-icon-size);
+  height: var(--fynns-list-icon-size);
+}
+
+/*
+ * Interactive row actions (IconButton / cluster) — sibling of the row button.
+ * Do not crush to list-icon 16dp; prefer ghost md (40dp) to match page
+ * ControlRow chrome on the same destination catalog surface.
+ */
+.fynns-list-item-trailing--end {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-list-end-actions-gap);
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin-inline-start: 0;
+  padding-inline-end: var(--fynns-list-pad-inline);
+  color: var(--fynns-color-text-muted);
+}
+
+/*
+ * Gap / status meta co-located in pinned inspector end (≥ 0.5.56). Stays
+ * content-hug (do not floor 17ch here — that parks short “Unmapped” far from
+ * CTA). Date catalogs keep meta inside the row + trailingMetaAlign="start".
+ */
+.fynns-list-item-trailing--end > .fynns-list-item-trailing-text {
+  flex: 0 0 auto;
+  max-width: min(12rem, 40vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Decorative chevron / glyph only — IconButton / cluster keep their own size. */
+.fynns-list-item-trailing--end > svg {
+  width: var(--fynns-list-icon-size);
+  height: var(--fynns-list-icon-size);
+  flex-shrink: 0;
+}
+
+/*
+ * Trailing action strips hug content. A lone `.fynns-control-cluster` defaults
+ * to `width: 100%` + wrap — inside a crushed trailing column that stacked
+ * IconButtons vertically (UpstreamAssets `interactive={false}` lesson).
+ */
+.fynns-list-item-trailing--end .fynns-control-cluster {
+  width: auto;
+  max-width: none;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  /* Beat `.fynns-control-cluster { min-width: 0; width: 100% }` — else the
+   * cluster shrink-wraps under Select measure min and Select paints into
+   * trailing pad (host radius clips the end curve). */
+  min-width: min-content;
+}
+
+/*
+ * Overlay reveal (ChatMessage / Fluent / Cursor): idle actions do not reserve
+ * a flex slot so short headlines fill the row with balanced L/R breath; hover /
+ * focus-within shows the cluster. Touch / coarse pointer keeps actions always
+ * visible. Reserve matches the **actual** end cluster: one md IconButton by
+ * default; two (+ cluster gap) when the cluster has a second child — never
+ * leave a phantom second disk that strands short `trailingSupportingText`
+ * (“Current” / 当前) far from a lone trash. Live: `#list` status+action.
+ *
+ * Optical meta→disk (≥ **0.5.62**): IconButton overlay hosts override
+ * `--fynns-list-end-actions-gap` so **text ink → first glyph** matches
+ * **glyph ↔ glyph** air inside the cluster (disk inset + cluster-gap). Raw
+ * 4dp box gap made “当前” kiss the first disk while sparkle↔trash looked
+ * wider. Pinned Select / labeled Button (≥ **0.5.67**) widen to
+ * `--fynns-list-inspector-end-gap` (8dp) for meta|CTA|Select cells.
+ */
+.fynns-list-item-host--with-end {
+  position: relative;
+  --fynns-list-end-action-disk: var(--fynns-size-icon-target);
+  --fynns-list-end-action-count: 1;
+  --fynns-list-end-actions-reserve: calc(
+    var(--fynns-list-end-actions-gap) +
+      (var(--fynns-list-end-action-disk) * var(--fynns-list-end-action-count)) +
+      (
+        var(--fynns-layout-control-cluster-gap) *
+        max(0, var(--fynns-list-end-action-count) - 1)
+      ) +
+      var(--fynns-list-pad-inline)
+  );
+}
+
+.fynns-list-item-host--with-end:not(
+    :has(.fynns-list-item-trailing--end .fynns-select)
+  ):not(
+    :has(.fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon))
+  ) {
+  --fynns-list-end-actions-gap: calc(
+    (var(--fynns-list-end-action-disk) - var(--fynns-size-icon)) / 2 +
+      var(--fynns-layout-control-cluster-gap)
+  );
+}
+
+/* sm-only IconButton strips (32dp disks — Card / catalog group chrome). */
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-control-cluster .fynns-btn--sm.fynns-btn--icon
+  ):not(
+    :has(
+      .fynns-list-item-trailing--end
+        .fynns-control-cluster
+        .fynns-btn--icon:not(.fynns-btn--sm)
+    )
+  ):not(:has(.fynns-list-item-trailing--end .fynns-select)):not(
+    :has(.fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon))
+  ) {
+  --fynns-list-end-action-disk: 2rem;
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-control-cluster > :nth-child(2)
+  ),
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end > .fynns-btn--icon + .fynns-btn--icon
+  ),
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end > .fynns-tooltip-trigger + .fynns-tooltip-trigger
+  ) {
+  --fynns-list-end-action-count: 2;
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-control-cluster > :nth-child(3)
+  ),
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end > .fynns-tooltip-trigger + .fynns-tooltip-trigger + .fynns-tooltip-trigger
+  ) {
+  --fynns-list-end-action-count: 3;
+}
+
+.fynns-list-item-host--with-end > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item-trailing--end {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  /* Perceptible fade (≥ **0.5.245** — not duration-fast snap). */
+  transition: opacity var(--fynns-list-actions-reveal) var(--fynns-ease-out);
+}
+
+.fynns-list-item-host--with-end:hover > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:focus-within > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:hover > .fynns-list-item-row > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:focus-within
+  > .fynns-list-item-row
+  > .fynns-list-item-trailing--end,
+/* Portaled DropdownMenu moves focus out of host — keep trailing while open. */
+.fynns-list-item-host--with-end:has([aria-expanded="true"])
+  > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:has([aria-expanded="true"])
+  > .fynns-list-item-row
+  > .fynns-list-item-trailing--end {
+  opacity: 1 !important;
+  pointer-events: auto;
+}
+
+.fynns-list-item-host--with-end > .fynns-list-item,
+.fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item {
+  /* Idle: full-bleed copy. Reveal: clear under the measured end cluster. */
+  padding-inline-end: var(--fynns-space-xs);
+  transition: padding-inline-end var(--fynns-list-actions-reveal) var(--fynns-ease-out);
+}
+
+/*
+ * Row-meta + `--with-end`: do **not** crush idle pad to `space-xs` — that
+ * parks `.fynns-table-meta` / kind labels against the scroll rail (or card
+ * edge). Keep strip `list-pad-inline` until hover / focus expands for
+ * IconButtons. ≥ **0.5.171**.
+ *
+ * Specificity gate (≥ **0.5.207**): `:has(…trailing-text)` is stronger than
+ * bare `:hover` / coarse reserve. (1) Gate idle with
+ * `:not(:hover):not(:focus-within)`. (2) Re-state reserve under the same
+ * `:has(meta)` chain on `:hover` / `:focus-within`. (3) Mirror `:has` inside
+ * the coarse media query. Without that, absolute end IconButtons paint over
+ * in-row `trailingSupportingText` (“Builtin” / “Current”).
+ * Live: `#sandbox-list-status-action` / `#sandbox-list-recipe-catalog` /
+ * `#sandbox-list-repo-path-actions`.
+ */
+.fynns-list-item-host--with-end:has(
+    > .fynns-list-item > .fynns-list-item-trailing > .fynns-list-item-trailing-text
+  ):not(:hover):not(:focus-within)
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    > .fynns-list-item-row
+      > .fynns-list-item
+      > .fynns-list-item-trailing
+      > .fynns-list-item-trailing-text
+  ):not(:hover):not(:focus-within)
+  > .fynns-list-item-row
+  > .fynns-list-item {
+  padding-inline-end: var(--fynns-list-pad-inline);
+}
+
+.fynns-list-item-host--with-end:hover > .fynns-list-item,
+.fynns-list-item-host--with-end:focus-within > .fynns-list-item,
+.fynns-list-item-host--with-end:hover > .fynns-list-item-row > .fynns-list-item,
+.fynns-list-item-host--with-end:focus-within
+  > .fynns-list-item-row
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has([aria-expanded="true"]) > .fynns-list-item,
+.fynns-list-item-host--with-end:has([aria-expanded="true"])
+  > .fynns-list-item-row
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    > .fynns-list-item > .fynns-list-item-trailing > .fynns-list-item-trailing-text
+  ):hover
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    > .fynns-list-item > .fynns-list-item-trailing > .fynns-list-item-trailing-text
+  ):focus-within
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    > .fynns-list-item-row
+      > .fynns-list-item
+      > .fynns-list-item-trailing
+      > .fynns-list-item-trailing-text
+  ):hover
+  > .fynns-list-item-row
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    > .fynns-list-item-row
+      > .fynns-list-item
+      > .fynns-list-item-trailing
+      > .fynns-list-item-trailing-text
+  ):focus-within
+  > .fynns-list-item-row
+  > .fynns-list-item {
+  /* !important: beat duplicate/old `:has(meta)` idle pad (≥ 0.5.171) if HMR
+   * stacks a copy without `:not(:hover)` — otherwise IconButtons paint over
+   * in-row kind/status meta. */
+  padding-inline-end: var(--fynns-list-end-actions-reserve) !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .fynns-list-item-host--with-end > .fynns-list-item-trailing--end,
+  .fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item-trailing--end {
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+  }
+
+  .fynns-list-item-host--with-end > .fynns-list-item,
+  .fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item,
+  .fynns-list-item-host--with-end:has(
+      > .fynns-list-item > .fynns-list-item-trailing > .fynns-list-item-trailing-text
+    )
+    > .fynns-list-item,
+  .fynns-list-item-host--with-end:has(
+      > .fynns-list-item-row
+        > .fynns-list-item
+        > .fynns-list-item-trailing
+        > .fynns-list-item-trailing-text
+    )
+    > .fynns-list-item-row
+    > .fynns-list-item {
+    padding-inline-end: var(--fynns-list-end-actions-reserve) !important;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-list-item-host--with-end > .fynns-list-item-trailing--end,
+  .fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item-trailing--end,
+  .fynns-list-item-host--with-end > .fynns-list-item,
+  .fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item {
+    transition: none;
+  }
+}
+
+/*
+ * Wide end chrome (Select / labeled Button) — never IconButton overlay.
+ * Absolute + IconButton-sized reserve stacks a tonal CTA onto Select
+ * (`width: 100%` Select + ~88dp pad). Pin in-flow, always visible; Select
+ * hugs content. Overlay reveal stays IconButton / icon-only strips only.
+ *
+ * Host keeps `overflow: clip` + `radius-3xl` for the hover wash — pinned
+ * trailing must clear that curve (`padding-inline-end` ≥ radius-3xl) or the
+ * Select’s end radius is sliced off (consumer inspector rows). Gap meta
+ * (`trailingSupportingText`) co-locates in this end strip ≥ **0.5.56**.
+ * Live: `#list` inspector trailing (≥ 0.5.54 pin; ≥ 0.5.55 end-radius clear;
+ * ≥ 0.5.56 meta co-locate).
+ */
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  ),
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  ) {
+  --fynns-list-end-actions-reserve: 0px;
+  --fynns-list-end-actions-gap: var(--fynns-list-inspector-end-gap);
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  )
+  .fynns-list-item-trailing--end
+  .fynns-control-cluster,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  )
+  .fynns-list-item-trailing--end
+  .fynns-control-cluster {
+  gap: var(--fynns-list-inspector-end-gap);
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  )
+  > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  )
+  > .fynns-list-item-row
+  > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-list-item-row
+  > .fynns-list-item-trailing--end {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+  /*
+   * Clear the host radius-3xl clip (stadium height-2 needs ~radius end
+   * inset — list-pad-inline alone left Select’s end curve sliced).
+   * Do **not** set min-width:0 / max-width:100% here — that circularly
+   * shrinks the cluster and lets Select paint into the pad / past the
+   * content box (clipped end radius).
+   */
+  padding-inline-end: max(
+    var(--fynns-list-pad-inline),
+    var(--fynns-radius-3xl)
+  );
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  )
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  )
+  > .fynns-list-item-row
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  )
+  > .fynns-list-item-row
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  ):hover
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  ):hover
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  ):focus-within
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  ):focus-within
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  ):hover
+  > .fynns-list-item-row
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  ):hover
+  > .fynns-list-item-row
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  ):focus-within
+  > .fynns-list-item-row
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon)
+  ):focus-within
+  > .fynns-list-item-row
+  > .fynns-list-item {
+  /* !important: beat generic `--with-end:focus-within` reserve (0px for
+   * pinned Select/CTA) so open Select does not collapse copy pad. */
+  padding-inline-end: var(--fynns-list-pad-inline) !important;
+  transition: none;
+}
+
+.fynns-list-item-trailing--end .fynns-select {
+  /* Fixed measure floor (not min(100%, …)) so cluster min-content hugs the
+   * shell — avoids Select overflowing into trailing pad / host radius clip. */
+  width: max-content;
+  min-width: var(--fynns-select-measure-min, max-content);
+  max-width: min(16rem, 70vw);
+  flex: 0 0 auto;
+}
+
+/*
+ * Inspector trailing Select (≥ **0.5.70** pin; ≥ **0.5.71** trigger-band;
+ * ≥ **0.5.208** portaled menu): gap meta + CTA + Select share a **40dp**
+ * trigger-band grid row. Host stays `align-items: center` while open — the
+ * listbox is portaled (`.fynns-select-menu`), so trailing height must not
+ * jump. Do **not** treat Select `data-expanded` like Autocomplete’s docked
+ * SearchBar grow (≥ **0.5.226**). Live: `#sandbox-list-inspector-trailing`.
+ */
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  )
+  > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end .fynns-select
+  )
+  > .fynns-list-item-row
+  > .fynns-list-item-trailing--end {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: var(--fynns-size-icon-target) auto;
+  column-gap: var(--fynns-list-inspector-end-gap);
+  row-gap: 0;
+  align-items: start;
+}
+
+/*
+ * Docked SearchBar / Autocomplete expand in list trailing (in-flow grow).
+ * Select also sets `data-expanded` + shares `.fynns-search-bar`, but its
+ * menu is portaled — matching bare `.fynns-search-bar[data-expanded]` here
+ * yanked the host to `flex-start` and slid meta|CTA|Select to the top of
+ * height-3 rows. Gate with `:not(.fynns-select)` (≥ **0.5.226** / **0.5.227**).
+ */
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  ) {
+  align-items: flex-start;
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  > .fynns-list-item-trailing--end,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  > .fynns-list-item-row
+  > .fynns-list-item-trailing--end {
+  align-self: flex-start;
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  > .fynns-list-item,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  > .fynns-list-item-row
+  > .fynns-list-item {
+  align-items: flex-start;
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  > .fynns-list-item
+  .fynns-list-item-content,
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  )
+  > .fynns-list-item-row
+  > .fynns-list-item
+  .fynns-list-item-content {
+  justify-content: flex-start;
+}
+
+.fynns-list-item-trailing--end:has(.fynns-select)
+  > .fynns-list-item-trailing-text {
+  grid-column: 1;
+  grid-row: 1;
+  margin-block-start: 0;
+  align-self: center;
+}
+
+.fynns-list-item-trailing--end:has(.fynns-select)
+  > .fynns-control-cluster {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: start;
+}
+
+.fynns-list-item-trailing--end .fynns-control-cluster {
+  flex-wrap: nowrap;
+  width: auto;
+  max-width: none;
+  align-items: flex-start;
+}
+
+.fynns-list-item-trailing--end .fynns-select .fynns-select-trigger {
+  font-size: var(--fynns-font-size-sm);
+  line-height: var(--fynns-line-height-snug);
+}
+
+.fynns-list-item-host--with-end:has(
+    .fynns-list-item-trailing--end
+      .fynns-search-bar[data-expanded="true"]:not(.fynns-select)
+  ) {
+  overflow: visible;
+  z-index: var(--fynns-z-dropdown);
+}
+
+.fynns-list-item-trailing--end .fynns-btn:not(.fynns-btn--icon) {
+  flex: 0 0 auto;
+  max-width: min(14rem, 100%);
+}
+
+.fynns-list-item-host--with-end:not(.fynns-list-item-host--with-detail) > .fynns-list-item,
+.fynns-list-item-host--with-end > .fynns-list-item-row > .fynns-list-item {
+  background: transparent;
+  border-radius: 0;
+}
+
+.fynns-list-item-host.fynns-list-item-host--with-detail {
+  flex-direction: column;
+  align-items: stretch;
+  /* Same breath as sibling hosts — parent row must not kiss the nested List. */
+  gap: var(--fynns-list-item-gap);
+}
+
+.fynns-list-item-trailing > svg {
+  width: var(--fynns-list-icon-size);
+  height: var(--fynns-list-icon-size);
+  flex-shrink: 0;
+}
+
+.fynns-list-item-row {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-layout-control-cluster-gap);
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--fynns-radius-3xl);
+  overflow: clip;
+}
+
+.fynns-list-item-row > .fynns-list-item {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.fynns-list-item-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-layout-unit-stack-gap);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  /* One leading column of indent. Nested ListItems keep the same pad-inline
+     as a top-level row — do not flush the nested chevron to this edge. */
+  padding-inline-start: calc(var(--fynns-list-icon-size) + var(--fynns-list-gap));
+  padding-inline-end: 0;
+  padding-block-end: var(--fynns-layout-nest-gap);
+}
+
+.fynns-list-item-detail > .fynns-list {
+  padding-inline: var(--fynns-list-inset-inline);
+  padding-block: 0;
+  max-width: 100%;
+}
+
+.fynns-list-item-trailing-text .fynns-control-cluster {
+  flex-wrap: nowrap;
+}
+
+.fynns-list-item--selected .fynns-list-item-trailing {
+  color: inherit;
+}
+
+.fynns-list .fynns-divider {
+  margin-block: 0;
+}

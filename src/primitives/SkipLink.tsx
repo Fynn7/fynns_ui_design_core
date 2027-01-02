@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { join } from "./internal/join";
 
 export type SkipLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   /** In-page target. @default "#main" */
@@ -10,10 +11,6 @@ export type SkipLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"
   label?: string;
   children?: ReactNode;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 /**
  * Accessibility skip link: fully clipped (`.fynns-sr-only`-style) until

@@ -5,7 +5,21 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "scripts/_focus-verify/**", "scripts/_tmp-*/**"] },
+  {
+    // Flat config does not read .gitignore, so generated and local folders are
+    // listed here too. `.claude/worktrees` holds whole checkouts of this repo.
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      ".claude/**",
+      ".tmp/**",
+      ".tmp-*/**",
+      "playwright-report/**",
+      "test-results/**",
+      "scripts/_focus-verify/**",
+      "scripts/_tmp-*/**",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -24,6 +38,20 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
     },
+  },
+  {
+    /*
+     * This rule only protects this repo's own hot reload. Library files and the
+     * sandbox providers deliberately export a component next to its hook, helper,
+     * or context; splitting them would move published import paths for no gain to
+     * consumers. A hot update there falls back to a full reload.
+     */
+    files: [
+      "src/**/*.{ts,tsx}",
+      "examples/sandbox/src/**/*Provider.tsx",
+      "examples/sandbox/src/components/TokenList.tsx",
+    ],
+    rules: { "react-refresh/only-export-components": "off" },
   },
   {
     files: ["scripts/**/*.{js,mjs}"],

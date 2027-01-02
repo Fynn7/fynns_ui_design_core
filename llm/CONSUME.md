@@ -119,6 +119,19 @@ App code imports only the alias: `import { Button } from "@fynns/ui";` — CSS
 automatically. `vite-env.d.ts` needs `/// <reference types="vite/client" />`
 when `tsc` runs against the sources.
 
+**Phones:** nothing changes until you opt in: `applyFynnsPlatform("mobile")`
+before the first render, `viewport-fit=cover` in the viewport meta, and large
+text, `Timeline` / `List wrap` and the full-screen `ImageViewer` as needed.
+Four steps and every option:
+[`mobile.md`](../docs/design-system/mobile.md#open-it-in-a-minute).
+
+**Old web views (Chromium 99–110):** opt in with
+`import { installLegacySupport } from "@fynn7/ui-design-core/legacy"` — the
+**package name**, not the alias (`@fynns/ui/…` would resolve under
+`src/index.ts`) — and `await` it before the first render; build with
+`target` / `cssTarget: "chrome99"`. Limits:
+[`mobile.md`](../docs/design-system/mobile.md#old-web-views-chromium-99-to-110).
+
 ## 1b. Install contract without scripts (escape hatch)
 
 The table above **is** the install contract. `ensure-sibling-ui-core.mjs` /
@@ -292,8 +305,9 @@ Pick primitives by job (details: `node scripts/api.mjs <Name>`; catalog:
    Missing capability → implement in this core first, then refresh the sibling.
 2. **No fakes:** no `@radix-ui/*`, `sonner`, native `<select>` / `<dialog>` /
    `alert()`, hand-rolled Collapsible, purged symbols
-   ([`BREAKING_PURGE.md`](BREAKING_PURGE.md)). `Select` / `Autocomplete` are
-   soft-deprecated — use `DropdownMenu` / `SearchBar`.
+   ([`BREAKING_PURGE.md`](BREAKING_PURGE.md)). `Select` is soft-deprecated —
+   discrete picks use `DropdownMenu`; body-region (form / prose) type-to-filter
+   uses `Autocomplete`; chrome / global search uses `SearchBar`.
 3. **Every state visible:** startup (`AppLoadingScreen`), content loading (`BusyRegion` / `BusyScrim`), empty
    (`EmptyState`), error (default `snackbar`; persistent recovery only:
    `InlineAlert` + Retry).

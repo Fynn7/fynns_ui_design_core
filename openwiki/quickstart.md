@@ -31,7 +31,7 @@ node scripts/api.mjs --tokens <regex> [--values]
 | 路径 | 用途 |
 |------|------|
 | `src/index.ts` | 公开 barrel |
-| `src/primitives/` | React 组件实现（约 80+ `.tsx`）；样式在 `src/primitives/css/<domain>.css` |
+| `src/primitives/` | React 组件实现（约 80+ `.tsx`）；样式在 `src/primitives/css/<domain>.css`，chrome / content / chat 在 `css/<domain>/<组件>.css` |
 | `src/theme/` | `tokens.ts` / `motionTokens.ts` → `theme.css`；scrollbar、themeMode 等 |
 | `src/layout/` | 溢出测量等布局辅助（如 `useOverflowBounds`） |
 | `src/scheduling/` | busy 调度（`busyTask` / `runBusyTask`） |

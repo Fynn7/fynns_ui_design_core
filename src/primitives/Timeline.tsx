@@ -1,7 +1,12 @@
 import {
+  createContext,
   forwardRef,
   useCallback,
+  useContext,
   useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
@@ -13,11 +18,11 @@ import {
   partitionCatalogTrailing,
   type CatalogTrailingMetaAlign,
 } from "./catalogRowGeometry";
+import { CheckIcon } from "./icons";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { isBlank } from "./internal/isBlank";
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type TimelineTrailingMetaAlign = CatalogTrailingMetaAlign;
 
@@ -29,7 +34,35 @@ export type TimelineProps = HTMLAttributes<HTMLOListElement> & {
    * Live: `#timeline`.
    */
   trailingMetaAlign?: TimelineTrailingMetaAlign;
+  /**
+   * Rows grow instead of ellipsizing: headline, supporting text and date wrap,
+   * the date (and `statusLabel`) sits on its own line above the headline, and
+   * `trailingMetaAlign` has no effect. For narrow screens. Default false.
+   */
+  wrap?: boolean;
 };
+
+const TimelineWrapContext = createContext(false);
+
+const STATUS_TEXT = { done: "Done", current: "Current", upcoming: "Upcoming" } as const;
+
+export type TimelineItemStatus = keyof typeof STATUS_TEXT;
+
+/**
+ * The line into an `upcoming` node is dashed, and the row above draws most of
+ * it. CSS cannot look at the next sibling without `:has()`, so mark that row.
+ */
+function markNextStatus(
+  host: Element | null | undefined,
+  next: Element | null | undefined = host?.nextElementSibling,
+) {
+  if (!host) return;
+  if (next?.getAttribute("data-status") === "upcoming") {
+    host.setAttribute("data-next-status", "upcoming");
+  } else {
+    host.removeAttribute("data-next-status");
+  }
+}
 
 /**
  * Chronological timeline for experience / history catalogs.
@@ -39,14 +72,23 @@ export type TimelineProps = HTMLAttributes<HTMLOListElement> & {
  * ticks / inset rails to fake this. Live: sandbox `#timeline`.
  */
 export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
-  function Timeline({ className, trailingMetaAlign, ...rest }, ref) {
+  function Timeline({ className, trailingMetaAlign, wrap = false, ...rest }, ref) {
+    const listRef = useRef<HTMLOListElement>(null);
+    useImperativeHandle(ref, () => listRef.current!, []);
+    // Memoized rows do not re-render when a sibling leaves or moves.
+    useLayoutEffect(() => {
+      for (const host of listRef.current?.children ?? []) markNextStatus(host);
+    });
     return (
-      <ol
-        {...rest}
-        ref={ref}
-        data-trailing-meta-align={trailingMetaAlign || undefined}
-        className={join("fynns-timeline", className)}
-      />
+      <TimelineWrapContext.Provider value={wrap}>
+        <ol
+          {...rest}
+          {...(wrap ? { "data-wrap": "true" } : null)}
+          ref={listRef}
+          data-trailing-meta-align={trailingMetaAlign || undefined}
+          className={join("fynns-timeline", className)}
+        />
+      </TimelineWrapContext.Provider>
     );
   },
 );
@@ -91,6 +133,19 @@ export type TimelineItemProps = Omit<
    * expandable detail is set.
    */
   interactive?: boolean;
+  /**
+   * Progress state, drawn as a shape (not color alone): `done` a filled circle
+   * with a check, `current` a ring with a dot, `upcoming` a hollow circle with
+   * a dashed line into it. `current` sets `aria-current="step"`. With `leading`,
+   * that glyph sits inside the state circle.
+   */
+  status?: TimelineItemStatus;
+  /**
+   * Visible tag for the state (localized by the app): on the date line with
+   * `wrap`, else before the trailing text. Without it, `status` adds English
+   * screen-reader text.
+   */
+  statusLabel?: ReactNode;
 };
 
 /**
@@ -126,10 +181,25 @@ export const TimelineItem = forwardRef<
     className,
     hostClassName,
     onClick,
+    status,
+    statusLabel,
     ...rest
   },
   ref,
 ) {
+  const wrap = useContext(TimelineWrapContext);
+  const hostRef = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    markNextStatus(hostRef.current);
+    markNextStatus(hostRef.current?.previousElementSibling);
+  });
+  // A row can leave while neither the timeline nor its neighbours render (its
+  // own wrapper stops drawing it): redo the mark of the row above.
+  useLayoutEffect(() => {
+    const row = hostRef.current;
+    // Still in the list when this runs.
+    return () => markNextStatus(row?.previousElementSibling, row?.nextElementSibling ?? null);
+  }, []);
   const nested = detail ?? children;
   const expandable = nested != null && nested !== false;
   const controlled = expandedProp !== undefined;
@@ -154,9 +224,20 @@ export const TimelineItem = forwardRef<
     onClick?.(event);
   };
 
+  // With `status`, `leading={false}` is no figure, so `done` keeps its check.
+  const figure = isBlank(leading) ? null : leading;
   const leadingNode = (
     <span className="fynns-timeline-node" aria-hidden>
-      {leading != null ? (
+      {status ? (
+        <span
+          className={join(
+            "fynns-timeline-node-status",
+            figure != null && "fynns-timeline-node-status--glyph",
+          )}
+        >
+          {figure ?? (status === "done" ? <CheckIcon /> : null)}
+        </span>
+      ) : leading != null ? (
         <span className="fynns-timeline-node-glyph">{leading}</span>
       ) : (
         <span className="fynns-timeline-node-disc" />
@@ -164,9 +245,33 @@ export const TimelineItem = forwardRef<
     </span>
   );
 
-  const headlineTip = overflowTipText(headline);
-  const supportingTip = overflowTipText(supportingText);
-  const trailingTextTip = overflowTipText(trailingSupportingText);
+  // `wrap` shows the full text, so there is nothing for a tooltip to reveal.
+  const headlineTip = wrap ? null : overflowTipText(headline);
+  const supportingTip = wrap ? null : overflowTipText(supportingText);
+  const trailingTextTip = wrap ? null : overflowTipText(trailingSupportingText);
+
+  const hasStatusLabel = !isBlank(statusLabel);
+  const hasDate = !isBlank(trailingSupportingText);
+  const statusTag = !hasStatusLabel ? null : (
+    <span className="fynns-timeline-item-status">
+      {/* Without `wrap` the tag gives way to the headline; see timeline.css. */}
+      {wrap ? statusLabel : <span className="fynns-timeline-item-status-text">{statusLabel}</span>}
+    </span>
+  );
+  const statusText =
+    status && !hasStatusLabel ? (
+      <span className="fynns-sr-only">{STATUS_TEXT[status]}</span>
+    ) : null;
+  const metaLine =
+    wrap && (hasDate || hasStatusLabel) ? (
+      <span className="fynns-timeline-item-meta">
+        {hasDate ? (
+          <span className="fynns-timeline-item-date">{trailingSupportingText}</span>
+        ) : null}
+        {statusTag}
+        {statusText}
+      </span>
+    ) : null;
 
   const contentNode = (
     <span className="fynns-timeline-item-content">
@@ -190,6 +295,7 @@ export const TimelineItem = forwardRef<
         </span>
       ) : null}
       <span className="fynns-timeline-item-copy">
+        {metaLine ?? statusText}
         <span className="fynns-timeline-item-headline">
           {headlineTip != null ? (
             <OverflowTip content={headlineTip}>{headline}</OverflowTip>
@@ -211,7 +317,7 @@ export const TimelineItem = forwardRef<
   );
 
   const metaTrailing =
-    trailingSupportingText != null ? (
+    !wrap && trailingSupportingText != null ? (
       <span className="fynns-timeline-item-trailing-text">
         {trailingTextTip != null ? (
           <OverflowTip content={trailingTextTip}>
@@ -225,7 +331,7 @@ export const TimelineItem = forwardRef<
 
   const partition = partitionCatalogTrailing({
     trailing,
-    hasTrailingSupportingText: trailingSupportingText != null,
+    hasTrailingSupportingText: !wrap && trailingSupportingText != null,
   });
   const rowMeta = partition.placeMetaInRow ? metaTrailing : null;
   const chromeTrailing = partition.chromeTrailing;
@@ -250,6 +356,8 @@ export const TimelineItem = forwardRef<
     interactive && "fynns-timeline-item--interactive",
     disabled && "fynns-timeline-item--disabled",
     open && "fynns-timeline-item--expanded",
+    wrap && "fynns-timeline-item--wrap",
+    !wrap && hasStatusLabel && "fynns-timeline-item--tagged",
     className,
   );
 
@@ -258,6 +366,7 @@ export const TimelineItem = forwardRef<
       {...rest}
       ref={ref as Ref<HTMLButtonElement>}
       type="button"
+      {...(status ? { "data-status": status } : null)}
       className={itemClass}
       disabled={disabled}
       aria-expanded={expandable ? open : undefined}
@@ -266,17 +375,20 @@ export const TimelineItem = forwardRef<
     >
       {leadingNode}
       {contentNode}
+      {wrap ? null : statusTag}
       {innerTrailing}
     </button>
   ) : (
     <div
       {...(rest as HTMLAttributes<HTMLDivElement>)}
       ref={ref as Ref<HTMLDivElement>}
+      {...(status ? { "data-status": status } : null)}
       className={itemClass}
       aria-disabled={disabled || undefined}
     >
       {leadingNode}
       {contentNode}
+      {wrap ? null : statusTag}
       {innerTrailing}
     </div>
   );
@@ -296,8 +408,12 @@ export const TimelineItem = forwardRef<
 
   return (
     <li
+      ref={hostRef}
+      {...(status ? { "data-status": status } : null)}
+      aria-current={status === "current" ? "step" : undefined}
       className={join(
         "fynns-timeline-item-host",
+        metaLine != null && "fynns-timeline-item-host--meta-first",
         liveInteractive && "fynns-timeline-item-host--interactive",
         endTrailing != null && "fynns-timeline-item-host--with-end",
         expandable && "fynns-timeline-item-host--with-detail",
@@ -314,3 +430,6 @@ export const TimelineItem = forwardRef<
     </li>
   );
 });
+
+(Timeline as FynnsNamed).fynnsName = "Timeline";
+(TimelineItem as FynnsNamed).fynnsName = "TimelineItem";

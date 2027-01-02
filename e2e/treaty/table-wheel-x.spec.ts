@@ -1,4 +1,4 @@
-﻿/**
+/**
  * CONSUMER_TREATY slug: `wide Table wheel scrolls PageScroll (no wheel→X)`
  * AGENTS: `.fynns-scroll` H-overflow maps vertical wheel → scrollLeft (default on;
  * edge trap ≥ 0.5.186). Sandbox: #table

@@ -5,10 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import { clearScrollEdgeFade, syncScrollEdgeFade } from "./scrollEdgeFade";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
 
 export type FillColumnProps = HTMLAttributes<HTMLDivElement> & {
   /**
@@ -72,6 +69,7 @@ export function FillColumn({
   ...rest
 }: FillColumnProps) {
   const headerRef = useRef<HTMLDivElement>(null);
+  const hasHeader = header != null;
 
   useLayoutEffect(() => {
     const el = headerRef.current;
@@ -115,11 +113,11 @@ export function FillColumn({
       mo.disconnect();
       clearScrollEdgeFade(el);
     };
-  }, [header != null]);
+  }, [hasHeader]);
 
   return (
     <div {...rest} className={join("fynns-fill-column", className)}>
-      {header != null ? (
+      {hasHeader ? (
         <div
           ref={headerRef}
           className="fynns-fill-column-header fynns-scroll"

@@ -1,0 +1,195 @@
+/* Domain: content — Pagination, table pager footer */
+
+/* ---------- Pagination ---------- */
+.fynns-pagination {
+  box-sizing: border-box;
+  /*
+   * Content-sized nowrap strip. In a table/list footer, place inside
+   * `.fynns-pagination-bar` (M3 / MUI single row) — never let a growing
+   * sibling crush this strip into a wrapped page list.
+   */
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+/*
+ * Table / list pager footer (M3 data-table pagination / MUI TablePagination):
+ * one horizontal band — meta (rows-per-page Select + range) start, page
+ * navigator end. **Never wrap to two rows** (even on narrow hosts): keep
+ * `nowrap` and let the bar scroll inline (`overflow-x: auto` + `fynns-scroll`).
+ * Page discs stay nowrap inside `.fynns-pagination`.
+ */
+.fynns-pagination-bar {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: nowrap;
+  /*
+   * Always flex-start (≥ **0.5.197**; Select float ≥ **0.5.208**): keep the
+   * pager on the 40dp trigger band. Stock Select no longer grows in-flow, but
+   * flex-start still prevents consumer `align-items: center` regressions.
+   */
+  align-items: flex-start;
+  justify-content: space-between;
+  /*
+   * Start cluster ↔ page discs: **unit-stack** (16dp, ≥ **0.5.202**) — never
+   * IconButton-tight `control-cluster-gap` (4dp). Packed narrow bars still
+   * need readable breath between range copy and discs.
+   * Failure: CONSUMER_TREATY Pagination bar gaps crushed to 4dp.
+   */
+  gap: var(--fynns-layout-unit-stack-gap);
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: clip;
+  /*
+   * Overlay H-rail paints at `host.bottom - --fynns-scrollbar-size` and would
+   * otherwise cut through Select / FieldHint / page discs. Reserve that band
+   * under the trigger row (≥ **0.5.152**).
+   */
+  padding-block-end: var(--fynns-scrollbar-size);
+}
+
+/*
+ * Rows-per-page Select = **stock** Keep-set Select (≥ **0.5.208**): M3 Exposed
+ * Dropdown — 40dp shell stays in-flow; options are a **portaled**
+ * `.fynns-select-menu` (same as Globals `#select`). Do **not** invent a private
+ * `position:absolute; bottom:100%` dock on `.fynns-search-bar-panel` or restyle
+ * the keep-set menu radius / placement. (0.5.151–0.5.193 upward panel fork and
+ * 0.5.194–0.5.207 in-flow joined capsule are both retired for Select.)
+ * Failure: CONSUMER_TREATY Pagination Select invents absolute overlay.
+ *
+ * Trigger-band siblings (≥ **0.5.197**): noun `.fynns-table-meta` + range
+ * `.fynns-field-hint` share the **40dp Select shell** band — never invent
+ * consumer `align-items: center` on `__start`. Failure: CONSUMER_TREATY
+ * Pagination Select siblings center on expanded height.
+ *
+ * Horizontal breath (≥ **0.5.202**): noun | Select | range use
+ * `--fynns-layout-action-cluster-gap` (**8dp**) — not IconButton
+ * `control-cluster-gap` (4dp). Do not invent consumer gap overrides.
+ */
+.fynns-pagination-bar__start {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: var(--fynns-layout-action-cluster-gap);
+  min-width: max-content;
+}
+
+/* Select defaults to content width (≥ 0.5.244) — keep pager meta hug explicit. */
+.fynns-pagination-bar__start > .fynns-select {
+  width: auto;
+  max-width: none;
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+/*
+ * Noun + range: fixed **40dp** trigger-band row (inline-flex + center) so text
+ * stays mid-shell with the Select field (menu is portaled ≥ **0.5.208**).
+ */
+.fynns-pagination-bar__start > .fynns-table-meta,
+.fynns-pagination-bar__start > .fynns-field-hint {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--fynns-size-icon-target);
+  flex: 0 0 auto;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+
+.fynns-pagination-bar__end {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  /* Match Select shell band so discs share the collapsed/expanded trigger top. */
+  min-height: var(--fynns-size-icon-target);
+  margin-inline-start: auto;
+}
+
+.fynns-pagination-list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--fynns-pagination-gap);
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fynns-pagination-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fynns-pagination-ellipsis {
+  min-width: 2rem;
+  min-height: 2rem;
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-xs);
+  font-weight: var(--fynns-font-weight-medium);
+  user-select: none;
+}
+
+/* Match IconButton sm circle. No bg/border transition — sliding the page window
+   must not animate ghost↔tonal (that read as a flashing selected disc). Motion
+   is limited to transform + label remount so the tonal slot can stay put. */
+.fynns-btn.fynns-pagination-page {
+  box-sizing: border-box;
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border-radius: var(--fynns-radius-round);
+  border-color: transparent;
+  transition: transform var(--fynns-duration-fast) var(--fynns-ease-spring);
+}
+
+.fynns-btn.fynns-pagination-page:hover:not(:disabled),
+.fynns-btn.fynns-pagination-page:active:not(:disabled) {
+  border-color: transparent;
+}
+
+.fynns-btn.fynns-pagination-page:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.fynns-btn.fynns-pagination-page--current {
+  animation: fynns-pagination-current-activate
+    var(--fynns-duration-base) var(--fynns-ease-emphasized);
+}
+
+.fynns-pagination-page-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: fynns-pagination-label-enter
+    var(--fynns-duration-fast) var(--fynns-ease-emphasized);
+}
+
+.fynns-btn.fynns-pagination-page--md {
+  width: var(--fynns-size-icon-target);
+  min-width: var(--fynns-size-icon-target);
+  height: var(--fynns-size-icon-target);
+  min-height: var(--fynns-size-icon-target);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-btn.fynns-pagination-page,
+  .fynns-pagination-page-label {
+    transition: none;
+    animation: none;
+  }
+
+  .fynns-btn.fynns-pagination-page:active:not(:disabled) {
+    transform: none;
+  }
+}

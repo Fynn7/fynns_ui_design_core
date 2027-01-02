@@ -1,0 +1,559 @@
+/*
+ * Domain: mobile — component rules for `data-fynns-platform="mobile"`.
+ *
+ * Imported last. Every selector starts with `:root[data-fynns-platform="mobile"]`,
+ * so without the switch nothing here can match. Sizes a token can express live in
+ * MOBILE_PLATFORM_OVERRIDES (theme/tokens.ts). Chromium 99 syntax only.
+ */
+
+:root[data-fynns-platform="mobile"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Safe areas ---------- */
+/*
+ * NavigationBar, BottomAppBar and TopAppBar are screen-edge chrome. One shown
+ * inside a page (a preview, a card) can zero `--fynns-safe-area-*` on its host.
+ */
+:root[data-fynns-platform="mobile"] .fynns-nav-bar {
+  height: auto;
+  min-height: calc(var(--fynns-navbar-height) + var(--fynns-safe-area-bottom));
+  padding-right: max(var(--fynns-navbar-pad-inline), var(--fynns-safe-area-right));
+  padding-bottom: var(--fynns-safe-area-bottom);
+  padding-left: max(var(--fynns-navbar-pad-inline), var(--fynns-safe-area-left));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-bottom-app-bar {
+  height: auto;
+  min-height: calc(var(--fynns-bottomappbar-height) + var(--fynns-safe-area-bottom));
+  padding-right: max(var(--fynns-bottomappbar-pad-inline), var(--fynns-safe-area-right));
+  padding-bottom: calc(var(--fynns-bottomappbar-pad-block) + var(--fynns-safe-area-bottom));
+  padding-left: max(var(--fynns-bottomappbar-pad-inline), var(--fynns-safe-area-left));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar {
+  min-height: calc(var(--fynns-appbar-height) + var(--fynns-safe-area-top));
+  padding-top: var(--fynns-safe-area-top);
+  padding-right: var(--fynns-safe-area-right);
+  padding-left: var(--fynns-safe-area-left);
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar--md {
+  min-height: calc(var(--fynns-appbar-height-md) + var(--fynns-safe-area-top));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar--lg {
+  min-height: calc(var(--fynns-appbar-height-lg) + var(--fynns-safe-area-top));
+}
+
+/*
+ * Trailing content may shrink, so that Tabs there scroll. Tabs take at most half
+ * the screen, which keeps the title readable.
+ */
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar-trailing {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar-trailing .fynns-tabs {
+  max-width: 50vw;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar-row > .fynns-top-app-bar-title {
+  flex-basis: 0;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar--lg .fynns-top-app-bar-title {
+  flex-basis: auto;
+}
+
+/* A title with no leading control would sit 8px from the screen edge. */
+:root[data-fynns-platform="mobile"] .fynns-top-app-bar-row > .fynns-top-app-bar-title:first-child {
+  padding-inline-start: var(--fynns-space-sm);
+}
+
+/* BottomSheet: whatever is last in the panel owns the home-indicator inset. */
+:root[data-fynns-platform="mobile"] .fynns-dialog-overlay--sheet {
+  padding-top: max(var(--fynns-layout-sheet-top-margin), var(--fynns-safe-area-top));
+}
+
+@media (min-width: 40rem) {
+  :root[data-fynns-platform="mobile"] .fynns-dialog-overlay--sheet {
+    padding-top: max(var(--fynns-layout-sheet-top-margin-wide), var(--fynns-safe-area-top));
+  }
+}
+
+/* Large text on a short screen would leave a half sheet almost no body. */
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel--sheet-half {
+  min-height: min(100%, 24rem);
+}
+
+/* The sheet is centred: pad only what its side margin does not already cover. */
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel--sheet {
+  padding-right: max(
+    0px,
+    min(
+      var(--fynns-safe-area-right),
+      var(--fynns-safe-area-right) - (100vw - var(--fynns-layout-sheet-max-width)) / 2
+    )
+  );
+  padding-left: max(
+    0px,
+    min(
+      var(--fynns-safe-area-left),
+      var(--fynns-safe-area-left) - (100vw - var(--fynns-layout-sheet-max-width)) / 2
+    )
+  );
+}
+
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel--sheet > .fynns-sheet-actions {
+  padding-bottom: calc(var(--fynns-layout-sheet-actions-pad-bottom) + var(--fynns-safe-area-bottom));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel--sheet > .fynns-sheet-body:last-child {
+  padding-bottom: calc(var(--fynns-layout-sheet-pad-block) + var(--fynns-safe-area-bottom));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel--sheet > .fynns-sheet-description:last-child {
+  padding-bottom: var(--fynns-safe-area-bottom);
+}
+
+/*
+ * Modal NavigationDrawer: the sheet grows by the inset on its own edge, so the
+ * destinations keep their width.
+ */
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel--nav-drawer {
+  box-sizing: border-box;
+  padding-top: var(--fynns-safe-area-top);
+  padding-bottom: var(--fynns-safe-area-bottom);
+}
+
+:root[data-fynns-platform="mobile"]
+  .fynns-dialog-panel--drawer-left.fynns-dialog-panel--nav-drawer {
+  width: calc(var(--fynns-navdrawer-width) + var(--fynns-safe-area-left));
+  padding-left: var(--fynns-safe-area-left);
+}
+
+:root[data-fynns-platform="mobile"]
+  .fynns-dialog-panel--drawer-right.fynns-dialog-panel--nav-drawer {
+  width: calc(var(--fynns-navdrawer-width) + var(--fynns-safe-area-right));
+  padding-right: var(--fynns-safe-area-right);
+}
+
+/* EndAside is a bottom sheet at this width (see shell-narrow.css). */
+@media (max-width: 56.25rem) {
+  :root[data-fynns-platform="mobile"] .fynns-end-aside-track .fynns-end-aside {
+    padding-bottom: var(--fynns-safe-area-bottom);
+  }
+}
+
+/* The shared panel hairline and corners do not belong on a full screen. */
+:root[data-fynns-platform="mobile"] .fynns-dialog-panel.fynns-dialog--fullscreen {
+  border: 0;
+  border-radius: 0;
+}
+
+/* FullscreenDialog: head clears the status bar, the last block the home indicator. */
+:root[data-fynns-platform="mobile"] .fynns-dialog--fullscreen > .fynns-dialog-head {
+  padding-top: calc(var(--fynns-layout-content-inset) + var(--fynns-safe-area-top));
+  padding-right: max(var(--fynns-layout-content-inset), var(--fynns-safe-area-right));
+  padding-left: max(var(--fynns-layout-content-inset), var(--fynns-safe-area-left));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-dialog--fullscreen > .fynns-dialog-body {
+  padding-right: max(var(--fynns-layout-content-inset), var(--fynns-safe-area-right));
+  padding-left: max(var(--fynns-layout-content-inset), var(--fynns-safe-area-left));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-dialog--fullscreen > .fynns-dialog-body:last-child {
+  padding-bottom: calc(var(--fynns-layout-content-inset) + var(--fynns-safe-area-bottom));
+}
+
+/* Headless fullscreen Dialog: the body is the top edge. */
+:root[data-fynns-platform="mobile"] .fynns-dialog--fullscreen > .fynns-sr-only + .fynns-dialog-body {
+  padding-top: calc(var(--fynns-layout-content-inset) + var(--fynns-safe-area-top));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-dialog--fullscreen > .fynns-dialog-foot {
+  padding-bottom: calc(var(--fynns-layout-dialog-inset) + var(--fynns-safe-area-bottom));
+}
+
+/* Centered Dialog: 12px gutter (>= 328px panel on a 360px screen) or the inset. */
+:root[data-fynns-platform="mobile"] .fynns-dialog-overlay--centered {
+  padding-top: max(var(--fynns-space-md), var(--fynns-safe-area-top));
+  padding-right: max(var(--fynns-space-md), var(--fynns-safe-area-right));
+  padding-bottom: max(var(--fynns-space-md), var(--fynns-safe-area-bottom));
+  padding-left: max(var(--fynns-space-md), var(--fynns-safe-area-left));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-dialog-foot {
+  flex-wrap: wrap;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-dialog-foot .fynns-btn {
+  max-width: 100%;
+}
+
+/* Snackbar: raise it above a bottom bar with `--fynns-snackbar-offset-bottom`. */
+:root[data-fynns-platform="mobile"] .fynns-snackbar-host {
+  bottom: calc(
+    var(--fynns-layout-snackbar-inset) + var(--fynns-safe-area-bottom) +
+      var(--fynns-snackbar-offset-bottom)
+  );
+}
+
+/* ---------- Touch targets (44px) ---------- */
+/*
+ * `size="sm"` grows too. A hit area larger than the glyph would have to overlap
+ * the 4px / 8px cluster gaps, and clipping hosts would cut it off.
+ */
+:root[data-fynns-platform="mobile"]
+  .fynns-btn:not(.fynns-btn--lg):not(.fynns-chip-remove-btn):not(
+    :where(.fynns-chat-composer-shell .fynns-btn)
+  ) {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+:root[data-fynns-platform="mobile"]
+  .fynns-btn.fynns-btn--icon:not(.fynns-chip-remove-btn):not(
+    :where(.fynns-chat-composer-shell .fynns-btn)
+  ) {
+  min-width: var(--fynns-size-icon-target);
+  min-height: var(--fynns-size-icon-target);
+}
+
+/*
+ * A small field is 32px high: with a button in it, it grows to hold the 44px
+ * target inside its border, as the regular size does.
+ */
+:root[data-fynns-platform="mobile"] .fynns-field-shell--sm:has(.fynns-btn) {
+  height: auto;
+  min-height: calc(2.75rem + 2 * var(--fynns-border-hairline));
+}
+
+/* `height: 100%` of an automatic height would stop the text field stretching. */
+:root[data-fynns-platform="mobile"]
+  .fynns-field-shell--sm:has(.fynns-btn)
+  .fynns-input.fynns-input--in-shell {
+  height: auto;
+}
+
+/*
+ * The composer's single action row has no room for 44px controls on a 360px
+ * screen (they overlap), so it keeps the sizes it has without the switch.
+ */
+:root[data-fynns-platform="mobile"] .fynns-chat-composer-shell {
+  --fynns-size-icon-target: 2.5rem;
+}
+
+/*
+ * The composer's floor is in rem, so at large text it is wider than a phone.
+ * Let it fit its host, and wrap the action row where it no longer fits.
+ */
+:root[data-fynns-platform="mobile"] .fynns-chat-composer {
+  min-width: min(var(--fynns-layout-chat-min-width), 100%);
+}
+
+:root[data-fynns-platform="mobile"]
+  .fynns-chat-composer-shell:not([data-expanded])
+  .fynns-chat-composer-body,
+:root[data-fynns-platform="mobile"]
+  .fynns-chat-composer-shell[data-expanded]
+  .fynns-chat-composer-toolbar,
+:root[data-fynns-platform="mobile"] .fynns-chat-composer-leading,
+:root[data-fynns-platform="mobile"] .fynns-chat-composer-primary-slot {
+  flex-wrap: wrap;
+  row-gap: var(--fynns-space-sm);
+}
+
+/* Wrapped onto its own row, the send side stays at the end. */
+:root[data-fynns-platform="mobile"] .fynns-chat-composer-primary-slot {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+/*
+ * SplitButton: the label is an inline-block on a text baseline, a few pixels
+ * above the middle of the button. Center it like the icon and the chevron.
+ */
+:root[data-fynns-platform="mobile"] .fynns-splitbtn-main > .fynns-btn-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The calendar grid owns these (40dp day columns). */
+:root[data-fynns-platform="mobile"] .fynns-datepicker-nav .fynns-btn.fynns-btn--icon {
+  min-width: 0;
+  min-height: 0;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-fab--sm {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+/* The token is the chip height; the outline sits outside it. */
+:root[data-fynns-platform="mobile"] .fynns-toggle-group {
+  height: calc(var(--fynns-segmented-height) + 2 * var(--fynns-segmented-outline));
+}
+
+:root[data-fynns-platform="mobile"] .fynns-toggle-group--compact {
+  height: calc(var(--fynns-segmented-height-compact) + 2 * var(--fynns-segmented-outline));
+}
+
+/*
+ * Columns stay equal while every label fits; a column is never narrower than its
+ * content, so a group too long for its host scrolls sideways.
+ */
+:root[data-fynns-platform="mobile"] .fynns-toggle-group {
+  grid-auto-columns: minmax(max-content, 1fr);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-toggle-group::-webkit-scrollbar {
+  display: none;
+}
+
+/* Icon-only segments are narrower than a touch target by content alone. */
+:root[data-fynns-platform="mobile"] .fynns-toggle-group__segment {
+  min-width: 2.75rem;
+}
+
+/* A ControlRow sizes its controls to content: hold them to the row. */
+:root[data-fynns-platform="mobile"] .fynns-control-row__controls:has(> .fynns-toggle-group) {
+  max-width: 100%;
+}
+
+/* ---------- Pagination: wrap rather than leave the screen ---------- */
+:root[data-fynns-platform="mobile"] .fynns-pagination-list {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: var(--fynns-space-sm);
+}
+
+/* ---------- Tabs: scroll sideways instead of overflowing ---------- */
+/*
+ * The strip gives way to a neighbour in a row. `min-height` keeps a column
+ * from squashing it, which a scroll container would otherwise allow.
+ */
+:root[data-fynns-platform="mobile"] .fynns-tabs {
+  flex-shrink: 1;
+  min-width: 0;
+  min-height: max-content;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-tab {
+  flex: 0 0 auto;
+  min-width: 2.75rem;
+  white-space: nowrap;
+}
+
+/* Full-width strips still share the row, but never squeeze a label. */
+:root[data-fynns-platform="mobile"] .fynns-tabs--full .fynns-tab {
+  flex: 1 0 auto;
+  min-width: 2.75rem;
+}
+
+:root[data-fynns-platform="mobile"] .fynns-tabs--sm .fynns-tab {
+  min-height: 2.75rem;
+}
+
+/* ---------- Count badges ---------- */
+/* Shared by NavigationBar and NavigationRail; body ink is too faint on red. */
+:root[data-fynns-platform="mobile"] .fynns-nav-rail-badge {
+  color: var(--fynns-color-on-accent);
+}
+
+/* ---------- Overlay scroll hosts keep their own scrolling ---------- */
+:root[data-fynns-platform="mobile"]
+  :is(
+    .fynns-dialog-body,
+    .fynns-sheet-body,
+    .fynns-nav-drawer-body,
+    .fynns-menu-scroll,
+    .fynns-command-palette-list,
+    .fynns-search-bar-results
+  ) {
+  overscroll-behavior: contain;
+}
+
+/* ---------- No sticky hover on touch screens ---------- */
+/*
+ * A tap leaves `:hover` on the element. Paint it as resting; `:active`,
+ * selected and keyboard focus keep their own rules.
+ */
+@media (hover: none) {
+  /* Button */
+  :root[data-fynns-platform="mobile"] .fynns-btn:hover:not(:disabled):not(:active)::before {
+    opacity: 0;
+  }
+
+  :root[data-fynns-platform="mobile"] .fynns-btn--default:hover:not(:disabled):not(:active) {
+    border-color: var(--fynns-color-border);
+  }
+
+  :root[data-fynns-platform="mobile"] .fynns-btn--default.fynns-btn--active:hover:not(:disabled):not(:active) {
+    border-color: transparent;
+  }
+
+  :root[data-fynns-platform="mobile"] .fynns-btn--icon.fynns-btn--default:hover:not(:disabled):not(:active) {
+    border-color: var(--fynns-color-border-strong);
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-splitbtn[data-variant="default"]
+    .fynns-splitbtn-menu-trigger.fynns-btn:hover:not(:disabled):not(:active) {
+    border-color: var(--fynns-color-border);
+  }
+
+  :root[data-fynns-platform="mobile"] .fynns-btn--elevated:hover:not(:disabled):not(:active) {
+    box-shadow: var(--fynns-shadow-sm);
+  }
+
+  :root[data-fynns-platform="mobile"] .fynns-btn--primary:hover:not(:disabled):not(:active)::after,
+  :root[data-fynns-platform="mobile"] .fynns-btn--danger:hover:not(:disabled):not(:active)::after {
+    opacity: 0;
+  }
+
+  /* DropdownMenu adds `--ghost` to filled triggers (SplitButton): skip those. */
+  :root[data-fynns-platform="mobile"]
+    .fynns-btn--ghost:not(.fynns-btn--primary):not(.fynns-btn--tonal):not(.fynns-btn--elevated):not(
+      .fynns-btn--danger
+    ):hover:not(:disabled):not(:active) {
+    background: transparent;
+  }
+
+  /* The bare icon hover rule would leave an elevated icon button see-through. */
+  :root[data-fynns-platform="mobile"]
+    .fynns-btn--icon.fynns-btn--elevated:hover:not(:disabled):not(:active) {
+    background: var(--fynns-color-surface-2);
+  }
+
+  /* A labeled menu trigger without a variant is outlined. */
+  :root[data-fynns-platform="mobile"]
+    .fynns-menu-trigger-btn:not(.fynns-btn--primary):not(.fynns-btn--tonal):not(
+      .fynns-btn--elevated
+    ):not(.fynns-btn--danger):not(.fynns-btn--ghost):not(.fynns-btn--active):hover:not(
+      :disabled
+    ):not(:active) {
+    border-color: var(--fynns-color-border);
+  }
+
+  /* SplitButton: the outlined join brightens with either half; not while closed. */
+  :root[data-fynns-platform="mobile"]
+    .fynns-splitbtn[data-variant="default"][data-state="closed"]
+    .fynns-splitbtn-main.fynns-btn:not(:active)::after {
+    background: var(--fynns-color-border);
+  }
+
+  /* InfoHint */
+  :root[data-fynns-platform="mobile"]
+    .fynns-info-hint-trigger--danger.fynns-info-hint-trigger--icon:hover:not(:active):not(
+      :focus-visible
+    ) {
+    color: var(--fynns-color-danger);
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-info-hint-trigger--labeled:hover:not(:active):not(:focus-visible)
+    .fynns-info-hint-label {
+    color: inherit;
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-info-hint-trigger--danger.fynns-info-hint-trigger--labeled:hover:not(:active):not(
+      :focus-visible
+    )
+    .fynns-info-hint-label {
+    color: var(--fynns-color-danger);
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-btn--ghost.fynns-btn--active:not(.fynns-btn--icon):hover:not(:disabled):not(:active) {
+    background: var(--fynns-color-secondary-container);
+  }
+
+  /* NavigationBar */
+  :root[data-fynns-platform="mobile"]
+    .fynns-nav-bar-item:hover:not(:disabled):not(:active):not(.fynns-nav-bar-item--active)
+    .fynns-nav-bar-indicator {
+    background: transparent;
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-nav-bar-item:hover:not(:disabled):not(:active):not(.fynns-nav-bar-item--active)
+    :is(.fynns-nav-bar-icon, .fynns-nav-bar-label) {
+    color: var(--fynns-color-text-muted);
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-nav-bar-item--active:hover:not(:disabled):not(:active)
+    .fynns-nav-bar-indicator::before {
+    background: var(--fynns-color-secondary-container);
+  }
+
+  /* List */
+  :root[data-fynns-platform="mobile"]
+    .fynns-list-item-host--interactive:not(.fynns-list-item-host--with-detail):not(
+      .fynns-list-item-host--selected
+    ):hover:not(:active),
+  :root[data-fynns-platform="mobile"]
+    .fynns-list-item-row--interactive:not(.fynns-list-item-row--selected):hover:not(:active) {
+    background: transparent;
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-list-item-host--selected.fynns-list-item-host--interactive:not(
+      .fynns-list-item-host--with-detail
+    ):hover:not(:active),
+  :root[data-fynns-platform="mobile"]
+    .fynns-list-item-row--selected.fynns-list-item-row--interactive:hover:not(:active) {
+    background: var(--fynns-color-secondary-container);
+  }
+
+  /* Timeline (a tap also focuses the row, so `:focus-within` sticks too). */
+  :root[data-fynns-platform="mobile"]
+    .fynns-timeline-item-host--interactive:hover
+    > .fynns-timeline-item:not(:focus-visible)::after,
+  :root[data-fynns-platform="mobile"]
+    .fynns-timeline-item-host--interactive:hover
+    > .fynns-timeline-item-row
+    > .fynns-timeline-item:not(:focus-visible)::after,
+  :root[data-fynns-platform="mobile"]
+    .fynns-timeline-item-host--interactive
+    > .fynns-timeline-item:focus:not(:focus-visible)::after,
+  :root[data-fynns-platform="mobile"]
+    .fynns-timeline-item-host--interactive
+    > .fynns-timeline-item-row
+    > .fynns-timeline-item:focus:not(:focus-visible)::after {
+    background: transparent;
+  }
+
+  /* ToggleGroup */
+  :root[data-fynns-platform="mobile"] .fynns-toggle-chip:hover:not(:disabled):not(:active)::before {
+    background: transparent;
+  }
+
+  /* Tabs */
+  :root[data-fynns-platform="mobile"]
+    .fynns-tab:hover:not(:disabled):not(:active):not(:focus-visible)::before {
+    background: transparent;
+  }
+
+  :root[data-fynns-platform="mobile"]
+    .fynns-tab:hover:not(:disabled):not(:active):not(.fynns-tab--active) {
+    color: var(--fynns-color-text-muted);
+  }
+}

@@ -1,0 +1,314 @@
+/* Domain: chat — ChatComposer capsule, input, placeholder, slots */
+
+.fynns-chat-composer-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-chat-composer-gap);
+  /* Grow with content; floor is the single-line row (icon + 1lh field), not a tall well. */
+  min-height: 0;
+  padding-inline: var(--fynns-chat-composer-pad-inline);
+  padding-block: var(--fynns-chat-composer-pad-block);
+  border-radius: var(--fynns-radius-3xl);
+  background: var(--fynns-color-surface-2);
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  box-sizing: border-box;
+  /* Keep labeled-menu hover / focus paint inside the capsule (≥ 0.5.288). */
+  overflow: hidden;
+  /* Narrow hosts: tighten labeled-menu caps so field is not starved (≥ 0.5.288). */
+  container-type: inline-size;
+  container-name: fynns-chat-composer;
+  transition: border-color var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-chat-composer-shell[data-expanded] {
+  /* strip − glyph-inset; textarea adds glyph-inset → text at strip-pad. */
+  padding-inline: var(--fynns-chat-composer-expanded-pad-inline);
+  padding-block: var(--fynns-chat-composer-expanded-pad-block);
+  gap: var(--fynns-chat-composer-expanded-gap);
+}
+
+.fynns-chat-composer-shell:has(:focus-visible) {
+  border-color: color-mix(
+    in srgb,
+    var(--fynns-color-accent) var(--fynns-focus-border-mix),
+    var(--fynns-color-border)
+  );
+}
+
+.fynns-chat-composer-attachments {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--fynns-space-sm);
+  overflow-x: auto;
+  min-width: 0;
+}
+
+/*
+ * Compact morph (Cursor / ChatGPT capsule):
+ * - Collapsed: horizontal row; toolbar `display: contents` so leading |
+ *   textarea | primary share one ~32dp control row (~44dp shell with pad).
+ * - Expanded (`data-expanded`): column; full-width text above bottom toolbar.
+ * Spec: llm/CHAT_COMPOSER_LAYOUT.md.
+ */
+.fynns-chat-composer-body {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fynns-chat-composer-gap);
+  min-width: 0;
+  min-height: var(--fynns-chat-composer-min-height);
+}
+
+.fynns-chat-composer-toolbar {
+  display: contents;
+}
+
+.fynns-chat-composer-shell[data-expanded] .fynns-chat-composer-body {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--fynns-chat-composer-expanded-gap);
+}
+
+.fynns-chat-composer-shell[data-expanded] .fynns-chat-composer-toolbar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fynns-chat-composer-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+/*
+ * Composer controls are 32dp (`composer-control-size`) — one step below
+ * IconButton md 40dp (Cursor-dense Send/Stop / leading).
+ * Class sits on the IconButton itself and/or a wrapper.
+ */
+.fynns-btn--icon.fynns-chat-composer-leading,
+.fynns-btn--icon.fynns-chat-composer-primary,
+.fynns-chat-composer-leading .fynns-btn--icon,
+.fynns-chat-composer-primary-slot .fynns-btn--icon,
+.fynns-chat-composer-primary .fynns-btn--icon {
+  width: var(--fynns-chat-composer-control-size);
+  min-width: var(--fynns-chat-composer-control-size);
+  height: var(--fynns-chat-composer-control-size);
+  min-height: var(--fynns-chat-composer-control-size);
+}
+
+.fynns-chat-composer-input {
+  /* Field wrapper owns flex order; input fills the field. */
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  /* One text line at rest — never stretch to fill the chat column. */
+  height: auto;
+  min-height: var(--fynns-chat-composer-line-height);
+  max-height: var(--fynns-chat-composer-max-height);
+  margin: 0;
+  /*
+   * End inset mirrors Input-in-shell when there is no trailing control.
+   * Start inset: see no-leading rule below (strip breath for text-only start).
+   */
+  padding-block: 0;
+  padding-inline-start: 0;
+  padding-inline-end: calc(
+    var(--fynns-space-md) - var(--fynns-border-hairline)
+  );
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--fynns-color-text);
+  font: inherit;
+  font-size: var(--fynns-font-size-md);
+  /*
+   * Collapsed: match control-row height so single-line text centers.
+   * Expanded overrides to `composer-text-line-height` (Cursor density).
+   */
+  line-height: var(--fynns-chat-composer-line-height);
+  overflow-x: hidden;
+  /*
+   * Grow by height, not by scrolling. `auto` on a one-line / mid-grow box
+   * paints a native thumb whenever scrollHeight is 1px over clientHeight
+   * (narrow EndAside wrap, font metrics, or height=0 probe frames).
+   * Only the capped max-height state opts into `overflow-y: auto` via
+   * `[data-scrollable]` from the auto-grow effect.
+   */
+  overflow-y: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  field-sizing: fixed;
+  position: relative;
+  z-index: 1;
+}
+
+.fynns-chat-composer-input::spelling-error,
+.fynns-chat-composer-input::grammar-error {
+  text-decoration-line: none;
+  background-color: transparent;
+}
+
+/*
+ * Collapsed flex item for leading | field | primary. Holds the ellipsis
+ * placeholder overlay (textarea cannot paint text-overflow ellipsis).
+ */
+.fynns-chat-composer-field {
+  position: relative;
+  /* Share free space with labeled menus (basis 0); min floor keeps draft (≥ 0.5.288). */
+  flex: 1 1 0;
+  align-self: center;
+  order: 2;
+  min-width: var(--fynns-chat-composer-field-min);
+  display: flex;
+}
+
+/* The textarea owns caret/selection; the field paints only its clipped text
+ * edge so a mask never displaces Chromium selection while scrolling. */
+.fynns-chat-composer-field[data-fade-top]::before,
+.fynns-chat-composer-field[data-fade-bottom]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: min(var(--fynns-layout-scroll-edge-fade-length), 50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.fynns-chat-composer-field[data-fade-top]::before {
+  inset-block-start: 0;
+  background: linear-gradient(to bottom, var(--fynns-color-surface-2), transparent);
+}
+
+.fynns-chat-composer-field[data-fade-bottom]::after {
+  inset-block-end: 0;
+  background: linear-gradient(to top, var(--fynns-color-surface-2), transparent);
+}
+
+.fynns-chat-composer-input[data-scrollable] {
+  overflow-y: auto;
+}
+
+.fynns-chat-composer-shell[data-expanded] .fynns-chat-composer-field {
+  order: 0;
+  width: 100%;
+  align-self: stretch;
+}
+
+.fynns-chat-composer-shell[data-expanded] .fynns-chat-composer-input {
+  width: 100%;
+  align-self: stretch;
+  /*
+   * Height from JS auto-grow. Inline glyph-inset so copy start/end share the
+   * toolbar + / Send **glyph** edges (not the 32dp hit box). Shell
+   * expanded-pad is strip − glyph-inset → text still at strip-pad from edge.
+   */
+  padding-inline-start: var(--fynns-chat-composer-glyph-inset);
+  padding-inline-end: var(--fynns-chat-composer-glyph-inset);
+  line-height: var(--fynns-chat-composer-text-line-height);
+  min-height: var(--fynns-chat-composer-text-line-height);
+}
+
+/* Expanded empty (e.g. attachments force expand): match input glyph-inset. */
+.fynns-chat-composer-shell[data-expanded] .fynns-chat-composer-placeholder {
+  padding-inline-start: var(--fynns-chat-composer-glyph-inset);
+  padding-inline-end: var(--fynns-chat-composer-glyph-inset);
+  line-height: var(--fynns-chat-composer-text-line-height);
+}
+
+/*
+ * Visual empty hint — real ellipsis (SearchBar quality). Native textarea
+ * placeholder cannot ellipsize in Chromium; keep HTML placeholder empty and
+ * expose the name via aria-label.
+ */
+.fynns-chat-composer-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: 0;
+  padding-inline-start: 0;
+  padding-inline-end: calc(
+    var(--fynns-space-md) - var(--fynns-border-hairline)
+  );
+  color: var(--fynns-color-text-muted);
+  font: inherit;
+  font-size: var(--fynns-font-size-md);
+  line-height: var(--fynns-chat-composer-line-height);
+  pointer-events: none;
+  min-width: 0;
+}
+
+/* Ellipsis lives on the text node — not the flex host. */
+.fynns-chat-composer-placeholder-text {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/*
+ * No leading affix (collapsed only): text start = strip-pad from shell edge.
+ * Extra start pad = strip − composer-pad-inline (shell already has 6dp pad).
+ * Scoped to `:not([data-expanded])` so this never overrides expanded pad:0.
+ */
+.fynns-chat-composer-shell:not([data-expanded])
+  .fynns-chat-composer-body:not(:has(.fynns-chat-composer-leading))
+  .fynns-chat-composer-input,
+.fynns-chat-composer-shell:not([data-expanded])
+  .fynns-chat-composer-body:not(:has(.fynns-chat-composer-leading))
+  .fynns-chat-composer-placeholder {
+  padding-inline-start: calc(
+    var(--fynns-layout-strip-pad-inline) -
+      var(--fynns-chat-composer-pad-inline)
+  );
+}
+
+/* Collapsed: trailing control owns the end inset — drop the Input end pad. */
+.fynns-chat-composer-shell:not([data-expanded])
+  .fynns-chat-composer-body:has(.fynns-chat-composer-primary-slot)
+  .fynns-chat-composer-input,
+.fynns-chat-composer-shell:not([data-expanded])
+  .fynns-chat-composer-body:has(.fynns-chat-composer-primary-slot)
+  .fynns-chat-composer-placeholder {
+  padding-inline-end: 0;
+}
+
+.fynns-chat-composer-input:focus-visible {
+  outline: none;
+}
+
+.fynns-chat-composer-leading,
+.fynns-chat-composer-primary-slot {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+}
+
+/*
+ * Leading may host labeled Menus (volume / model). Allow shrink so long
+ * labels ellipsize inside the shell — never mid-glyph clip past the capsule
+ * (≥ **0.5.288**). Primary Send/Stop stays content-sized.
+ */
+.fynns-chat-composer-leading {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--fynns-chat-composer-gap);
+}
+
+.fynns-chat-composer-primary-slot {
+  /* Must shrink with labeled endActions — `0 0 auto` kept model at the soft
+   * cap while volume/field starved on ~22rem shells (≤ **0.5.288**). */
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: var(--fynns-chat-composer-gap);
+  /* Clip crushed leftovers so model glyphs never paint over toggles. */
+  overflow: hidden;
+}

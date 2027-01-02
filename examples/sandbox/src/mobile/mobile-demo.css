@@ -1,0 +1,48 @@
+/* Layout of the phone demo only; component look comes from the library. */
+.sandbox-mobile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.sandbox-mobile > .fynns-page-scroll {
+  flex: 1 1 auto;
+}
+
+/* Phone gutter: the desktop page inset costs long rows too much width. */
+.sandbox-mobile > .fynns-page-scroll > .fynns-content-column {
+  padding-inline: var(--fynns-space-lg);
+}
+
+.sandbox-mobile-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fynns-space-sm);
+}
+
+.sandbox-mobile-heading {
+  margin: 0;
+  font-size: var(--fynns-font-size-md);
+  font-weight: var(--fynns-font-weight-semibold);
+}
+
+.sandbox-mobile-text {
+  margin: 0;
+  line-height: var(--fynns-line-height-body);
+}
+
+/*
+ * Bars shown inside the page, not on a screen edge: no safe-area padding here.
+ */
+.sandbox-mobile-frame {
+  --fynns-safe-area-top: 0px;
+  --fynns-safe-area-right: 0px;
+  --fynns-safe-area-bottom: 0px;
+  --fynns-safe-area-left: 0px;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: var(--fynns-space-md);
+  min-width: 0;
+}

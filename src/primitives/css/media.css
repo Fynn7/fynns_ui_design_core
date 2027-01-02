@@ -1,0 +1,346 @@
+/* Domain: image viewing surfaces. */
+
+.fynns-image-viewer-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fynns-space-sm);
+  min-width: 0;
+}
+
+.fynns-image-viewer-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-sm);
+  background: var(--fynns-color-surface-2);
+}
+
+.fynns-image-viewer-image {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+}
+
+.fynns-image-viewer-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--fynns-space-xl);
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-sm);
+}
+
+.fynns-image-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fynns-space-md);
+}
+
+.fynns-image-viewer-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fynns-space-2xs);
+  min-width: 0;
+  text-align: center;
+}
+
+.fynns-image-viewer-counter {
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.fynns-image-viewer-caption {
+  color: var(--fynns-color-text);
+  font-size: var(--fynns-font-size-sm);
+  line-height: var(--fynns-line-height-snug);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- ImageViewer layout="fullscreen" ---------- */
+/*
+ * Two classes: `.fynns-dialog-panel` follows `.fynns-dialog--fullscreen` and
+ * would give the screen edge a hairline and rounded corners.
+ */
+.fynns-dialog-panel.fynns-image-viewer--fullscreen {
+  border: 0;
+  border-radius: 0;
+  background: var(--fynns-color-app-bg);
+}
+
+.fynns-image-viewer-full {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* No pinch starting in here may zoom the page: nothing could zoom it back. */
+  touch-action: pan-y;
+}
+
+.fynns-image-viewer-full-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Every gesture here is ours: no page scroll, no browser zoom. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.fynns-image-viewer-full-stage[data-zoomed] {
+  cursor: grab;
+}
+
+.fynns-image-viewer-full-stage[data-zoomed]:active {
+  cursor: grabbing;
+}
+
+.fynns-image-viewer-full-track,
+.fynns-image-viewer-full-media {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--fynns-duration-base) var(--fynns-ease-out);
+}
+
+/* The stage takes every pointer, so what is under a finger can be replaced. */
+.fynns-image-viewer-full-track {
+  pointer-events: none;
+}
+
+.fynns-image-viewer-full-slide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+/* A zoomed picture covers its neighbours. */
+.fynns-image-viewer-full-slide[data-viewer-active] {
+  z-index: 1;
+}
+
+.fynns-image-viewer-full-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fynns-image-viewer-full-slide[data-status="loading"] .fynns-image-viewer-full-image {
+  opacity: 0;
+}
+
+/* Loading placeholder and failure text, centred on the page they belong to. */
+.fynns-image-viewer-full-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--fynns-space-xl);
+}
+
+.fynns-image-viewer-full-status > .fynns-loading-skeleton {
+  height: 50%;
+}
+
+.fynns-image-viewer-full-stage[data-dragging] .fynns-image-viewer-full-track,
+.fynns-image-viewer-full-stage[data-dragging] .fynns-image-viewer-full-media {
+  transition: none;
+}
+
+/* Controls float over the picture and let taps between them through. */
+.fynns-image-viewer-full-top,
+.fynns-image-viewer-full-bottom {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  gap: var(--fynns-space-sm);
+  padding-right: max(var(--fynns-space-md), var(--fynns-safe-area-right));
+  padding-left: max(var(--fynns-space-md), var(--fynns-safe-area-left));
+  pointer-events: none;
+  transition: opacity var(--fynns-duration-fast) var(--fynns-ease-standard);
+}
+
+.fynns-image-viewer-full-top {
+  top: 0;
+  align-items: flex-start;
+  padding-top: calc(var(--fynns-space-md) + var(--fynns-safe-area-top));
+}
+
+.fynns-image-viewer-full-bottom {
+  bottom: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: calc(var(--fynns-space-md) + var(--fynns-safe-area-bottom));
+}
+
+/* Hidden by a tap: still there for screen readers and the keyboard. */
+.fynns-image-viewer-full[data-chrome="hidden"] > .fynns-image-viewer-full-top,
+.fynns-image-viewer-full[data-chrome="hidden"] > .fynns-image-viewer-full-bottom {
+  opacity: 0;
+}
+
+.fynns-image-viewer-full[data-chrome="shown"] .fynns-image-viewer-full-action,
+.fynns-image-viewer-full[data-chrome="shown"] .fynns-image-viewer-full-caption {
+  pointer-events: auto;
+}
+
+/* Opaque, so the glyph reads over a white page as well as a dark photo. */
+.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action {
+  flex: 0 0 auto;
+  width: var(--fynns-layout-image-viewer-action-size);
+  min-width: var(--fynns-layout-image-viewer-action-size);
+  height: var(--fynns-layout-image-viewer-action-size);
+  min-height: var(--fynns-layout-image-viewer-action-size);
+  border-color: var(--fynns-color-border-strong);
+  background: var(--fynns-color-surface-2);
+  touch-action: none;
+}
+
+/*
+ * A pager at an end is `aria-disabled` and keeps the focus. The button stays
+ * opaque over the picture, without hover or press feedback; only its glyph dims.
+ */
+.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action[aria-disabled="true"] {
+  border-color: var(--fynns-color-border-strong);
+  background: var(--fynns-color-surface-2);
+  box-shadow: var(--fynns-shadow-sm);
+  cursor: not-allowed;
+}
+
+.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action[aria-disabled="true"]::before {
+  opacity: 0;
+}
+
+.fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action[aria-disabled="true"] > * {
+  opacity: 0.45;
+}
+
+@media (forced-colors: active) {
+  .fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+/* Centred on the screen: the end margin matches the close button. */
+.fynns-image-viewer-full-heading {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--fynns-layout-image-viewer-action-size);
+  margin-right: calc(var(--fynns-layout-image-viewer-action-size) + var(--fynns-space-sm));
+}
+
+.fynns-image-viewer-full-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--fynns-space-2xs) var(--fynns-space-md);
+  border-radius: var(--fynns-radius-md);
+  background: var(--fynns-color-surface-2);
+  touch-action: none;
+}
+
+.fynns-image-viewer-full-title {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fynns-font-size-sm);
+  font-weight: var(--fynns-font-weight-semibold);
+  line-height: var(--fynns-line-height-compact);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fynns-image-viewer-full-label > .fynns-image-viewer-counter {
+  color: var(--fynns-color-text);
+  line-height: var(--fynns-line-height-body);
+}
+
+/*
+ * The card is apart from its scroller: the scroll-edge fade masks the scroller,
+ * and must fade only the text, never the background over the picture.
+ */
+.fynns-image-viewer-full-card {
+  min-width: 0;
+  margin: 0 auto;
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-sm);
+  background: var(--fynns-color-surface-2);
+}
+
+.fynns-image-viewer-full-caption {
+  box-sizing: border-box;
+  /* The second bound keeps the whole bottom bar within its share of the screen. */
+  max-height: min(
+    var(--fynns-layout-image-viewer-caption-max-height),
+    calc(
+      var(--fynns-layout-image-viewer-bottom-max-height) - var(--fynns-space-md) -
+        var(--fynns-safe-area-bottom) - 2 * var(--fynns-border-hairline)
+    )
+  );
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: var(--fynns-space-sm) var(--fynns-space-md);
+  line-height: var(--fynns-line-height-body);
+  text-align: center;
+}
+
+/* Narrow screens: a caption the pager would squeeze gets the row above it. */
+.fynns-image-viewer-full-bottom[data-caption-row="own"] {
+  flex-wrap: wrap;
+}
+
+.fynns-image-viewer-full-bottom[data-caption-row="own"] > .fynns-image-viewer-full-card {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  order: -1;
+}
+
+.fynns-image-viewer-full-bottom[data-caption-row="own"] .fynns-image-viewer-full-caption {
+  max-height: min(
+    var(--fynns-layout-image-viewer-caption-max-height),
+    calc(
+      var(--fynns-layout-image-viewer-bottom-max-height) -
+        var(--fynns-layout-image-viewer-action-size) - var(--fynns-space-sm) -
+        var(--fynns-space-md) - var(--fynns-safe-area-bottom) - 2 * var(--fynns-border-hairline)
+    )
+  );
+}
+
+/* Already zoomed by the browser: every gesture is its, to get back out. */
+.fynns-image-viewer-full[data-page-zoomed],
+.fynns-image-viewer-full[data-page-zoomed] .fynns-image-viewer-full-stage,
+.fynns-image-viewer-full[data-page-zoomed] .fynns-image-viewer-full-label,
+.fynns-image-viewer-full[data-page-zoomed] .fynns-image-viewer-full-caption,
+.fynns-image-viewer-full[data-page-zoomed] .fynns-btn.fynns-btn--icon.fynns-image-viewer-full-action {
+  touch-action: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-image-viewer-full-track,
+  .fynns-image-viewer-full-media,
+  .fynns-image-viewer-full-top,
+  .fynns-image-viewer-full-bottom {
+    transition: none;
+  }
+}

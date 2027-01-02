@@ -1,14 +1,15 @@
 # ChatGPT chat ARIA (parity target)
 
 Authoritative reference for ARIA / screen-reader parity of `Chat` /
-`ChatThread` / `ChatComposer` / `ChatMessage`. Visual / layout dumps stay under
-`scripts/_focus-verify/`; this file is the **a11y contract**.
+`ChatThread` / `ChatComposer` / `ChatMessage`. This file is the **a11y
+contract**. The `chatgpt-*.html` files it names are saved DOM dumps that are not
+in the repository.
 
 Sources (2026-08):
 
 | Source | What it proved |
 | --- | --- |
-| [`scripts/_focus-verify/chatgpt-home.html`](../scripts/_focus-verify/chatgpt-home.html) | Live chatgpt.com empty-home DOM: skip link, `#main`, composer labels, dual notify live regions |
+| `chatgpt-home.html` (not in the repository) | Live chatgpt.com empty-home DOM: skip link, `#main`, composer labels, dual notify live regions |
 | Community selectors (`data-testid="send-button"` / `stop-button`, `.result-streaming[aria-busy]`) | Busy/send/stop wiring on conversation pages (login-gated here) |
 | [ISU AT tips for ChatGPT](https://help.illinoisstate.edu/accessibility/website-and-digital/tips-for-using-assistive-technology-with-chatgpt) | Web client announces “responding” + “complete”; per-turn **headings** for H navigation |
 | [WAI ARIA23 `role="log"`](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA23) | Normative-adjacent technique for chat history |
@@ -231,7 +232,8 @@ to Dictate (ChatGPT empty-home).
 | Primary | `IconButton` + `Tooltip` + `aria-label` | Keep (icon-only needs name) |
 
 Keyboard (already matched): Enter send, Shift+Enter newline, Esc stop while
-busy, IME composition must not send — see AGENTS.md **Composer keys**.
+busy, IME composition must not send — see the
+[component catalog](../docs/design-system/catalog.md).
 
 ---
 
@@ -270,5 +272,5 @@ Priority for code changes (this doc is the contract; implementation is separate)
 
 - Multiline composer layout (compact ↔ expanded): [`llm/CHAT_COMPOSER_LAYOUT.md`](CHAT_COMPOSER_LAYOUT.md)
 - User-edit UX: [`llm/CHAT_USER_EDIT_UX.md`](CHAT_USER_EDIT_UX.md)
-- Catalog / composer keys / reduced-motion: [`AGENTS.md`](../AGENTS.md) Chat keep-set
-- Action anatomy HTML: `scripts/_focus-verify/chatgpt-{user-actions,assistant-anatomy}.html`
+- Chat keep-set: [component catalog](../docs/design-system/catalog.md)
+- Action anatomy dumps (not in the repository): `chatgpt-user-actions.html`, `chatgpt-assistant-anatomy.html`

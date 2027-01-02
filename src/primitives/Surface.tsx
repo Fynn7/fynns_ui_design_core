@@ -1,8 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type SurfaceVariant = "outlined" | "filled" | "elevated" | "soft";
 
@@ -64,3 +62,5 @@ export function Surface({
     </div>
   );
 }
+
+(Surface as FynnsNamed).fynnsName = "Surface";

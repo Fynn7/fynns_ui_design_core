@@ -1,4 +1,5 @@
 import { ContentRhythmDemo } from "./ContentRhythmDemo";
+import { StatusDataDemo } from "../components/StatusDataDemo";
 import { ResponsiveHeaderDemo } from "../components/ResponsiveHeaderDemo";
 import { DiffViewDemo, DiffDialogDemo } from "../components/DiffDemo";
 import { TagInputDemo } from "../components/TagInputDemo";
@@ -1345,6 +1346,7 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
   const [segmentNarrow, setSegmentNarrow] = useState<"all" | "alpha" | "beta" | "gamma">(
     "all",
   );
+  const [segmentHug, setSegmentHug] = useState("alpha");
   const [styleMarks, setStyleMarks] = useState<Array<"bold" | "italic">>(["bold"]);
   const [sliderValue, setSliderValue] = useState(40);
   const [autoValue, setAutoValue] = useState("");
@@ -2709,10 +2711,6 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
         </GlobalsDemo>
         <GlobalsDemo id="autocomplete">
           <div className="sandbox-globals-row sandbox-globals-row--stack">
-            <InlineAlert
-              severity="warning"
-              message={t("globals.autocompleteDeprecatedAlert")}
-            />
             <Autocomplete
               ariaLabel={t("globals.autocompleteAria")}
               placeholder={t("globals.autocompletePlaceholder")}
@@ -3108,6 +3106,22 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
             />
           </div>
           <SandboxHelp text={t("globals.segmentedNarrowHelp")} />
+          <div style={{ width: "min(100%, 26rem)" }}>
+            <ToggleGroup
+              size="compact"
+              ariaLabel={t("globals.segmentedHugAria")}
+              value={segmentHug}
+              onChange={setSegmentHug}
+              options={[
+                { value: "all", label: t("globals.segmentedHugAll") },
+                { value: "alpha", label: t("globals.segmentedHugAlpha") },
+                { value: "beta", label: t("globals.segmentedHugBeta") },
+                { value: "gamma", label: t("globals.segmentedHugGamma") },
+                { value: "delta", label: t("globals.segmentedHugDelta") },
+              ]}
+            />
+          </div>
+          <SandboxHelp text={t("globals.segmentedHugHelp")} />
         </div>
         </GlobalsDemo>
         <GlobalsDemo id="slider">
@@ -5868,6 +5882,32 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
           </List>
           <SandboxHelp text={t("globals.listRevealHelp")} />
           <ListRevealMoreDemo />
+          <SandboxHelp text={t("globals.listWrapHelp")} />
+          <div className="sandbox-wrap-narrow-host">
+            <List wrap aria-label={t("globals.listWrapAria")}>
+              <ListItem
+                overline={t("globals.listWrapOverline")}
+                headline={t("globals.listWrapHeadline")}
+                supportingText={t("globals.listWrapSupporting")}
+                trailingSupportingText={t("globals.listWrapMeta")}
+                leading={<FolderOpenIcon />}
+                selected
+                onClick={() => {}}
+              />
+              <ListItem
+                headline={t("globals.listWrapActionHeadline")}
+                supportingText={t("globals.listWrapActionSupporting")}
+                leading={<ArchiveIcon />}
+                trailing={
+                  <Tooltip content={t("globals.listWrapAction")}>
+                    <IconButton aria-label={t("globals.listWrapAction")}>
+                      <TrashIcon />
+                    </IconButton>
+                  </Tooltip>
+                }
+              />
+            </List>
+          </div>
         </div>
         <SandboxHelp text={t("globals.listHelp")} />
         </GlobalsDemo>
@@ -6012,6 +6052,30 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
                 />
               ))}
             </Timeline>
+            <SandboxHelp text={t("globals.timelineWrapHelp")} />
+            <div className="sandbox-wrap-narrow-host">
+              <Timeline wrap aria-label={t("globals.timelineWrapAria")}>
+                <TimelineItem
+                  status="done"
+                  statusLabel={t("globals.timelineWrapDone")}
+                  headline={t("globals.timelineWrapDoneHeadline")}
+                  supportingText={t("globals.timelineWrapDoneSupporting")}
+                  trailingSupportingText={t("globals.timelineWrapDoneDate")}
+                />
+                <TimelineItem
+                  status="current"
+                  statusLabel={t("globals.timelineWrapCurrent")}
+                  headline={t("globals.timelineWrapCurrentHeadline")}
+                  supportingText={t("globals.timelineWrapCurrentSupporting")}
+                  trailingSupportingText={t("globals.timelineWrapCurrentDate")}
+                />
+                <TimelineItem
+                  status="upcoming"
+                  headline={t("globals.timelineWrapNextHeadline")}
+                  trailingSupportingText={t("globals.timelineWrapNextDate")}
+                />
+              </Timeline>
+            </div>
           </div>
         </GlobalsDemo>
         <GlobalsDemo id="divider">
@@ -6322,6 +6386,14 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
               title={t("globals.cardHeadSelectTitle")}
               actions={
                 <div className="fynns-control-cluster">
+                  <Tooltip content={t("globals.cardHeadSelectArchive")}>
+                    <IconButton
+                      size="sm"
+                      aria-label={t("globals.cardHeadSelectArchive")}
+                    >
+                      <ArchiveIcon aria-hidden />
+                    </IconButton>
+                  </Tooltip>
                   <Select
                     ariaLabel={t("globals.cardHeadSelectRevisionAria")}
                     value={cardHeadRevision}
@@ -6416,7 +6488,7 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
                 margin: 0,
                 color: "var(--fynns-color-text-muted)",
                 fontSize: "var(--fynns-font-size-sm)",
-                lineHeight: "var(--fynns-line-height-normal)",
+                lineHeight: "var(--fynns-line-height-body)",
               }}
             >
               {t("globals.cardChromePlainNote")}
@@ -6550,7 +6622,7 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
                 margin: 0,
                 color: "var(--fynns-color-text-muted)",
                 fontSize: "var(--fynns-font-size-sm)",
-                lineHeight: "var(--fynns-line-height-normal)",
+                lineHeight: "var(--fynns-line-height-body)",
               }}
             >
               {t("globals.collapsibleChromePlainNote")}
@@ -7016,6 +7088,9 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
           />
         </Dialog>
         <SandboxHelp text={t("globals.dialogViewportHelp")} />
+        </GlobalsDemo>
+        <GlobalsDemo id="status-data">
+          <StatusDataDemo />
         </GlobalsDemo>
       </>
         )}
@@ -7529,54 +7604,60 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
         </GlobalsDemo>
         <GlobalsDemo id="tree">
         <div className="sandbox-globals-row sandbox-globals-row--stack">
-          <Card title={t("globals.treeAria")}>
-            <div className="sandbox-tree-stage fynns-scroll">
-              <Tree
-                label={t("globals.treeAria")}
-                selectedId={treeSelectedId}
-                onSelectedChange={setTreeSelectedId}
-              >
-                <TreeItem
-                  id="src"
-                  label={t("globals.treeFolderSrc")}
-                  icon={<FolderOpenIcon />}
-                  defaultExpanded
+          {[false, true].map((withIcons) => (
+            <Card
+              key={withIcons ? "icons" : "text"}
+              title={t(withIcons ? "globals.treeIconsTitle" : "globals.treeTextTitle")}
+            >
+              <div className="sandbox-tree-stage fynns-scroll">
+                <Tree
+                  label={t("globals.treeAria")}
+                  icons={withIcons}
+                  selectedId={treeSelectedId}
+                  onSelectedChange={setTreeSelectedId}
                 >
                   <TreeItem
-                    id="src/components"
-                    label={t("globals.treeFolderComponents")}
-                    icon={<FolderOpenIcon />}
+                    id="src"
+                    label={t("globals.treeFolderSrc")}
+                    icon={withIcons ? <FolderOpenIcon /> : undefined}
                     defaultExpanded
                   >
                     <TreeItem
-                      id="src/components/Tree.tsx"
-                      label={t("globals.treeFileTree")}
-                      icon={<FileIcon />}
-                    />
+                      id="src/components"
+                      label={t("globals.treeFolderComponents")}
+                      icon={withIcons ? <FolderOpenIcon /> : undefined}
+                      defaultExpanded
+                    >
+                      <TreeItem
+                        id="src/components/Tree.tsx"
+                        label={t("globals.treeFileTree")}
+                        icon={withIcons ? <FileIcon /> : undefined}
+                      />
+                    </TreeItem>
                     <TreeItem
                       id="src/App.tsx"
                       label={t("globals.treeFileApp")}
-                      icon={<FileIcon />}
+                      icon={withIcons ? <FileIcon /> : undefined}
                     />
                   </TreeItem>
-                </TreeItem>
-                <TreeItem
-                  id="README.md"
-                  label={t("globals.treeFileReadme")}
-                  icon={<FileIcon />}
-                />
-                <TreeItem
-                  id="package.json"
-                  label={t("globals.treeFilePackage")}
-                  icon={<FileIcon />}
-                />
-              </Tree>
-            </div>
-            <p className="sandbox-tree-selected" aria-live="polite">
-              {t("globals.treeSelected")}:{" "}
-              <code>{treeSelectedId ?? "—"}</code>
-            </p>
-          </Card>
+                  <TreeItem
+                    id="README.md"
+                    label={t("globals.treeFileReadme")}
+                    icon={withIcons ? <FileIcon /> : undefined}
+                  />
+                  <TreeItem
+                    id="package.json"
+                    label={t("globals.treeFilePackage")}
+                    icon={withIcons ? <FileIcon /> : undefined}
+                  />
+                </Tree>
+              </div>
+            </Card>
+          ))}
+          <p className="sandbox-tree-selected" aria-live="polite">
+            {t("globals.treeSelected")}:{" "}
+            <code>{treeSelectedId ?? "-"}</code>
+          </p>
           <SandboxHelp text={t("globals.treeHelp")} />
         </div>
         </GlobalsDemo>
@@ -7942,6 +8023,12 @@ export function GlobalsPage({ searchFocusTick = 0 }: GlobalsPageProps) {
             label={t("globals.dropzoneLabel")}
             hint={t("globals.dropzoneHint")}
             browseLabel={t("globals.dropzoneBrowse")}
+            actions={
+              <Button variant="ghost" size="sm" type="button">
+                <ClipboardIcon />
+                Paste image
+              </Button>
+            }
             onFiles={(files) => {
               const names = files.map((f) => f.name);
               setDropNames(names);

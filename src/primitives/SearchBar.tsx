@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -13,6 +14,7 @@ import { CloseIcon, SearchIcon } from "./icons";
 import { IconButton } from "./IconButton";
 import { observeInputEllipsisRefresh } from "./inputEllipsis";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 function assignRef<T>(ref: ForwardedRef<T>, value: T | null) {
   if (typeof ref === "function") ref(value);
@@ -42,14 +44,12 @@ export type SearchBarProps = Omit<
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
   /**
-   * - `chrome` (default) — elevated 56dp capsule (TopAppBar / page search).
-   * - `destination` — same height / type / icon gap as `NavigationDrawerItem`
-   *   (40dp); keeps chrome SearchBar surface / shadow / focus. Use in
-   *   destination drawers (e.g. GlobalSearch). Also auto-applied to plain
-   *   SearchBars inside `.fynns-nav-drawer-body`. Body sibling gap to
-   *   destinations is `--fynns-navdrawer-search-gap` (aliases layout
-   *   `control-stack-gap` / 8dp — matches Search↔Toggle in tools columns;
-   *   wider than Item↔Item `section-gap` 4dp).
+   * - `chrome` (default) — elevated capsule for TopAppBar / page search.
+   *   Shares the `NavigationDrawerItem` 40dp row geometry (height / label
+   *   type / icon gap / pads), so header search aligns with drawer rows.
+   * - `destination` — legacy alias; identical 40dp geometry. Kept for
+   *   compatibility (e.g. drawer GlobalSearch) — no visual difference.
+   *   Also auto-applied to plain SearchBars inside `.fynns-nav-drawer-body`.
    */
   density?: "chrome" | "destination";
   /** Accessible name for the search field (required when no visible label). */
@@ -62,9 +62,10 @@ export type SearchBarProps = Omit<
 };
 
 /**
- * M3 Search bar — elevated 56dp capsule for chrome search (not form fields).
- * Optional `density="destination"` matches `NavigationDrawerItem` geometry
- * (40dp / label type / icon gap) for drawer GlobalSearch. Optional docked
+ * M3 Search bar — elevated capsule for chrome search (not form fields).
+ * Renders the `NavigationDrawerItem` 40dp row geometry everywhere, so
+ * TopAppBar search aligns with drawer destinations. `density="destination"`
+ * remains as a no-op alias. Optional docked
  * results via `expanded` + `children` merge into one shell (Google-style).
  * Expand/collapse animates via `.fynns-expand` (including blur/Esc). Prefer
  * `Input` inside dense forms / toolbars (SearchInput removed).
@@ -99,6 +100,7 @@ export const SearchBar = forwardRef(function SearchBar(
   const resultsId = `${fieldId}-results`;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const blurFrameRef = useRef(0);
   const isExpanded = Boolean(expanded);
   const showClear = value.length > 0 && !disabled;
   const isDestination = density === "destination";
@@ -110,6 +112,9 @@ export const SearchBar = forwardRef(function SearchBar(
     return observeInputEllipsisRefresh(root, input);
   }, []);
 
+  // Once unmounted, focus is never inside: the check would always report a collapse.
+  useEffect(() => () => cancelAnimationFrame(blurFrameRef.current), []);
+
   const setExpanded = (next: boolean) => {
     onExpandedChange?.(next);
   };
@@ -117,7 +122,8 @@ export const SearchBar = forwardRef(function SearchBar(
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
-    if (event.key === "Escape" && isExpanded) {
+    // Without a handler nothing collapses: leave the key to a surrounding dialog.
+    if (event.key === "Escape" && isExpanded && onExpandedChange) {
       event.preventDefault();
       setExpanded(false);
       return;
@@ -184,7 +190,7 @@ export const SearchBar = forwardRef(function SearchBar(
             const root = rootRef.current;
             const next = event.relatedTarget as Node | null;
             if (next && root.contains(next)) return;
-            requestAnimationFrame(() => {
+            blurFrameRef.current = requestAnimationFrame(() => {
               if (!root.contains(document.activeElement)) {
                 setExpanded(false);
               }
@@ -271,3 +277,6 @@ export const SearchBarResult = forwardRef(function SearchBarResult(
     </button>
   );
 });
+
+(SearchBar as FynnsNamed).fynnsName = "SearchBar";
+(SearchBarResult as FynnsNamed).fynnsName = "SearchBarResult";

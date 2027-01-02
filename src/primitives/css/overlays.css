@@ -773,13 +773,15 @@
   /* M3 basic dialog: ExtraLarge 28dp, min 280.
    * Default width is content-fit (`max-content`); `size` sets the max-width
    * ceiling. Form hosts (FieldStack / FieldBlock / Textarea / CodeBlock in
-   * body) stretch to that ceiling — see chrome.css after `--size-lg` — so tall
+   * body) stretch to that ceiling — see chrome/dialog-size.css — so tall
    * forms / file editors are not a skinny column. ControlStack-only rows keep
    * content-fit. */
   min-width: min(100%, 17.5rem);
   width: max-content;
   max-width: min(100%, var(--fynns-layout-dialog-max-width));
   max-height: min(90vh, 48rem);
+  /* A browser toolbar can cover part of `vh`; engines without dvh keep the line above. */
+  max-height: min(90dvh, 48rem);
   border: none;
   border-radius: var(--fynns-radius-3xl);
   background: var(--fynns-color-surface-2);
@@ -1129,6 +1131,14 @@
 .fynns-dialog-panel--sheet-full {
   height: var(--fynns-layout-sheet-max-height);
   max-height: 100%;
+}
+
+/* `dragToDismiss`: a touch here drags the sheet instead of scrolling. */
+.fynns-sheet-drag {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .fynns-sheet-handle {
@@ -1511,6 +1521,12 @@
 }
 .fynns-busy-region-overlay.fynns-busy-region-overlay--skeleton {
   place-items: stretch;
+  /* A skeleton slot occupies the mounted content's footprint, never the space
+   * below it. Custom slots with an explicit row count can be taller than a
+   * short field; clip them to the region so bars never paint over following
+   * siblings (Collapsibles, footers, the next section). Prefer `fill` on the
+   * slot so rows adapt to the height instead of being trimmed. */
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

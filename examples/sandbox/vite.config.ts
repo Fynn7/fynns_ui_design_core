@@ -82,7 +82,12 @@ export default defineConfig({
     dedupe: ["react", "react-dom"],
   },
   server: {
-    port: 5174,
+    // 独占端口：5174。strictPort 保证被占用时直接报错退出，禁止静默顺延
+    //（曾与 fynns_agentic_drive 同占 5174，localhost 与 127.0.0.1 命中不同实例）。
+    // FYNNS_E2E_PORT 仅供 e2e 换端口（playwright.config.ts 同步读取），默认不变。
+    host: "127.0.0.1",
+    port: Number(process.env.FYNNS_E2E_PORT) || 5174,
+    strictPort: true,
     headers: { "Cache-Control": "no-store" },
   },
 });

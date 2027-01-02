@@ -481,6 +481,11 @@ export const PROGRESS_TOKENS = {
 export const CHART_TOKENS = {
   "series-1": "var(--fynns-color-accent)",
   "series-2": "color-mix(in srgb, var(--fynns-color-accent) 42%, var(--fynns-color-surface-1))",
+  "series-3": "var(--fynns-color-warning)",
+  "series-4": "var(--fynns-color-info)",
+  "series-5": "color-mix(in srgb, var(--fynns-color-accent) 45%, var(--fynns-color-warning))",
+  "series-6": "var(--fynns-color-success)",
+  "series-7": "color-mix(in srgb, var(--fynns-color-info) 55%, var(--fynns-color-accent))",
   "series-line": "var(--fynns-color-info)",
   "grid-stroke":
     "color-mix(in srgb, var(--fynns-color-outline-subtle) 55%, transparent)",
@@ -591,7 +596,7 @@ export const APPBAR_TOKENS = {
 
 /**
  * Bottom app bar geometry (at 16px rem).
- * Height shares `--fynns-layout-bar-height` (56dp) with TopAppBar sm / SearchBar
+ * Height shares `--fynns-layout-bar-height` (56dp) with TopAppBar sm
  * (below stock M3 80dp). Actions / FAB share a 40dp control size inside the bar
  * (M3: FAB inside, no cradle).
  * `--fynns-bottomappbar-<key>`.
@@ -644,27 +649,28 @@ export const TOOLBAR_TOKENS = {
 } as const;
 
 /**
- * Search bar geometry (M3 SearchBar at 16px rem).
- * Collapsed capsule height shares `--fynns-layout-bar-height` (56dp); expanded
- * merges field + results into one shell.
+ * Search bar geometry.
+ * Unified row height shares `--fynns-navdrawer-item-height` (40dp) with
+ * `NavigationDrawerItem` — chrome search (TopAppBar / page) and the former
+ * `density="destination"` drawer variant render identical geometry.
+ * Expanded merges field + results into one shell.
  * Corner radius uses `--fynns-radius-3xl` (not a private searchbar token).
  * Prefer `Input` for dense form rows (SearchInput removed).
  * `--fynns-searchbar-<key>`.
  */
 export const SEARCHBAR_TOKENS = {
-  height: "var(--fynns-layout-bar-height)",
+  height: "var(--fynns-navdrawer-item-height)",
   /**
-   * Capsule edge chrome next to icons — layout `capsule-chrome-pad-inline`.
-   * Same token as Input field-shell **affix-owned** edges (≥ **0.5.237**).
-   * Text-only form edges still compose capsule + `field-pad-inline`.
+   * Field edge chrome next to icons — matches NavigationDrawerItem inline pads
+   * (both start/end are 1rem). Text-to-icon rhythm comes from `item-gap`.
    */
-  "pad-inline": "var(--fynns-layout-capsule-chrome-pad-inline)",
-  "icon-slot": "3rem",
-  /** Matches `--fynns-size-icon` (16dp). */
-  "icon-size": "1rem",
-  "input-pad-inline": "var(--fynns-layout-capsule-chrome-pad-inline)",
-  "font-size": "1rem",
-  "line-height": "1.5",
+  "pad-inline": "var(--fynns-navdrawer-item-pad-inline-start)",
+  "icon-slot": "var(--fynns-navdrawer-icon-size)",
+  /** Matches `--fynns-size-icon` (16dp), same as drawer item glyphs. */
+  "icon-size": "var(--fynns-navdrawer-icon-size)",
+  "input-pad-inline": "0px",
+  "font-size": "var(--fynns-navdrawer-label-size)",
+  "line-height": "var(--fynns-navdrawer-label-line)",
   "results-max-height": "20rem",
   /**
    * Inset around suggestion / Select option rows: shell and row highlights
@@ -732,9 +738,7 @@ export const CHATMESSAGE_TOKENS = {
    * `NAVDRAWER_TOKENS` `min-width`), not here. Screenshot figs of ~66–68%
    * usually divide bubble by an *outer* padded shell (70% of content ≈ 65–68%
    * of shell with ~1.5rem gutters) — still this lock on main.
-   * **Unchanged under 640px** on main (no responsive widen). See
-   * `scripts/_focus-verify/chatgpt-bubble-containing-block.html`,
-   * `chatgpt-bubble-width.html`, and `chatgpt-narrow-layout.html`.
+   * **Unchanged under 640px** on main (no responsive widen).
    * Corner radius: `--fynns-radius-22` (ChatGPT `rounded-[22px]`; composer
    * shell stays `--fynns-radius-3xl`). Fill: `--fynns-color-chat-user-bubble`.
    */
@@ -764,9 +768,8 @@ export const CHATMESSAGE_TOKENS = {
    */
   "actions-reveal": "var(--fynns-duration-slow)",
   /**
-   * Streaming incomplete cue — last glyph color pulse between on-surface text
-   * and ChatThinking-shimmer mid (accent→muted mix; R05). No extra caret
-   * glyph. Duration aliases thinking shimmer.
+   * Streaming incomplete cue — pulse duration for the small ink dot after the
+   * newest glyph. Aliases thinking shimmer.
    */
   "stream-tail": "var(--fynns-duration-thinking-shimmer)",
   /** Gap between error copy and Regenerate (ChatGPT failed-turn footer). */
@@ -925,13 +928,10 @@ export const CHATMESSAGE_TOKENS = {
  * Composer multiline: model C + compact morph (Cursor) — full-width text
  * above a bottom toolbar when `data-expanded`; collapsed toolbar uses
  * `display: contents` so leading | field | Send stay one ~44dp row
- * (32dp control + 6dp pad — Cursor-dense circle; not SearchBar 56dp chrome).
+ * (32dp control + 6dp pad — Cursor-dense circle; not SearchBar chrome).
  * Spec: `llm/CHAT_COMPOSER_LAYOUT.md`. `--fynns-chat-<key>`.
  */
 export const CHAT_TOKENS = {
-  /** New turns and caller-owned blocks rise gently into the conversation. */
-  "entry-offset": "0.75rem",
-  "entry-duration": "var(--fynns-duration-slow)",
   /**
    * Vertical gap between turns. ChatGPT clones use `gap-8` (2rem); live
    * turn shells also use `pb-10` (2.5rem) — lock the denser clone gap.
@@ -966,8 +966,8 @@ export const CHAT_TOKENS = {
   /**
    * Soft floor for the collapsed single-line body (32dp control row).
    * With `composer-pad-block` 6dp×2 + hairline → ~44dp shell — Cursor-dense
-   * Send/Stop circle (one step below IconButton md 40dp), not SearchBar
-   * `--fynns-layout-bar-height` 56dp chrome. Expanded shell grows with wrap;
+   * Send/Stop circle (one step below IconButton md 40dp), not the taller
+   * TopAppBar `--fynns-layout-bar-height` 56dp chrome. Expanded shell grows with wrap;
    * controls move to the bottom toolbar (not mid-text center).
    */
   "composer-min-height": "2rem",
@@ -1101,6 +1101,18 @@ export const CHAT_TOKENS = {
  * `--fynns-list-<key>`.
  */
 export const LIST_TOKENS = {
+  /** `List wrap`: less side inset, so long text gets the row's width. */
+  "wrap-inset-inline": "0px",
+  "wrap-pad-inline": "var(--fynns-space-md)",
+  /** `List wrap`: widest share of a row that trailing text may take. */
+  "wrap-meta-max": "40%",
+  /**
+   * Room a `List wrap` row allows for what it cannot measure and may be wide: a
+   * Select or labeled Button, or decorative text, at its end.
+   */
+  "wrap-wide-room": "12rem",
+  /** Room it allows for a leading picture. */
+  "wrap-wide-lead": "6rem",
   "height-1": "3.5rem",
   /**
    * Two-line path / shortcut rows (headline + supporting). Matches height-1
@@ -1473,10 +1485,16 @@ export const NAVDRAWER_TOKENS = {
   "search-gap": "var(--fynns-layout-control-stack-gap)",
   "badge-dot": "0.375rem",
   /**
-   * Nested destination pad inside `NavigationDrawerGroup` (Cursor-style one
-   * level indent — ~icon column past top-level `item-pad-inline-start`).
+   * One nesting step inside `NavigationDrawerGroup` (16dp). Every level adds
+   * one step past `item-pad-inline-start`, for nested group titles and items
+   * alike.
    */
-  "group-item-pad-inline-start": "2rem",
+  "group-indent": "1rem",
+  /**
+   * Label width a nested row must keep. A level that would leave less gets no
+   * further step and stays on its parent's indent.
+   */
+  "group-label-min": "3rem",
   /**
    * Scroll-edge mask fade length on `.fynns-nav-drawer-body` when
    * `data-fade-top` / `data-fade-bottom` (soft edge into account footer).
@@ -1522,6 +1540,12 @@ export const LAYOUT_TOKENS = {
   /** Large inset workspace dialog; distinct from M3 basic and fullscreen. */
   "dialog-viewport-width": "88vw",
   "dialog-viewport-height": "82dvh",
+  /** `ImageViewer layout="fullscreen"`: close / pager buttons over the picture. */
+  "image-viewer-action-size": "3rem",
+  /** ...and how tall its caption grows before it scrolls. */
+  "image-viewer-caption-max-height": "30vh",
+  /** ...and the whole bottom bar, caption and pager together. */
+  "image-viewer-bottom-max-height": "40vh",
   /** Content side sheet (M3 ~400dp); not NavigationDrawer width. */
   "drawer-width": "25rem",
   /**
@@ -1586,8 +1610,8 @@ export const LAYOUT_TOKENS = {
    * Soft mask length for scroll-edge fade (`data-fade-top`/`bottom` / `left`/`right`)
    * on CodeBlock / Textarea / **PageScroll** (≥ **0.5.247**) / **FillColumn
    * header** (≥ **0.5.278**) / NavigationDrawer body (via alias) — not a hard
-   * clip. Textarea uses a multi-layer mask (≥ **0.5.282**) so the hairline
-   * stroke stays opaque while content fades.
+   * clip. Textarea masks only its inner viewport (≥ **0.5.316**); the
+   * `.fynns-textarea-frame` keeps the hairline stroke and its rounded corners.
    */
   "scroll-edge-fade-length": "1.5rem",
   /**
@@ -2069,6 +2093,29 @@ export const TIMELINE_TOKENS = {
    */
   "detail-pad-inline-start":
     "calc(var(--fynns-timeline-node-col) + var(--fynns-timeline-gap) + var(--fynns-timeline-pad-inline-start))",
+
+  /* ---------- `Timeline wrap` ---------- */
+  /** Node column → text. Narrower than `gap` + `pad-inline-start`. */
+  "wrap-gap": "var(--fynns-space-md)",
+  /** Between rows, as row padding so the rail stays unbroken. */
+  "wrap-item-gap": "var(--fynns-space-sm)",
+  "wrap-pad-inline-end": "var(--fynns-space-sm)",
+  /** Clickable rows stay a 44px target. */
+  "wrap-row-min-height": "2.75rem",
+  /** First-line boxes the node centers on: headline, or the date line. */
+  "headline-line":
+    "calc(var(--fynns-font-size-md) * var(--fynns-line-height-body))",
+  "meta-line": "calc(var(--fynns-font-size-sm) * var(--fynns-line-height-body))",
+
+  /* ---------- `TimelineItem status` ---------- */
+  "status-size": "1.25rem",
+  "status-border": "2px",
+  "status-dot-size": "0.5rem",
+  /** Soft ring that makes `current` read larger than `done`. */
+  "status-halo": "3px",
+  "status-icon-size": "0.75rem",
+  "status-label-pad-inline": "var(--fynns-space-sm)",
+  "status-label-radius": "var(--fynns-radius-sm)",
 };
 
 /**
@@ -2179,6 +2226,23 @@ const DIFF_TOKENS = {
 export const MISC_TOKENS = {
   "border-hairline": "1px",
   "opacity-muted": "0.8",
+  /**
+   * Extra bottom offset for the mobile Snackbar, for example the height of a
+   * bottom bar. Set it on `:root` (the snackbar is portaled to `<body>`).
+   */
+  "snackbar-offset-bottom": "0px",
+} as const;
+
+/**
+ * Screen safe-area insets (notch, home indicator). Zero until
+ * `data-fynns-platform="mobile"` switches them to `env()`.
+ * `--fynns-safe-area-<side>`.
+ */
+export const SAFE_AREA_TOKENS = {
+  top: "0px",
+  right: "0px",
+  bottom: "0px",
+  left: "0px",
 } as const;
 
 /**
@@ -2299,6 +2363,91 @@ export const LIGHT_THEME_OVERRIDES: ReadonlyArray<
   ],
 ];
 
+/**
+ * Root font size per `data-fynns-text-size`. Percentages, so the size the user
+ * set in the system or browser still applies underneath. Every other token is
+ * in rem and follows.
+ */
+export const TEXT_SIZE_OVERRIDES: Record<"large" | "xlarge", string> = {
+  large: "112.5%",
+  xlarge: "125%",
+};
+
+/**
+ * Token overrides for `:root[data-fynns-platform="mobile"]`: safe areas, 44px
+ * touch targets and a larger bottom bar. Component rules that tokens cannot
+ * express live in `primitives/css/mobile.css`.
+ */
+export const MOBILE_PLATFORM_OVERRIDES: ReadonlyArray<
+  readonly [string, Record<string, string>]
+> = [
+  [
+    "safe-area",
+    {
+      top: "env(safe-area-inset-top, 0px)",
+      right: "env(safe-area-inset-right, 0px)",
+      bottom: "env(safe-area-inset-bottom, 0px)",
+      left: "env(safe-area-inset-left, 0px)",
+    },
+  ],
+  ["size", { "icon-target": "2.75rem" }],
+  ["segmented", { height: "2.75rem", "height-compact": "2.75rem" }],
+  ["bottomappbar", { "action-size": "2.75rem" }],
+  /* DatePicker nav hover disc (its only user). */
+  ["appbar", { "action-hover-size": "2.75rem" }],
+  ["navdrawer", { "item-height": "2.75rem" }],
+  ["layout", { "snackbar-dismiss-size": "2.75rem" }],
+  [
+    "navbar",
+    {
+      height: "5.25rem",
+      /*
+       * No inset: five items × four CJK glyphs fit 360px at xlarge with 2px to
+       * spare. The glyphs are 17.5px there, and an engine that rounds advances
+       * to whole pixels needs all 72px of an item.
+       */
+      "pad-inline": "0px",
+      "indicator-pad-inline": "0",
+      "indicator-size-labeled": "4.25rem",
+      "icon-size": "1.5rem",
+      "label-size": "0.875rem",
+    },
+  ],
+];
+
+/**
+ * Mobile + light only: screens read outdoors, so the light roles that sit
+ * below 4.5:1 are deepened (same hue). Applied via
+ * `:root[data-fynns-platform="mobile"][data-fynns-theme="light"]`.
+ */
+export const MOBILE_LIGHT_THEME_OVERRIDES: ReadonlyArray<
+  readonly [string, Record<string, string>]
+> = [
+  [
+    "color",
+    {
+      "text-muted": "#4f6e68",
+      accent: "#007a6f",
+      "accent-dim": "#006b61",
+      "accent-hover": "#006b61",
+      "accent-active": "#005c53",
+      "accent-soft": "rgba(0, 122, 111, 0.12)",
+      "accent-mid": "rgba(0, 122, 111, 0.45)",
+      "accent-24": "rgba(0, 122, 111, 0.18)",
+      "accent-42": "rgba(0, 122, 111, 0.32)",
+      "accent-ring": "rgba(0, 122, 111, 0.16)",
+      "accent-container": "rgba(0, 122, 111, 0.14)",
+      "on-accent-container": "#005f56",
+      focus: "rgba(0, 122, 111, 0.2)",
+      success: "#006d11",
+      warning: "#9d4000",
+      danger: "#b60000",
+      "danger-border": "rgba(182, 0, 0, 0.45)",
+      info: "#2462ea",
+    },
+  ],
+];
+
 export type ColorTokenName = keyof typeof COLOR_TOKENS;
 export type SpaceTokenName = keyof typeof SPACE_TOKENS;
 export type SizeTokenName = keyof typeof SIZE_TOKENS;
@@ -2358,6 +2507,7 @@ export const TOKEN_GROUPS: ReadonlyArray<readonly [string, Record<string, string
   ["scrollbar", SCROLLBAR_TOKENS],
   ["code", CODE_TOKENS],
   ["diff", DIFF_TOKENS],
+  ["safe-area", SAFE_AREA_TOKENS],
   ["", MISC_TOKENS],
 ];
 
@@ -2377,13 +2527,37 @@ export function buildRootCssVarsBlock(): string {
   return `:root {\n${lines.join("\n")}\n}`;
 }
 
+/** Declarations for one override table (`[group, { key: value }]` pairs). */
+function overrideLines(
+  overrides: ReadonlyArray<readonly [string, Record<string, string>]>,
+): string[] {
+  return overrides.flatMap(([groupPrefix, table]) =>
+    Object.entries(table).map(
+      ([key, value]) => `  ${fynnsVarName(groupPrefix, key)}: ${value};`,
+    ),
+  );
+}
+
 /** Build the `:root[data-fynns-theme="light"] { ... }` override block. */
 export function buildLightThemeCssBlock(): string {
-  const lines: string[] = ["  color-scheme: light;"];
-  for (const [groupPrefix, table] of LIGHT_THEME_OVERRIDES) {
-    for (const [key, value] of Object.entries(table)) {
-      lines.push(`  ${fynnsVarName(groupPrefix, key)}: ${value};`);
-    }
-  }
+  const lines = ["  color-scheme: light;", ...overrideLines(LIGHT_THEME_OVERRIDES)];
   return `:root[data-fynns-theme="light"] {\n${lines.join("\n")}\n}`;
+}
+
+/**
+ * Build the blocks behind `data-fynns-text-size` and `data-fynns-platform`.
+ * Emitted after the light theme so the mobile light overrides win.
+ */
+export function buildPlatformCssBlocks(): string {
+  const textSize = Object.entries(TEXT_SIZE_OVERRIDES).map(
+    ([size, fontSize]) =>
+      `:root[data-fynns-text-size="${size}"] {\n  font-size: ${fontSize};\n}`,
+  );
+  const mobile = `:root[data-fynns-platform="mobile"] {\n${overrideLines(
+    MOBILE_PLATFORM_OVERRIDES,
+  ).join("\n")}\n}`;
+  const mobileLight = `:root[data-fynns-platform="mobile"][data-fynns-theme="light"] {\n${overrideLines(
+    MOBILE_LIGHT_THEME_OVERRIDES,
+  ).join("\n")}\n}`;
+  return [...textSize, mobile, mobileLight].join("\n");
 }

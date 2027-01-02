@@ -1,0 +1,195 @@
+/* Domain: chrome — EndAside */
+
+/* ---------- EndAside (width-morph supporting pane) ---------- */
+.fynns-end-aside-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  width: var(--fynns-layout-end-aside-width);
+  max-width: var(--fynns-layout-end-aside-max-width);
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  transition:
+    width var(--fynns-duration-flyout) var(--fynns-ease-emphasized),
+    max-width var(--fynns-duration-flyout) var(--fynns-ease-emphasized),
+    min-width var(--fynns-duration-flyout) var(--fynns-ease-emphasized);
+}
+
+.fynns-end-aside-track[data-resizing="true"] {
+  transition: none;
+}
+
+.fynns-end-aside-track[data-state="closing"] {
+  width: 0;
+  max-width: 0;
+  min-width: 0;
+  pointer-events: none;
+}
+
+/* Open track: honor min clamp so inspector Card rows are not crushed (≥ 0.5.92). */
+.fynns-end-aside-track:not([data-state="closing"]) {
+  min-width: min(var(--fynns-layout-end-aside-min-width), 100%);
+}
+
+.fynns-end-aside {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  height: 100%;
+  max-height: 100%;
+  border-inline-start: var(--fynns-border-hairline) solid var(--fynns-color-outline-subtle);
+  background: var(--fynns-color-surface-1);
+  display: flex;
+  flex-direction: column;
+  /* Visible so the resize hit can straddle the start border; PageScroll owns Y scroll. */
+  overflow: visible;
+}
+
+/* Leading-edge seam — hit + cue centered on the start border (Cursor). */
+.fynns-end-aside-resize {
+  position: absolute;
+  z-index: 4;
+  inset-block: 0;
+  /*
+   * Absolute insets are vs the padding edge; the 1dp border sits just outside.
+   * Shift the 6dp hit left by half-hit + half-border so its center = border mid.
+   */
+  inset-inline-start: calc(-0.1875rem - (var(--fynns-border-hairline) * 0.5));
+  width: 0.375rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.fynns-end-aside-resize::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: calc(3 * var(--fynns-border-hairline));
+  transform: translateX(-50%);
+  background: transparent;
+  pointer-events: none;
+}
+
+.fynns-end-aside-resize:focus-visible {
+  outline: var(--fynns-focus-ring-width) solid var(--fynns-color-focus);
+  outline-offset: calc(-1 * var(--fynns-focus-ring-width));
+}
+
+/*
+ * Hover / drag: ~3px muted teal cue centered on the border mid-line.
+ * Hide the resting hairline so only one seam paints.
+ */
+.fynns-end-aside-resize:hover::before,
+.fynns-end-aside-track[data-resizing="true"] .fynns-end-aside-resize::before {
+  background: var(--fynns-color-border);
+}
+
+.fynns-end-aside:has(> .fynns-end-aside-resize:hover),
+.fynns-end-aside-track[data-resizing="true"] .fynns-end-aside {
+  border-inline-start-color: transparent;
+}
+
+/*
+ * Preferred child width while open; cap at 100% so a flex-shrunk aside cannot
+ * spill its layout box past ClippedNavShell / demo frames.
+ */
+.fynns-end-aside > *:not(.fynns-end-aside-resize) {
+  box-sizing: border-box;
+  width: var(--fynns-layout-end-aside-width);
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* PageScroll is the pane-edge scroll host — never clip Y on the wrapper (≥ 0.5.93). */
+.fynns-end-aside > .fynns-page-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+/* Fill hosts track the (possibly flex-shrunk) pane, not the preferred width. */
+.fynns-end-aside > .fynns-chat-host--fill {
+  width: 100%;
+}
+
+.fynns-end-aside-track[data-state="closing"] .fynns-end-aside > *:not(.fynns-end-aside-resize) {
+  max-width: none;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-end-aside-track,
+  .fynns-end-aside-track[data-state="closing"] {
+    transition: none;
+  }
+}
+
+/*
+ * Extreme: main track narrower than both floors (~10rem + 12rem). Keep the
+ * EndAside min clamp as an end-edge overlay (out of flex flow) so canvas can
+ * fill the track without horizontal overflow. Works for nested demos too
+ * (viewport media queries do not see the demo frame width).
+ */
+/*
+ * Extreme (desktop / nested demos): main track narrower than both floors.
+ * EndAside leaves flex flow and overlays the end edge. Skip below the phone
+ * breakpoint — that path uses a bottom sheet (higher-specificity container
+ * selectors must not override it).
+ */
+@container fynns-shell-main (max-width: 32rem) {
+  @media (min-width: 56.26rem) {
+    *:has(> .fynns-end-aside-track) {
+      position: relative;
+    }
+
+    *:has(> .fynns-end-aside-track) > :not(.fynns-end-aside-track) {
+      min-width: 0;
+  flex: 1 1 auto;
+      max-width: 100%;
+    }
+
+    *:has(> .fynns-end-aside-track) > .fynns-end-aside-track {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      z-index: 3;
+      width: min(var(--fynns-layout-end-aside-width), 100%);
+      min-width: min(var(--fynns-layout-end-aside-min-width), 100%);
+      max-width: min(var(--fynns-layout-end-aside-max-width), 100%);
+      box-shadow: var(--fynns-shadow-md);
+    }
+
+    *:has(> .fynns-end-aside-track) > .fynns-end-aside-track .fynns-end-aside > *:not(.fynns-end-aside-resize) {
+      width: 100%;
+      max-width: none;
+  min-width: 0;
+}
+
+    *:has(> .fynns-end-aside-track) > .fynns-end-aside-track[data-state="closing"] {
+      width: 0;
+      max-width: 0;
+      min-width: 0;
+      box-shadow: var(--fynns-shadow-none);
+    }
+  }
+}

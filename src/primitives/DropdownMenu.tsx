@@ -20,6 +20,8 @@ import { IconButton } from "./IconButton";
 import { Tooltip } from "./Tooltip";
 import { useFloatingBoxPosition, type Align } from "./floatingBox";
 import { OverflowTip, overflowTipText } from "./OverflowTip";
+import { join } from "./internal/join";
+import { flyoutExitMs } from "./internal/motion";
 
 type MenuContextValue = {
   /** Close this surface (submenu or root). */
@@ -44,23 +46,6 @@ function useMenuContext(optional = false): MenuContextValue | null {
     throw new Error("DropdownMenuItem must be used inside DropdownMenu");
   }
   return ctx;
-}
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
-
-/** Keep in sync with `--fynns-duration-flyout`. */
-export const FLYOUT_TRANSITION_MS = 160;
-
-function flyoutExitMs(): number {
-  if (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return 0;
-  }
-  return FLYOUT_TRANSITION_MS;
 }
 
 function itemSelector(root: HTMLElement | null): HTMLElement[] {
@@ -379,6 +364,14 @@ export function DropdownMenu({
 
   const onTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
+    if (open && event.key === "Escape") {
+      // Here as well as on `document`: a surrounding dialog handles the key first
+      // and must see that this Escape only closes the menu.
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
     if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       setOpen(true);

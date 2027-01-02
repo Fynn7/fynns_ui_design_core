@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { Button } from "./Button";
 import { CheckIcon } from "./icons";
+import { join } from "./internal/join";
 
 export type StepperStep = {
   label: ReactNode;
@@ -26,10 +27,6 @@ export type StepperProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Accessible name for the nav landmark. @default "Progress" */
   ariaLabel?: string;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 /**
  * Linear step indicator (horizontal or vertical). Active step uses

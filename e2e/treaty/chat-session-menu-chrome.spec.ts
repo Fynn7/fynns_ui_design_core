@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { openLayoutsDemo, layoutsDemo, resetSandboxSession } from "../helpers/sandbox";
 
 for (const theme of ["dark", "light"] as const) {
-  test(`chat menu shares the bar edge and action gap (${theme})`, async ({ page }) => {
+  test(`chat menu shares the bar edge and divider clearance (${theme})`, async ({ page }) => {
     await resetSandboxSession(page);
     await openLayoutsDemo(page, "chat-session-menu");
     if (theme === "light") await page.getByRole("button", { name: "Switch to light theme", exact: true }).click();
@@ -14,18 +14,24 @@ for (const theme of ["dark", "light"] as const) {
     const bar = demo.locator(".fynns-top-app-bar");
     const well = demo.locator(".fynns-fill-column-main");
     const check = async () => {
-      const a = (await inspector.boundingBox())!;
-      const b = (await trigger.boundingBox())!;
-      const c = (await bar.boundingBox())!;
-      const gap = await bar.evaluate(el => {
+      // One evaluate, one layout: separate boundingBox() calls can straddle the
+      // resize below and compare an old position with a new one.
+      // The well menu sits as far below the bar as the bar centers its own 40dp
+      // targets: 8dp by default. (It was the 2dp action gap until ecb4139.)
+      const { a, b, c, gap } = await bar.evaluate((el, [upper, lower]) => {
         const probe = document.createElement("span");
-        probe.style.width = "var(--fynns-appbar-actions-gap)";
+        probe.style.width =
+          "calc((var(--fynns-appbar-row-height) - var(--fynns-size-icon-target)) / 2)";
         probe.style.position = "absolute";
         el.append(probe);
-        const width = probe.getBoundingClientRect().width;
+        const gap = probe.getBoundingClientRect().width;
         probe.remove();
-        return width;
-      });
+        const box = (node: Element) => {
+          const { x, y, width, height } = node.getBoundingClientRect();
+          return { x, y, width, height };
+        };
+        return { a: box(upper!), b: box(lower!), c: box(el), gap };
+      }, [await inspector.elementHandle(), await trigger.elementHandle()] as const);
       expect(b.x + b.width / 2).toBeCloseTo(a.x + a.width / 2, 0);
       expect(b.y - c.y - c.height).toBeCloseTo(gap, 0);
     };

@@ -47,6 +47,16 @@
   justify-items: start;
 }
 
+/* Without `subgrid` (Chromium < 117) each row repeats the stack's tracks: a
+ * fixed label and equal control tracks line up the same across rows. */
+@supports not (grid-template-columns: subgrid) {
+  .fynns-control-stack > .fynns-control-row {
+    grid-template-columns:
+      var(--fynns-layout-control-row-label)
+      repeat(var(--fynns-control-stack-cols, 2), minmax(0, 1fr));
+  }
+}
+
 /*
  * Block hosts (InlineAlert, List, FieldStack, unit-stack, …) are not
  * ControlRow — without a full-width span they auto-place into the control
@@ -351,13 +361,16 @@
   justify-content: flex-start;
 }
 
-/* Select + sibling controls: pin to 40dp shell band (menu is portaled ≥ 0.5.208). */
+/*
+ * Select + sibling controls center on one cross axis (≥ **0.5.319**). The menu
+ * is portaled (≥ 0.5.208) so the trigger never grows. The old `flex-start` +
+ * labeled-Button margin left Tooltip-wrapped IconButtons / InfoHints / menu
+ * roots top-pinned (hover disk sat high) and assumed a 40dp shell while the
+ * bordered Select is taller. Failure: CONSUMER_TREATY "header IconButton hover
+ * disk off-center"; live `#sandbox-card-head-select`.
+ */
 .fynns-control-cluster:has(> .fynns-select) {
-  align-items: flex-start;
-}
-
-.fynns-control-cluster:has(> .fynns-select) > .fynns-btn--sm:not(.fynns-btn--icon) {
-  margin-block-start: calc((var(--fynns-size-icon-target) - 2rem) / 2);
+  align-items: center;
 }
 
 /*
@@ -427,6 +440,8 @@
 .fynns-control-cluster--end-align > .fynns-select.fynns-control-cluster__grow,
 .fynns-control-cluster--end-align > .fynns-menu-root.fynns-control-cluster__grow,
 .fynns-control-cluster--end-align > .fynns-textarea.fynns-control-cluster__grow,
+.fynns-control-cluster--end-align
+  > .fynns-textarea-frame:has(.fynns-textarea.fynns-control-cluster__grow),
 .fynns-control-cluster--end-align > .fynns-field.fynns-control-cluster__grow,
 .fynns-control-cluster--end-align > .fynns-input.fynns-control-cluster__grow {
   flex: 1 1 0%;
@@ -491,13 +506,24 @@
 
 /* Textarea + row action (repeatable bullet rows): one nowrap row; delete centers
    on the autoGrow well — not pinned to the top band like Select + refresh. */
-.fynns-control-cluster--end-align:has(> .fynns-textarea.fynns-control-cluster__grow) {
+.fynns-control-cluster--end-align:has(> .fynns-textarea.fynns-control-cluster__grow),
+.fynns-control-cluster--end-align:has(
+    > .fynns-textarea-frame:has(.fynns-textarea.fynns-control-cluster__grow)
+  ) {
   align-items: center;
 }
 
 .fynns-control-cluster--end-align:has(> .fynns-textarea.fynns-control-cluster__grow)
   > .fynns-tooltip-trigger:has(.fynns-btn--icon),
 .fynns-control-cluster--end-align:has(> .fynns-textarea.fynns-control-cluster__grow)
+  > .fynns-btn--icon,
+.fynns-control-cluster--end-align:has(
+    > .fynns-textarea-frame:has(.fynns-textarea.fynns-control-cluster__grow)
+  )
+  > .fynns-tooltip-trigger:has(.fynns-btn--icon),
+.fynns-control-cluster--end-align:has(
+    > .fynns-textarea-frame:has(.fynns-textarea.fynns-control-cluster__grow)
+  )
   > .fynns-btn--icon {
   align-self: center;
   margin-block-start: 0;
@@ -857,6 +883,7 @@
   grid-auto-columns: minmax(0, 1fr);
   align-items: stretch;
   box-sizing: border-box;
+  max-width: 100%;
   height: var(--fynns-segmented-height);
   border: var(--fynns-segmented-outline) solid var(--fynns-color-outline-subtle);
   border-radius: var(--fynns-radius-pill);
@@ -869,24 +896,21 @@
   width: 100%;
 }
 
-/*
- * Equal columns must shrink: `min-width: max-content` on segments (hug for
- * content-sized groups) fights `1fr` and clips long SyncSideFilter labels
- * into the neighbor / stadium end (≥ **0.5.140**). Live:
- * `#layouts-demo-navigation-drawer` / `#toggle-group` narrow fullWidth.
- */
-.fynns-toggle-group--full .fynns-toggle-group__segment,
-.fynns-toggle-group--full .fynns-toggle-chip {
-  min-width: 0;
-}
-
 .fynns-toggle-group--compact {
   height: var(--fynns-segmented-height-compact);
 }
 
+/*
+ * Every segment is exactly as wide as its column, in content-sized and
+ * `fullWidth` groups alike. A `min-width: max-content` floor here makes a chip
+ * wider than its `1fr` column once the host is tight, so its label, selected
+ * fill and hover wash paint over the neighbor. The `1fr` tracks already size
+ * a content-sized group to its widest label. Live: `#toggle-group`.
+ */
 .fynns-toggle-group__segment {
   display: grid;
-  min-width: max-content;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   height: 100%;
 }
 
@@ -904,7 +928,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  min-width: max-content;
+  min-width: 0;
   margin: 0;
   padding: 0 var(--fynns-segmented-pad-inline);
   gap: 0;
@@ -1012,6 +1036,7 @@
 .fynns-toggle-chip-content {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   max-width: 100%;
   transition: transform var(--fynns-duration-fast) var(--fynns-ease-emphasized);
 }
@@ -1080,11 +1105,6 @@
   white-space: nowrap;
   /* Descender seatbelt with overflow:hidden (≥ **0.5.294**). */
   line-height: var(--fynns-line-height-snug);
-}
-
-.fynns-toggle-group--full .fynns-toggle-chip-content {
-  min-width: 0;
-  max-width: 100%;
 }
 
 .fynns-toggle-chip:focus-visible {

@@ -9,6 +9,7 @@ import {
   Children,
   cloneElement,
   isValidElement,
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -18,10 +19,8 @@ import { createPortal } from "react-dom";
 import { Fab, type FabVariant } from "./Fab";
 import { useFloatingBoxPosition, type Side } from "./floatingBox";
 import { CloseIcon, PlusIcon } from "./icons";
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+import { join } from "./internal/join";
+import { prefersReducedMotion } from "./internal/motion";
 
 /** Matches `--fynns-duration-base`. */
 const FABMENU_ITEM_MS = 240;
@@ -36,13 +35,6 @@ const FABMENU_SIDES: Side[] = ["top", "bottom"];
 function fabMenuExitMs(itemCount: number): number {
   const n = Math.max(1, Math.min(itemCount, FABMENU_MAX_ITEMS));
   return FABMENU_ITEM_MS + FABMENU_STAGGER_EXIT_MS * (n - 1);
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
 }
 
 function menuItemButtons(root: HTMLElement | null): HTMLButtonElement[] {
@@ -162,10 +154,13 @@ export function FabMenu({
   const [rendered, setRendered] = useState(expanded);
   const [entered, setEntered] = useState(false);
 
-  const setExpanded = (next: boolean) => {
-    if (!controlled) setUncontrolled(next);
-    onExpandedChange?.(next);
-  };
+  const setExpanded = useCallback(
+    (next: boolean) => {
+      if (!controlled) setUncontrolled(next);
+      onExpandedChange?.(next);
+    },
+    [controlled, onExpandedChange],
+  );
 
   useEffect(() => {
     if (expanded) {
@@ -246,7 +241,7 @@ export function FabMenu({
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [expanded, controlled, onExpandedChange]);
+  }, [expanded, setExpanded]);
 
   const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const buttons = menuItemButtons(itemsRef.current);
@@ -273,6 +268,14 @@ export function FabMenu({
 
   const onToggleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
+    if (expanded && event.key === "Escape") {
+      // Here as well as on `document`: a surrounding dialog handles the key first
+      // and must see that this Escape only closes the menu.
+      event.preventDefault();
+      event.stopPropagation();
+      setExpanded(false);
+      return;
+    }
     if (!expanded && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       event.preventDefault();
       setExpanded(true);

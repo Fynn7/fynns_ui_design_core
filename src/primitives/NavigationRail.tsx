@@ -11,6 +11,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type NavigationRailLabelVisibility = "labeled" | "selected" | "unlabeled";
 export type NavigationRailAlignment = "start" | "center" | "end";
@@ -304,3 +305,5 @@ export const NavigationRailItem = forwardRef(function NavigationRailItem(
     </button>
   );
 });
+
+(NavigationRailItem as FynnsNamed).fynnsName = "NavigationRailItem";

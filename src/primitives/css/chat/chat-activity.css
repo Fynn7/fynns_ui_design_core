@@ -1,0 +1,599 @@
+/* Domain: chat — ChatActivity */
+
+/* ---------- ChatActivity (Wave 2 status tree) ---------- */
+.fynns-chat-activity {
+  display: flex;
+  flex-direction: column;
+  /* Fill the message column under align-items:flex-start so desc ControlRows
+   * resolve % / 1fr against the host, not max-content button widths. */
+  align-self: stretch;
+  width: 100%;
+  gap: var(--fynns-chatmessage-activity-gap);
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-chatmessage-name-size);
+  line-height: var(--fynns-line-height-snug);
+}
+
+.fynns-chat-activity-trigger {
+  display: inline-flex;
+  /* Like ChatThinking: body width must never stretch the header. */
+  align-self: flex-start;
+  width: max-content;
+  min-width: 0;
+  align-items: center;
+  gap: var(--fynns-chatmessage-activity-trigger-gap);
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--fynns-duration-fast) var(--fynns-ease-out);
+}
+
+.fynns-chat-activity-trigger:focus {
+  outline: none;
+}
+
+.fynns-chat-activity-trigger:focus-visible {
+  outline: var(--fynns-focus-ring-width) solid var(--fynns-color-focus);
+  outline-offset: var(--fynns-focus-ring-offset-control);
+  border-radius: var(--fynns-radius-sm);
+}
+
+/* Same soft secondary lift as ChatThinking — no wash, no full on-surface. */
+.fynns-chat-activity-trigger:hover {
+  color: var(--fynns-chat-secondary-hover);
+}
+
+.fynns-chat-activity-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--fynns-font-weight-medium);
+  /* Inherit muted from `.fynns-chat-activity` — never full on-surface at rest. */
+  color: inherit;
+}
+
+.fynns-chat-activity-label--swap {
+  animation: fynns-chat-thinking-label-swap var(--fynns-duration-base)
+    var(--fynns-ease-emphasized) both;
+}
+
+.fynns-chat-activity-label--streaming {
+  background-image: linear-gradient(
+    90deg,
+    var(--fynns-color-text-muted) 0%,
+    var(--fynns-color-text-muted) 30%,
+    color-mix(
+      in srgb,
+      var(--fynns-color-accent) 55%,
+      var(--fynns-color-text-muted)
+    )
+      50%,
+    var(--fynns-color-text-muted) 70%,
+    var(--fynns-color-text-muted) 100%
+  );
+  background-size: 400% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation:
+    fynns-chat-thinking-label-swap var(--fynns-duration-base)
+      var(--fynns-ease-emphasized) both,
+    fynns-chat-thinking-shimmer var(--fynns-duration-thinking-shimmer) linear
+      infinite;
+  animation-delay: 0s, var(--fynns-duration-base);
+}
+
+.fynns-chat-activity-chevron {
+  flex-shrink: 0;
+  color: inherit;
+  transition: transform var(--fynns-duration-base) var(--fynns-ease-out);
+}
+
+.fynns-chat-activity--open .fynns-chat-activity-chevron,
+.fynns-chat-activity[data-state="open"] .fynns-chat-activity-chevron {
+  transform: rotate(90deg);
+}
+
+.fynns-chat-activity-steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-block: var(--fynns-chatmessage-thinking-body-pad-block);
+  overflow: visible;
+}
+
+/* Snap 0fr/1fr — never morph height. Grid-row easing + overflow clip
+ * wipes the whole tree top-to-bottom (reads as a bounce). Enter is
+ * opacity-only on the step. Queued / re-queued tails stay 0fr. */
+.fynns-chat-activity-step-shell {
+  width: 100%;
+  transition: none;
+  overflow: visible;
+}
+
+/* Streaming step sequencing owns its opacity; avoid a compounded disclosure fade. */
+.fynns-chat-activity-step-shell > .fynns-expand-inner {
+  opacity: 1;
+  transition: none;
+}
+
+/* Open shells must not clip the center→center rail into the next row. */
+.fynns-chat-activity-step-shell[data-state="open"] > .fynns-expand-inner {
+  overflow: visible;
+}
+
+.fynns-chat-activity-step-shell:not(:last-child) .fynns-chat-activity-step {
+  padding-block-end: var(--fynns-chatmessage-activity-step-gap);
+}
+
+.fynns-chat-activity-step-shell[data-state="closed"] .fynns-chat-activity-step {
+  opacity: 0;
+}
+
+.fynns-chat-activity-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  min-width: 0;
+  /* Rail extends into the next step's upper half — do not clip stubs. */
+  overflow: visible;
+}
+
+/*
+ * Icon | headline band — form-style floor + optional measured max across
+ * open steps (`--fynns-chat-activity-step-row-height` on the steps root).
+ * Glyph / mark and label vertically center in the band. Description is
+ * a sibling under the band (indented to the copy column) so it does not
+ * pull the mark mid-description. Rail runs node-center → next node-center.
+ */
+.fynns-chat-activity-step-row {
+  display: grid;
+  grid-template-columns: var(--fynns-size-icon) minmax(0, 1fr);
+  column-gap: var(--fynns-chatmessage-activity-node-gap);
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--fynns-chatmessage-activity-step-min-height);
+}
+
+/* While equalizing, drop the measured min so natural heights win. */
+.fynns-chat-activity-steps:not([data-equal-measuring])
+  .fynns-chat-activity-step-row {
+  min-height: max(
+    var(--fynns-chatmessage-activity-step-min-height),
+    var(--fynns-chat-activity-step-row-height, 0px)
+  );
+}
+
+/*
+ * Enter while streaming: shell snaps `0fr`→`1fr` (no grid transition) and
+ * the **whole step** fades over `--fynns-chatmessage-activity-enter`
+ * (aliases `duration-activity`). Height morph + `overflow: hidden` clip-wipes
+ * the tree top-to-bottom. Closed / queued shells stay opacity 0. No
+ * translateY. Later steps stay queued (`0fr`) until earlier holds *and*
+ * complete finish, then fade in — including a stable-key tail that was
+ * already visible (it snaps closed while the prior row plays).
+ * Instant-complete `done` steps hold the active mark for
+ * `--fynns-chatmessage-activity-step-min-busy` then play `--complete`
+ * (glyph fade + artifact fade — no scale) over `--complete`.
+ * Static completed trees skip.
+ */
+.fynns-chat-activity-step--enter {
+  animation: fynns-chat-activity-step-enter
+    var(--fynns-chatmessage-activity-enter) var(--fynns-ease-emphasized) both;
+}
+
+@keyframes fynns-chat-activity-step-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * Complete one-shot: inner glyph fade only (node box stays put so the
+ * rail does not drift). No scale / spring — hold → done on an already-
+ * open row must not re-bounce. Artifact fades in from the hold-hidden pose.
+ */
+.fynns-chat-activity-step--complete .fynns-chat-activity-node > * {
+  animation: fynns-chat-activity-node-complete
+    var(--fynns-chatmessage-activity-complete) var(--fynns-ease-emphasized)
+    both;
+}
+
+@keyframes fynns-chat-activity-node-complete {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fynns-chat-activity-step--complete .fynns-chat-activity-artifact {
+  visibility: visible;
+  animation: fynns-chat-activity-artifact-complete
+    var(--fynns-chatmessage-activity-complete) var(--fynns-ease-emphasized)
+    both;
+}
+
+@keyframes fynns-chat-activity-artifact-complete {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * Vertical rail between open steps (≥ **0.5.276**): node-center → next
+ * node-center. Gap lives on this step as `padding-block-end`, so `bottom`
+ * must be **only** half the next band — prior `-(gap + half)` double-counted
+ * the gap and ran the stroke past the next mark (looked like a stub under
+ * the last node). Segments only — never a continuous punched surface.
+ * Queued last shells stay `0fr` / `data-state="closed"` and must not extend.
+ */
+.fynns-chat-activity-step-shell:has(
+    + .fynns-chat-activity-step-shell[data-state="open"]
+  )
+  .fynns-chat-activity-step::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset-inline-start: calc(
+    (var(--fynns-size-icon) / 2) - (var(--fynns-border-hairline) / 2)
+  );
+  top: calc(
+    max(
+      var(--fynns-chatmessage-activity-step-min-height),
+      var(--fynns-chat-activity-step-row-height, 0px)
+    ) / 2
+  );
+  /* Gap already in padding-block-end — do not add it again here. */
+  bottom: calc(
+    -1 *
+      max(
+        var(--fynns-chatmessage-activity-step-min-height),
+        var(--fynns-chat-activity-step-row-height, 0px)
+      ) /
+      2
+  );
+  width: var(--fynns-border-hairline);
+  background: var(--fynns-color-border-strong);
+  pointer-events: none;
+}
+
+.fynns-chat-activity-node {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+  color: var(--fynns-color-text-muted);
+  background: transparent;
+  line-height: 0;
+}
+
+/*
+ * Opaque rail punch under the mark / glyph (≥ **0.5.275**). Pulse / complete
+ * fade the *child* only — never this wash — so a flashing node cannot reveal
+ * the hairline rail (Timeline disc mask parity). The wash paints only where
+ * a rail actually runs (≥ 2 consecutive open steps): single-step trees have
+ * no rail, so the node stays transparent and the done/active dot renders as
+ * one solid disc with no surface halo in any theme.
+ */
+.fynns-chat-activity-node::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: calc(
+    var(--fynns-timeline-node-size) +
+      (2 * var(--fynns-timeline-node-mask-outset))
+  );
+  height: calc(
+    var(--fynns-timeline-node-size) +
+      (2 * var(--fynns-timeline-node-mask-outset))
+  );
+  translate: -50% -50%;
+  border-radius: var(--fynns-radius-round);
+  background: transparent;
+  pointer-events: none;
+}
+
+.fynns-chat-activity-steps:has(
+  > .fynns-chat-activity-step-shell[data-state="open"]
+  + .fynns-chat-activity-step-shell[data-state="open"]
+) .fynns-chat-activity-node::before {
+  background: var(--fynns-timeline-node-mask);
+}
+
+/* Optional tool glyph on a done step — same accent as Timeline node glyphs. */
+.fynns-chat-activity-step--done .fynns-chat-activity-node {
+  color: var(--fynns-color-accent);
+}
+
+.fynns-chat-activity-node > * {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.fynns-chat-activity-node svg {
+  display: block;
+  flex-shrink: 0;
+  width: var(--fynns-size-icon);
+  height: var(--fynns-size-icon);
+}
+
+.fynns-chat-activity-mark {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  /* Match Timeline default disc (`--fynns-timeline-node-size`). */
+  width: var(--fynns-timeline-node-size);
+  height: var(--fynns-timeline-node-size);
+  border-radius: var(--fynns-radius-round);
+  background: var(--fynns-color-text-muted);
+}
+
+/*
+ * Pulse only the mark fill (opacity + scale). Node `::before` wash stays
+ * opaque so the rail never shows through mid-flash.
+ */
+.fynns-chat-activity-step--active .fynns-chat-activity-mark,
+.fynns-chat-activity-step--hold .fynns-chat-activity-mark {
+  animation: fynns-chat-thinking-mark-pulse
+    var(--fynns-duration-presentation-hint) var(--fynns-ease-in-out) infinite;
+}
+
+/*
+ * Done nodes = Timeline disc chrome (≥ **0.5.274**): accent fill. Rail mask
+ * lives on `.fynns-chat-activity-node::before` (≥ **0.5.275**).
+ */
+.fynns-chat-activity-step--done .fynns-chat-activity-mark {
+  animation: none;
+  background: var(--fynns-color-accent);
+}
+
+.fynns-chat-activity-step--pending .fynns-chat-activity-mark {
+  animation: none;
+  background: var(--fynns-color-border-strong);
+}
+
+.fynns-chat-activity-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fynns-chatmessage-activity-artifact-gap);
+  min-width: 0;
+  min-height: var(--fynns-size-icon);
+}
+
+.fynns-chat-activity-step-label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--fynns-size-icon);
+  overflow-wrap: anywhere;
+  line-height: var(--fynns-line-height-snug);
+}
+
+.fynns-chat-activity-desc-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fynns-chatmessage-activity-trigger-gap);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fynns-chat-activity-desc-trigger:focus {
+  outline: none;
+}
+
+.fynns-chat-activity-desc-trigger:focus-visible {
+  outline: var(--fynns-focus-ring-width) solid var(--fynns-color-focus);
+  outline-offset: var(--fynns-focus-ring-offset-control);
+  border-radius: var(--fynns-radius-sm);
+}
+
+.fynns-chat-activity-desc-trigger:hover .fynns-chat-activity-step-label {
+  color: var(--fynns-chat-secondary-hover);
+}
+
+.fynns-chat-activity-desc-chevron {
+  flex-shrink: 0;
+  color: inherit;
+  transition: transform var(--fynns-duration-base) var(--fynns-ease-out);
+}
+
+.fynns-chat-activity-desc-trigger[aria-expanded="true"]
+  .fynns-chat-activity-desc-chevron {
+  transform: rotate(90deg);
+}
+
+.fynns-chat-activity-step--done .fynns-chat-activity-step-label {
+  /* Completed copy stays readable — accent lives on the node (Timeline parity). */
+  color: var(--fynns-color-text);
+}
+
+.fynns-chat-activity-step--pending .fynns-chat-activity-step-label {
+  color: var(--fynns-color-text-muted);
+}
+
+.fynns-chat-activity-step--active .fynns-chat-activity-step-label {
+  /* Soft lift over muted siblings — not full `--fynns-color-text`. */
+  color: var(--fynns-chat-secondary-emphasis);
+  font-weight: var(--fynns-font-weight-medium);
+}
+
+/*
+ * Pending mute via ink only (≥ **0.5.276**). Whole-step `opacity` also faded
+ * `node::before` wash so the previous segment's rail punched through the
+ * mark — same class of bug as pulse-through (≥ **0.5.275**).
+ */
+.fynns-chat-activity-step--pending .fynns-chat-activity-desc {
+  opacity: var(--fynns-opacity-muted);
+}
+
+.fynns-chat-activity-desc {
+  /* Flex item under `.fynns-chat-activity-step`: default min-width:auto would
+   * lock to nowrap Button min-content and shove the tree past EndAside. */
+  box-sizing: border-box;
+  min-width: 0;
+  margin-block-start: var(--fynns-chatmessage-activity-desc-gap);
+  margin-inline-start: calc(
+    var(--fynns-size-icon) + var(--fynns-chatmessage-activity-node-gap)
+  );
+  color: var(--fynns-color-text-muted);
+  font-weight: var(--fynns-font-weight-regular);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: clip;
+}
+
+/* Desc ControlStacks: hug short labels; value track eats the leftover. */
+.fynns-chat-activity-desc .fynns-control-stack {
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns:
+    max-content
+    minmax(0, 1fr);
+}
+
+.fynns-chat-activity-desc .fynns-control-row {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Hold: keep capsule in flow so the row does not jump when it appears. */
+.fynns-chat-activity-step--hold .fynns-chat-activity-artifact {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.fynns-chat-activity-desc code {
+  font-family: var(--fynns-font-mono);
+  font-size: var(--fynns-chatmessage-code-size);
+  font-weight: var(--fynns-font-weight-medium);
+  padding-block: var(--fynns-chatmessage-code-pad-block);
+  padding-inline: var(--fynns-chatmessage-code-pad-inline);
+  border-radius: var(--fynns-radius-xs);
+  background: var(--fynns-color-chat-inline-code-bg);
+  color: var(--fynns-color-warning);
+}
+
+.fynns-chat-activity-artifact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fynns-chatmessage-citation-chip-gap);
+  max-width: 100%;
+  padding-inline: var(--fynns-chatmessage-activity-artifact-pad-inline);
+  padding-block: var(--fynns-chatmessage-activity-artifact-pad-block);
+  border: var(--fynns-border-hairline) solid var(--fynns-color-border);
+  border-radius: var(--fynns-radius-sm);
+  background: var(--fynns-color-surface-1);
+  color: var(--fynns-color-text-muted);
+  font-size: var(--fynns-font-size-xs);
+  line-height: var(--fynns-line-height-snug);
+  text-decoration: none;
+}
+
+a.fynns-chat-activity-artifact:hover {
+  color: var(--fynns-chat-secondary-hover);
+  border-color: var(--fynns-color-border-strong);
+}
+
+.fynns-chat-activity-artifact-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--fynns-color-info);
+}
+
+.fynns-chat-activity-artifact-icon svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.fynns-chat-activity-artifact-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fynns-font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fynns-chat-activity-label--swap,
+  .fynns-chat-activity-label--streaming {
+    animation: none;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: var(--fynns-color-text-muted);
+    color: var(--fynns-color-text-muted);
+  }
+
+  .fynns-chat-activity-mark {
+    animation: none;
+  }
+
+  .fynns-chat-activity-step-shell {
+    transition: none;
+  }
+
+  .fynns-chat-activity-step-shell[data-state="closed"] .fynns-chat-activity-step,
+  .fynns-chat-activity-step--enter {
+    animation: none;
+    opacity: 1;
+  }
+
+  .fynns-chat-activity-step--complete .fynns-chat-activity-node > *,
+  .fynns-chat-activity-step--complete .fynns-chat-activity-artifact {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+
+  .fynns-chat-activity-chevron,
+  .fynns-chat-activity-desc-chevron {
+    transition: none;
+  }
+
+  .fynns-chat-activity-steps {
+    transition: none;
+  }
+}

@@ -3,6 +3,7 @@ import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { Tooltip } from "./Tooltip";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import { join } from "./internal/join";
 
 export type PaginationProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onChange"> & {
   /** 1-based current page. */
@@ -26,10 +27,6 @@ export type PaginationProps = Omit<HTMLAttributes<HTMLElement>, "children" | "on
   /** Page button size; prev/next IconButtons match. @default "sm" */
   size?: "sm" | "md";
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 type PageItem = number | "start-ellipsis" | "end-ellipsis";
 

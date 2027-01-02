@@ -62,12 +62,11 @@ See [catalog](../docs/design-system/catalog.md).
 
 Alignment reference: `#layouts-demo-chat-session-menu` includes the owning
 TopAppBar. `e2e/treaty/chat-session-menu-chrome.spec.ts` verifies the shared
-vertical centerline, unchanged well bounds,
+vertical centerline, the 8dp divider clearance, unchanged well bounds,
 keyboard focus return, dark/light themes, narrow shell and reduced motion.
 The standalone and FillColumn inset regressions remain unchanged.
 `e2e/treaty/chat-session-menu-divider.spec.ts` verifies symmetric divider
-clearance. The older chrome test's action-gap assertion describes the previous
-2dp vertical contract and is superseded by this divider-clearance contract.
+clearance of both hover circles.
 
 UI review for this menu scope: **10/10** — ghost emphasis (2), one session menu
 without extra toolbar (2), shared chrome spacing/alignment (2), stable geometry

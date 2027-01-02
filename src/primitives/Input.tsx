@@ -1,5 +1,7 @@
 import type { ForwardedRef, InputHTMLAttributes, ReactNode } from "react";
 import { forwardRef, useId } from "react";
+import { join } from "./internal/join";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type InputSize = "sm" | "md";
 export type InputVariant = "filled" | "outlined";
@@ -17,10 +19,6 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   /** Danger helper under the control; implies invalid styling. */
   errorText?: ReactNode;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 /** Text input primitive. `.fynns-input` (+ optional field chrome).
  *
@@ -130,3 +128,5 @@ export const Input = forwardRef(function Input(
     </div>
   );
 });
+
+(Input as FynnsNamed).fynnsName = "Input";

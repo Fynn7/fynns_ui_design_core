@@ -5,6 +5,7 @@ import type {
   ReactNode,
 } from "react";
 import { useId, useRef } from "react";
+import { join } from "./internal/join";
 
 export type OtpInputProps = {
   /** Number of digit cells. @default 6 */
@@ -23,10 +24,6 @@ export type OtpInputProps = {
   errorText?: ReactNode;
   className?: string;
 };
-
-function join(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
 
 function normalizeChars(raw: string, length: number): string[] {
   const chars = Array.from(raw).slice(0, length);

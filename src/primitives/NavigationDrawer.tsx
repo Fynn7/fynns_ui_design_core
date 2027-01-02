@@ -1,12 +1,15 @@
 import {
   Children,
+  createContext,
   forwardRef,
   isValidElement,
+  useContext,
   useId,
   useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type ForwardedRef,
   type HTMLAttributes,
   type KeyboardEvent,
@@ -26,6 +29,7 @@ import {
 import { OverflowTip, overflowTipText } from "./OverflowTip";
 import { syncScrollEdgeFade } from "./scrollEdgeFade";
 import { isNavigationDrawerActivation } from "./navigationDrawerActivation";
+import type { FynnsNamed } from "./internal/elementTypeName";
 
 export type { NavigationDrawerRenameLabels };
 
@@ -369,12 +373,22 @@ export type NavigationDrawerGroupProps = {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;
-  /** Nested destinations — usually `NavigationDrawerItem` children. */
+  /** Nested destinations — `NavigationDrawerItem`s or further groups. */
   children: ReactNode;
 };
 
+/** Nesting level of the current group: 0 at the drawer's top level. */
+const NavigationDrawerDepthContext = createContext(0);
+
+/** Read by the indent rule in `css/chrome/navigation-drawer-group.css`. */
+function depthStyle(depth: number): CSSProperties {
+  return { "--fynns-navdrawer-depth": depth } as CSSProperties;
+}
+
 /**
- * Collapsible destination group (Cursor-style folder row + one-level indent).
+ * Collapsible destination group (Cursor-style folder row). Groups may nest:
+ * every level steps its title and items in by `--fynns-navdrawer-group-indent`
+ * until the label would run out of room; deeper levels keep the last indent.
  * Leading `icon` is caller-owned; trailing chevron discloses. Not a destination
  * itself — selection stays on nested `NavigationDrawerItem`s. When collapsed and
  * a nested item is `active`, the trigger shows the same selected pill so the
@@ -391,6 +405,7 @@ export function NavigationDrawerGroup({
 }: NavigationDrawerGroupProps) {
   const bodyId = useId();
   const labelId = useId();
+  const depth = useContext(NavigationDrawerDepthContext);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : internalOpen;
@@ -423,6 +438,7 @@ export function NavigationDrawerGroup({
         ]
           .filter(Boolean)
           .join(" ")}
+        style={depthStyle(depth)}
         aria-expanded={isOpen}
         aria-controls={bodyId}
         aria-labelledby={labelId}
@@ -453,11 +469,14 @@ export function NavigationDrawerGroup({
           <div
             id={bodyId}
             className="fynns-nav-drawer-group-body"
+            style={depthStyle(depth + 1)}
             role="group"
             aria-labelledby={labelId}
             inert={isOpen ? undefined : true}
           >
-            {children}
+            <NavigationDrawerDepthContext.Provider value={depth + 1}>
+              {children}
+            </NavigationDrawerDepthContext.Provider>
           </div>
         </div>
       </div>
@@ -499,6 +518,14 @@ export type NavigationDrawerItemProps = Omit<
    * visible. Live: Layouts `#layouts-demo-navigation-drawer` mode entries.
    */
   trailing?: ReactNode;
+  /**
+   * Live-run state for session / history rows. Renders **one small status
+   * ring at the row end** — never a pane banner, Card or extra chrome. Pair
+   * it with `runningLabel` so the ring carries a localized status name.
+   */
+  running?: boolean;
+  /** Accessible name for the running ring; never visible copy. */
+  runningLabel?: string;
   /**
    * Enable the **core rename flow**: double-click the destination (or press
    * `F2` while it has focus) opens the core rename `Dialog` (title + field +
@@ -544,6 +571,8 @@ export const NavigationDrawerItem = forwardRef(function NavigationDrawerItem(
     active = false,
     badge,
     trailing,
+    running = false,
+    runningLabel,
     className,
     type = "button",
     "aria-label": ariaLabel,
@@ -633,6 +662,7 @@ export const NavigationDrawerItem = forwardRef(function NavigationDrawerItem(
       className={rootClass}
       disabled={disabled}
       aria-current={active ? "page" : undefined}
+      aria-busy={running || undefined}
       aria-label={resolvedAriaLabel}
       aria-labelledby={resolvedAriaLabel == null ? labelId : undefined}
       onDoubleClick={handleDoubleClick}
@@ -646,6 +676,11 @@ export const NavigationDrawerItem = forwardRef(function NavigationDrawerItem(
       <span className="fynns-nav-drawer-label" id={labelId}>
         <OverflowTip content={label}>{label}</OverflowTip>
       </span>
+      {running ? (
+        <span className="fynns-nav-drawer-running">
+          <Spinner size="sm" label={runningLabel ?? label} />
+        </span>
+      ) : null}
       {badgeNode}
     </button>
   );
@@ -774,3 +809,6 @@ export const NavigationDrawerNewChat = forwardRef(
     );
   },
 );
+
+(NavigationDrawerItem as FynnsNamed).fynnsName = "NavigationDrawerItem";
+(NavigationDrawerNewChat as FynnsNamed).fynnsName = "NavigationDrawerNewChat";

@@ -19,7 +19,7 @@ classes.
   `--fynns-layout-textarea-max-height` ≥ **0.5.103**; `spellCheck={false}`
   default), FieldHeader / FieldBlock, Select (**soft-deprecated ≥ 0.5.236** —
   anatomy + Pagination carve-out; prefer `DropdownMenu`), Autocomplete
-  (**soft-deprecated ≥ 0.5.236** — prefer `SearchBar` / `CommandPalette`),
+  (body-region type-to-filter; chrome / global search stays `SearchBar`),
   OtpInput, NumberInput, SearchBar /
   SearchBarResult, Switch (dense track; `labelSide`), Checkbox, Radio, Chip /
   ChipSet (`assist`|`filter`|`input`|`suggestion` — never table-cell status),
@@ -194,6 +194,8 @@ classes.
   `ChatMessage` (`user`|`assistant`|`system`; prefer `markdown` /
   `ChatMarkdown` L2 GFM: paragraphs, AT, fenced→CodeBlock, lists, GFM task
   labels as plain items, inline marks — not full tables/raw HTML).
+  `ChatMessage.streaming` sets `ChatMarkdown reveal` for the tail word fade;
+  do not enable `reveal` on recorded history.
 
   - **Shell:** `Chat` full-height flex; soft min
     `min(var(--fynns-layout-chat-min-width), 100%)`. Parent must resolve height —
@@ -293,13 +295,15 @@ classes.
     (narrow hosts can hit update-depth loops). Cap:
     `--fynns-chat-composer-max-height` (13rem). Layout authority:
     [`llm/CHAT_COMPOSER_LAYOUT.md`](../../llm/CHAT_COMPOSER_LAYOUT.md).
-  - **Message entrance:** newly mounted `ChatMessage` rows enter with a
-    tokenized rise/fade after `ChatThread`'s first paint. Wrap keyed non-message
-    results in `ChatReveal` (including blocks added inside an existing answer);
-    initial history stays still, and reduced motion paints immediately. Main
-    and EndAside use the same behavior. Live `#layouts-demo-chat-product` /
-    `#layouts-demo-chat-aside`. See [`CHAT_MOTION.md`](../../llm/CHAT_MOTION.md).
-  - **Message lifecycle:** `streaming` = last-glyph color pulse only while answer
+  - **Message append:** `ChatMessage` / `ChatReveal` rows paint at full opacity
+    in their final position. The thread grows downward; there is no per-row
+    fade, rise, scale or stagger (ChatGPT appends in place). Wrap keyed
+    non-message results in `ChatReveal` (including blocks added inside an
+    existing answer). Main and EndAside use the same behavior. Live
+    `#layouts-demo-chat-product` / `#layouts-demo-chat-aside`. See
+    [`CHAT_MOTION.md`](../../llm/CHAT_MOTION.md).
+  - **Message lifecycle:** `streaming` = newly mounted markdown words fade in
+    (opacity only) plus a small ink dot after the newest glyph only while answer
     text exists + `aria-busy`; `error`/`onRetry` = failed-generation footer;
     `thinking`/`ChatThinking` = single-block reasoning (Wave 1), with
     `variant="status"` / `"disclosure"`; structured `details` owns muted text
@@ -414,7 +418,11 @@ classes.
   `radius-3xl`; host paints whole-row wash; sibling gap =
   `--fynns-list-item-gap` **4dp**; **no Divider between items**; `--with-end`
   overlay reveal for path catalogs; expandable trees = row `onClick` +
-  decorative chevron + `detail` — keep mounted, do not `open ? … : null`),
+  decorative chevron + `detail` — keep mounted, do not `open ? … : null`;
+  **your own decorative icon** in `trailing` needs a `displayName` ending in
+  `Icon`, because production builds lose function names, or pass an `<svg>`
+  drawn with `<path>`s — an unrecognized component counts as a row action and
+  sits outside the row),
   Card / Collapsible (`chrome="card"`|`"plain"` — plain = nest-gap, **≠ flush**;
   head actions = interactive chrome only), Surface (untitled well;
   `outlined`|`filled`|`elevated`|`soft` — soft = surface-2, same paint as Banner
@@ -449,11 +457,25 @@ classes.
   `measureOverflow` / `overflowsBounds` / `measureContentOverflow` /
   `useOverflowBounds`
 
+**`wrap` and `status` (narrow screens).** `Timeline wrap` / `List wrap`
+(default off) replace ellipsis with wrapping rows; `TimelineItem status`
+(`done` | `current` | `upcoming`) with `statusLabel` draws progress as shapes.
+Without these props nothing changes. Rules:
+[Mobile platform](mobile.md#long-text-in-timeline-and-list). Live `#timeline`,
+`#list`, sandbox `?demo=mobile`.
+
+**Phones (all opt-in).** `applyFynnsPlatform("mobile")` and
+`applyFynnsTextSize` (read back with `getFynnsPlatform` / `getFynnsTextSize`),
+`BottomSheet dragToDismiss`, `ImageViewer layout="fullscreen"`, and the
+`@fynn7/ui-design-core/legacy` entry for Chromium 99 to 110. See
+[Mobile platform](mobile.md).
+
 Theme exports (`applyFynnsThemeMode`, tokens, scrollbar helpers) remain public.
 `DialogFrame` (`src/primitives/DialogFrame.tsx`), `Spinner`, floating placement
 (`src/primitives/floatingBox.tsx`), Status-tree open
 (`src/primitives/statusTreeOpen.ts` / `useStatusTreeOpen.ts`), and ChatActivity
 stream timing (`src/primitives/chatActivityPolicy.ts`) are **internal**. Domain
 CSS lives
-under `src/primitives/css/` — `primitives.css` only `@import`s (see CONTEXT.md
+under `src/primitives/css/` (`chrome/`, `content/` and `chat/` hold one file per
+component) — `primitives.css` only `@import`s (see CONTEXT.md
 **Architecture seams**).
