@@ -94,11 +94,12 @@
   align-items: center;
   /* Disclose (icon/chevron) → title: a step above space-sm, under space-md. */
   gap: var(--fynns-space-3);
-  /* A zero basis lets a fitting action strip keep one row. Once the strip
-   * exceeds the host, flex wrapping moves it below the title instead of
-   * clipping controls at the shell's overflow boundary. No viewport cutoff:
-   * this also adapts in a narrow pane of a wide window. */
-  flex: 1 1 0;
+  /* The basis is the room the title keeps: the actions share the row only
+   * while the lead still has it, then flex wrapping moves them below, so they
+   * neither squeeze the title away nor get clipped. No viewport cutoff: this
+   * also adapts in a narrow pane of a wide window. A narrower host shrinks the
+   * lead below it. */
+  flex: 1 1 calc(2 * var(--fynns-layout-content-inset) + 4rem);
   min-width: 0;
   min-height: calc(var(--fynns-size-icon-target) + 2 * var(--fynns-space-xs));
   /* Vertical rhythm comes from the shared head min-height + flex centering —
@@ -108,6 +109,15 @@
   padding-inline-end: var(--fynns-layout-content-inset);
   color: var(--fynns-color-text);
   text-align: left;
+}
+
+/* A chevron or card icon and its gap come on top, not out of the title. */
+.fynns-collapsible-trigger,
+.fynns-card-lead:has(> .fynns-card-disclose) {
+  flex-basis: calc(
+    2 * var(--fynns-layout-content-inset) + var(--fynns-size-icon) +
+      var(--fynns-space-3) + 4rem
+  );
 }
 
 .fynns-collapsible-trigger {

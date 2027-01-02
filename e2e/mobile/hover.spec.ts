@@ -5,11 +5,19 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openLab, paint } from "../helpers/mobile";
 
+/**
+ * `tap()` may return before the browser has turned the touch into a tap, so
+ * wait for `:hover` instead of reading it once.
+ */
+async function expectHovered(target: Locator, name?: string) {
+  await expect.poll(() => target.evaluate((el) => el.matches(":hover")), { message: name }).toBe(true);
+}
+
 /** Tap, then compare what is painted while `:hover` still matches. */
 async function expectRestingAfterTap(target: Locator, name: string) {
   const resting = await paint(target);
   await target.tap();
-  expect(await target.evaluate((el) => el.matches(":hover")), name).toBe(true);
+  await expectHovered(target, name);
   await expect.poll(() => paint(target), { message: name, timeout: 4000 }).toEqual(resting);
 }
 
@@ -56,7 +64,7 @@ for (const theme of ["light", "dark"]) {
       expect((await paint(trigger)).background, `${variant} open`).toBe(resting.background);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("menu")).toHaveCount(0);
-      expect(await trigger.evaluate((el) => el.matches(":hover"))).toBe(true);
+      await expectHovered(trigger, `${variant} trigger`);
       const after = await paint(trigger);
       expect([after.background, after.border], `${variant} trigger`).toEqual([
         resting.background,
@@ -115,9 +123,11 @@ for (const theme of ["light", "dark"]) {
     const trigger = page.getByRole("button", { name: "plain menu" });
     const resting = await paint(trigger);
     await trigger.tap();
+    // Escape before the menu is there closes nothing.
+    await expect(page.getByRole("menu")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
-    expect(await trigger.evaluate((el) => el.matches(":hover"))).toBe(true);
+    await expectHovered(trigger);
     await expect.poll(async () => (await paint(trigger)).border).toBe(resting.border);
   });
 }
@@ -170,7 +180,7 @@ test("NavigationBar, ToggleGroup and Tabs look resting after a tap", async ({ pa
     const parts = [".fynns-nav-bar-indicator", ".fynns-nav-bar-label"].map((s) => item.locator(s));
     const resting = [await paint(parts[0]), await paint(parts[1])];
     await item.tap();
-    expect(await item.evaluate((el) => el.matches(":hover"))).toBe(true);
+    await expectHovered(item);
     await expect.poll(async () => [await paint(parts[0]), await paint(parts[1])]).toEqual(resting);
   }
   for (const name of ["Alpha", "Beta"]) {

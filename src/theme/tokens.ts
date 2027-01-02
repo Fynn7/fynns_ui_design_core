@@ -2401,8 +2401,12 @@ export const MOBILE_PLATFORM_OVERRIDES: ReadonlyArray<
     "navbar",
     {
       height: "5.25rem",
-      /* Narrow insets: five items × four CJK glyphs fit 360px at xlarge. */
-      "pad-inline": "0.25rem",
+      /*
+       * No inset: five items × four CJK glyphs fit 360px at xlarge with 2px to
+       * spare. The glyphs are 17.5px there, and an engine that rounds advances
+       * to whole pixels needs all 72px of an item.
+       */
+      "pad-inline": "0px",
       "indicator-pad-inline": "0",
       "indicator-size-labeled": "4.25rem",
       "icon-size": "1.5rem",

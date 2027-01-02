@@ -97,3 +97,23 @@ test("bottom-bar labels of four CJK characters are not cut off", async ({ page }
     }
   }
 });
+
+// Some engines round glyph advances to whole pixels (17.5px text takes 18px a
+// glyph), so the labels need that much room even where they do not.
+test("bottom-bar items leave room for whole-pixel CJK advances", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const size of SIZES) {
+    await openDemo(page, `&size=${size}`);
+    const { needed, narrowest } = await page.evaluate(() => {
+      const bar = document.querySelector(".sandbox-mobile > .fynns-nav-bar")!;
+      const list = bar.querySelector(".fynns-nav-bar-destinations")!;
+      while (list.children.length < 5) list.append(list.lastElementChild!.cloneNode(true));
+      const label = bar.querySelector(".fynns-nav-bar-label")!;
+      return {
+        needed: 4 * Math.ceil(parseFloat(getComputedStyle(label).fontSize)),
+        narrowest: Math.min(...[...list.children].map((item) => item.getBoundingClientRect().width)),
+      };
+    });
+    expect(narrowest, size).toBeGreaterThanOrEqual(needed);
+  }
+});
